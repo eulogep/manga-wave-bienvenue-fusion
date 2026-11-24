@@ -35,6 +35,9 @@ import { getSource, type SourceChapter, type SourceType } from '@/integrations/s
 import { useAuth } from '@/hooks/useAuth';
 import { useCanonicalFollow, useCanonicalMangaId } from '@/hooks/useFollows';
 import { useToast } from '@/hooks/use-toast';
+import { useChapterBookmarks } from '@/hooks/useChapterBookmarks';
+import { buildSeriesReaderKey } from '@/domain/readerFormatPolicy';
+import { buildBookmarkReaderUrl } from '@/domain/chapterBookmarks';
 import {
   canonicalAliases,
   canonicalMetadataSourceLabel,
@@ -271,8 +274,12 @@ const MangaDetail = () => {
     const readerLanguage = chapter.language || (isOriginManga ? 'fr' : language);
     const readerParams = new URLSearchParams({ lang: readerLanguage, page: '0', title: manga.title });
     if (manga.author) readerParams.set('author', manga.author);
+    if (manga.type) readerParams.set('type', manga.type);
     navigate(`/read/${encodeURIComponent(source)}/${encodeURIComponent(id)}/${encodeURIComponent(chapter.id)}?${readerParams}`);
   };
+
+  const seriesReaderKey = buildSeriesReaderKey(source, id, manga?.title);
+  const { bookmarks: seriesBookmarks, deleteBookmark: deleteSeriesBookmark } = useChapterBookmarks(seriesReaderKey);
 
   const handleFollow = async () => {
     if (!user) {
@@ -862,6 +869,8 @@ const MangaDetail = () => {
                 : 'Aucun chapitre lisible n’a été trouvé pour ce titre.'}
               onRetry={retry}
               onRead={handleStartReadingChapter}
+              mangaTitle={manga.title}
+              coverImage={manga.coverImageUrl}
               total={loadDirectProvider && isMangaDex ? mangaDexChaptersData?.total : readableChapters.length}
               offset={loadDirectProvider && isMangaDex ? chapterOffset : 0}
               remotePageSize={100}
@@ -876,6 +885,44 @@ const MangaDetail = () => {
             />
 
           </section>
+
+          {seriesBookmarks.length > 0 && (
+            <section className="mt-10 border-t border-white/10 pt-10" aria-labelledby="series-bookmarks-heading">
+              <p className="text-manga-electric font-medium mb-1 text-xs uppercase tracking-widest">Notes & planches</p>
+              <h2 id="series-bookmarks-heading" className="font-editorial text-2xl uppercase mb-5">
+                Mes signets ({seriesBookmarks.length})
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {seriesBookmarks.map((bookmark) => (
+                  <div
+                    key={bookmark.id}
+                    className="flex items-start justify-between gap-3 rounded-xl border border-[var(--mw-border)] bg-[var(--mw-surface)] p-4"
+                  >
+                    <Link
+                      to={buildBookmarkReaderUrl(bookmark)}
+                      className="min-w-0 flex-1 transition-colors hover:text-[var(--mw-accent-coral-soft)]"
+                    >
+                      <p className="text-sm font-semibold text-white">
+                        Chapitre {bookmark.chapterNumber || '—'} · Page {bookmark.pageIndex + 1}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                        {bookmark.note || 'Reprendre directement sur cette planche'}
+                      </p>
+                    </Link>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-9 text-xs text-white/50 hover:text-rose-400"
+                      onClick={() => deleteSeriesBookmark(bookmark)}
+                    >
+                      Retirer
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <SimilarWorksSection canonicalMangaId={canonicalFollowIdentity.data} />
 

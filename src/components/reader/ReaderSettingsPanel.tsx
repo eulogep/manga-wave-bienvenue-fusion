@@ -1,11 +1,19 @@
-import { RotateCcw, X } from 'lucide-react';
+import { Keyboard, Pin, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { ReaderPreferences } from '@/hooks/useReaderPreferences';
+import type { ReaderMode, ReaderPreferences, ReadingDirection } from '@/hooks/useReaderPreferences';
 import type { ChapterSourceAlternative } from '@/hooks/useMangaReader';
+import type { EffectiveReaderResolution } from '@/domain/readerFormatPolicy';
 
 type Props = {
   preferences: ReaderPreferences;
+  effectiveMode: ReaderMode;
+  effectiveDirection: ReadingDirection;
+  modeOrigin: EffectiveReaderResolution['origin'];
   onChange: (changes: Partial<ReaderPreferences>) => void;
+  onSelectMode: (mode: ReaderMode, direction: ReadingDirection) => void;
+  onSaveSeriesOverride?: () => void;
+  onClearSeriesOverride?: () => void;
+  onOpenShortcuts?: () => void;
   onReset: () => void;
   onClose: () => void;
   currentSource: string;
@@ -19,7 +27,7 @@ const MODES: Array<{ value: ReaderPreferences['mode']; label: string; descriptio
   { value: 'vertical', label: 'Vertical', description: 'Défilement avec espaces' },
   { value: 'webtoon', label: 'Webtoon', description: 'Ruban continu' },
   { value: 'single_page', label: 'Page simple', description: 'Une page centrée' },
-  { value: 'double_page', label: 'Double page', description: 'Deux pages côte à côte' },
+  { value: 'double_page', label: 'Double page', description: 'Deux pages + spreads auto' },
   { value: 'manga_rtl', label: 'Manga RTL', description: 'Lecture droite vers gauche' },
   { value: 'comic_ltr', label: 'Comic LTR', description: 'Lecture gauche vers droite' },
 ];
@@ -30,6 +38,12 @@ const BACKGROUNDS: Array<{ value: ReaderPreferences['background']; label: string
   { value: 'paper', label: 'Papier', color: '#d9d4c8' },
 ];
 
+const ORIGIN_LABEL: Record<EffectiveReaderResolution['origin'], string> = {
+  series_override: 'Mémorisé pour cette série',
+  auto_format: 'Choisi auto selon le format',
+  global: 'Réglage global',
+};
+
 const formatLastSuccess = (value: string | null) => {
   if (!value) return 'Pas encore mesuré';
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
@@ -37,7 +51,14 @@ const formatLastSuccess = (value: string | null) => {
 
 const ReaderSettingsPanel = ({
   preferences,
+  effectiveMode,
+  effectiveDirection,
+  modeOrigin,
   onChange,
+  onSelectMode,
+  onSaveSeriesOverride,
+  onClearSeriesOverride,
+  onOpenShortcuts,
   onReset,
   onClose,
   currentSource,
@@ -101,19 +122,28 @@ const ReaderSettingsPanel = ({
     </fieldset>
 
     <fieldset className="space-y-3">
-      <legend className="mb-3 text-sm font-semibold">Mode de lecture</legend>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <legend className="text-sm font-semibold">Mode de lecture</legend>
+        <span className="text-[10px] uppercase tracking-wider text-[var(--mw-accent-blue)]">
+          {ORIGIN_LABEL[modeOrigin]}
+        </span>
+      </div>
       <div className="grid grid-cols-2 gap-2">
         {MODES.map((mode) => (
           <button
             key={mode.value}
             type="button"
-            aria-pressed={preferences.mode === mode.value}
-            onClick={() => onChange({
-              mode: mode.value,
-              readingDirection: mode.value === 'comic_ltr' ? 'ltr' : mode.value === 'manga_rtl' ? 'rtl' : preferences.readingDirection,
-            })}
+            aria-pressed={effectiveMode === mode.value}
+            onClick={() => {
+              const nextDirection: ReadingDirection = mode.value === 'comic_ltr'
+                ? 'ltr'
+                : mode.value === 'manga_rtl'
+                  ? 'rtl'
+                  : effectiveDirection;
+              onSelectMode(mode.value, nextDirection);
+            }}
             className={`min-h-16 rounded-lg border p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-brand-secondary)] ${
-              preferences.mode === mode.value
+              effectiveMode === mode.value
                 ? 'border-[var(--mw-brand-primary)] bg-[#ff4d5a]/10'
                 : 'border-[var(--mw-border)] bg-black/10 hover:border-white/30'
             }`}
@@ -122,6 +152,55 @@ const ReaderSettingsPanel = ({
             <span className="mt-1 block text-[11px] text-[var(--mw-text-secondary)]">{mode.description}</span>
           </button>
         ))}
+      </div>
+
+      {(onSaveSeriesOverride || onClearSeriesOverride) && (
+        <div className="flex items-center gap-2 pt-1">
+          {onSaveSeriesOverride && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 flex-1 border-white/15 bg-white/5 text-xs text-white/85 hover:bg-white/10"
+              onClick={onSaveSeriesOverride}
+            >
+              <Pin className="mr-1.5 h-3.5 w-3.5 text-[var(--mw-accent-coral)]" />
+              Mémoriser pour cette série
+            </Button>
+          )}
+          {modeOrigin === 'series_override' && onClearSeriesOverride && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-9 text-xs text-white/60 hover:text-white"
+              onClick={onClearSeriesOverride}
+            >
+              Global
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-2 pt-2">
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/15 px-3 py-2.5 text-xs">
+          <span>Mode auto par format (Manhwa → Webtoon)</span>
+          <input
+            type="checkbox"
+            checked={preferences.autoFormatMode}
+            onChange={(event) => onChange({ autoFormatMode: event.target.checked })}
+            className="h-4 w-4 accent-[#ff4d5a]"
+          />
+        </label>
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/15 px-3 py-2.5 text-xs">
+          <span>Enchaîner le chapitre suivant (continu)</span>
+          <input
+            type="checkbox"
+            checked={preferences.seamlessNextChapter}
+            onChange={(event) => onChange({ seamlessNextChapter: event.target.checked })}
+            className="h-4 w-4 accent-[#ff4d5a]"
+          />
+        </label>
       </div>
     </fieldset>
 
@@ -179,6 +258,32 @@ const ReaderSettingsPanel = ({
       </label>
 
       <label className="block text-sm font-medium">
+        Filtre chaud / sépia <span className="float-right text-[var(--mw-text-secondary)]">{Math.round(preferences.warmth * 100)}%</span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value={preferences.warmth}
+          onChange={(event) => onChange({ warmth: Number(event.target.value) })}
+          className="mt-1 h-11 w-full accent-[#f5a623]"
+        />
+      </label>
+
+      <label className="block text-sm font-medium">
+        Vitesse d’auto-scroll <span className="float-right text-[var(--mw-text-secondary)]">{preferences.autoScrollSpeed} px/s</span>
+        <input
+          type="range"
+          min="15"
+          max="200"
+          step="5"
+          value={preferences.autoScrollSpeed}
+          onChange={(event) => onChange({ autoScrollSpeed: Number(event.target.value) })}
+          className="mt-1 h-11 w-full accent-[#1ea7ff]"
+        />
+      </label>
+
+      <label className="block text-sm font-medium">
         Pages préchargées <span className="float-right text-[var(--mw-text-secondary)]">{preferences.preloadCount}</span>
         <input
           type="range"
@@ -214,7 +319,7 @@ const ReaderSettingsPanel = ({
       <label className="block text-sm font-medium">
         Sens de lecture
         <select
-          value={preferences.readingDirection}
+          value={effectiveDirection}
           onChange={(event) => onChange({ readingDirection: event.target.value as ReaderPreferences['readingDirection'] })}
           className="mt-2 h-11 w-full rounded-lg border border-[var(--mw-border)] bg-[var(--mw-surface-elevated)] px-3 text-sm"
         >
@@ -224,9 +329,16 @@ const ReaderSettingsPanel = ({
       </label>
     </div>
 
-    <Button variant="outline" className="mt-7 h-11 w-full border-[var(--mw-border)]" onClick={onReset}>
-      <RotateCcw className="mr-2 h-4 w-4" /> Réinitialiser
-    </Button>
+    <div className="mt-7 space-y-2.5">
+      {onOpenShortcuts && (
+        <Button variant="outline" className="h-11 w-full border-[var(--mw-border)]" onClick={onOpenShortcuts}>
+          <Keyboard className="mr-2 h-4 w-4" /> Raccourcis clavier & gestes (?)
+        </Button>
+      )}
+      <Button variant="outline" className="h-11 w-full border-[var(--mw-border)]" onClick={onReset}>
+        <RotateCcw className="mr-2 h-4 w-4" /> Réinitialiser
+      </Button>
+    </div>
   </aside>
 );
 

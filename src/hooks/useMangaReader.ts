@@ -10,6 +10,7 @@ import { getExtractorHealth } from '@/integrations/common/extractorClient';
 import type { ExtractorSourceHealth } from '@/integrations/common/extractorClient';
 import { rankSources, type SourceScoreBreakdown } from '@/domain/sourceResolution';
 import { findEquivalentChapter, normalizeLogicalChapterNumber } from '@/domain/chapterMatching';
+import { loadOfflineChapterUrls } from '@/lib/offlineChapters';
 
 export type ChapterSourceAlternative = {
   source: SourceType;
@@ -38,6 +39,10 @@ export function useUniversalChapterPages(sourceId: SourceType | string, chapterI
     queryKey: ['reader', 'pages', sourceId, chapterId],
     queryFn: async () => {
       if (!chapterId) return [];
+      const offlinePages = await loadOfflineChapterUrls(String(sourceId), chapterId);
+      if (offlinePages && offlinePages.length > 0) {
+        return offlinePages;
+      }
       const source = getSource(sourceId);
       if (!source) throw new Error(`Source non reconnue : ${sourceId}`);
       const pages = await source.getPageUrls(chapterId);

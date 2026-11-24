@@ -1,15 +1,20 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Bookmark,
+  BookmarkCheck,
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
   Maximize2,
   Minimize2,
+  Pause,
+  Play,
   RefreshCw,
   AlertCircle,
   SlidersHorizontal,
   Shuffle,
+  ZoomOut,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -18,13 +23,25 @@ import {
   type ChapterSourceAlternative,
 } from '@/hooks/useMangaReader';
 import { useRecordReading } from '@/hooks/useReadingProgress';
-import { useReaderPreferences } from '@/hooks/useReaderPreferences';
+import { useReaderPreferences, type ReaderMode, type ReadingDirection } from '@/hooks/useReaderPreferences';
 import { useReaderPreloading } from '@/hooks/useReaderPreloading';
+import { useSeriesReaderOverride } from '@/hooks/useSeriesReaderOverride';
+import { useChapterBookmarks } from '@/hooks/useChapterBookmarks';
 import ReaderSettingsPanel from '@/components/reader/ReaderSettingsPanel';
+import { ChapterBookmarkDrawer } from '@/components/reader/ChapterBookmarkDrawer';
+import { ReaderShortcutsModal } from '@/components/reader/ReaderShortcutsModal';
 import { shouldFallbackHeightToWidth, type PageFitMeasurement } from '@/components/reader/pageFit';
 import { selectAutomaticFallback } from '@/domain/automaticFallback';
 import { createReaderPageTransition, shouldHydrateReaderPage } from '@/domain/readerNavigation';
 import { nextReaderSettingsState, shouldMountReaderSettings } from '@/domain/readerUiState';
+import { buildSeriesReaderKey, resolveEffectiveReaderMode } from '@/domain/readerFormatPolicy';
+import {
+  buildImageFilterCss,
+  computeDoublePageTarget,
+  getVisibleDoublePages,
+  isLandscapeSpread,
+} from '@/domain/readerSpreadDetection';
+import { deleteOfflineChapter, getAutoDeleteOfflineSetting } from '@/lib/offlineChapters';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -37,6 +54,7 @@ type Props = {
   mangaId?: string;
   mangaTitle?: string;
   mangaAuthor?: string | null;
+  mangaType?: string | null;
   coverImage?: string | null;
   chapters?: SourceChapter[];
   initialPage?: number;
@@ -51,20 +69,26 @@ type Props = {
   onClose?: () => void;
 };
 
-const MODE_LABELS = {
+const MODE_LABELS: Record<ReaderMode, string> = {
   vertical: 'Vertical',
   webtoon: 'Webtoon',
   single_page: 'Page simple',
   double_page: 'Double page',
   manga_rtl: 'Manga RTL',
   comic_ltr: 'Comic LTR',
-} as const;
+};
 
 const BACKGROUND_COLORS = {
   ink: '#061622',
   night: '#141c28',
   paper: '#d9d4c8',
 } as const;
+
+const isEditableElement = (target: EventTarget | null) => {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+};
 
 const UniversalReader = ({
   source,
@@ -73,6 +97,7 @@ const UniversalReader = ({
   mangaId,
   mangaTitle,
   mangaAuthor,
+  mangaType,
   coverImage,
   chapters = [],
   initialPage = 0,
@@ -90,6 +115,11 @@ const UniversalReader = ({
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [bookmarksOpen, setBookmarksOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [autoScrolling, setAutoScrolling] = useState(false);
+  const [touchZoom, setTouchZoom] = useState(1);
+  const [seamlessPending, setSeamlessPending] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [continuousPageCount, setContinuousPageCount] = useState(0);
   const [fallbackTargetSource, setFallbackTargetSource] = useState<string | null>(null);
@@ -99,26 +129,59 @@ const UniversalReader = ({
     width: typeof window === 'undefined' ? 1024 : window.innerWidth,
     height: typeof window === 'undefined' ? 768 : window.innerHeight,
   }));
+
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const continuousSentinelRef = useRef<HTMLDivElement>(null);
+  const nextChapterSentinelRef = useRef<HTMLDivElement>(null);
   const resumedChapterRef = useRef<string>();
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const seamlessTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fallbackAttemptRef = useRef<string | null>(null);
   const readerIdentityRef = useRef(`${source}:${chapterId}`);
+  const pinchStartDistanceRef = useRef<number | null>(null);
+  const pinchStartZoomRef = useRef(1);
+  const lastTapAtRef = useRef(0);
+
   const { recordReading } = useRecordReading();
   const { preferences, updatePreferences, resetPreferences } = useReaderPreferences();
-  const isContinuous = preferences.mode === 'vertical' || preferences.mode === 'webtoon';
-  const isDoublePage = preferences.mode === 'double_page';
+
+  const seriesKey = useMemo(
+    () => buildSeriesReaderKey(String(source), mangaId, mangaTitle),
+    [mangaId, mangaTitle, source],
+  );
+  const { override: seriesOverride, saveSeriesOverride, clearSeriesOverride } = useSeriesReaderOverride(seriesKey);
+  const { bookmarks, saveBookmark, deleteBookmark } = useChapterBookmarks(seriesKey);
+
+  const effectiveResolution = useMemo(
+    () => resolveEffectiveReaderMode({
+      globalMode: preferences.mode,
+      globalDirection: preferences.readingDirection,
+      autoFormatEnabled: preferences.autoFormatMode,
+      mangaType,
+      seriesOverride,
+    }),
+    [mangaType, preferences.autoFormatMode, preferences.mode, preferences.readingDirection, seriesOverride],
+  );
+
+  const effectiveMode = effectiveResolution.mode;
+  const isContinuous = effectiveMode === 'vertical' || effectiveMode === 'webtoon';
+  const isDoublePage = effectiveMode === 'double_page';
   const isDoublePageLayout = isDoublePage && viewport.width >= 640;
-  const readingDirection = preferences.mode === 'manga_rtl'
+  const readingDirection: ReadingDirection = effectiveMode === 'manga_rtl'
     ? 'rtl'
-    : preferences.mode === 'comic_ltr'
+    : effectiveMode === 'comic_ltr'
       ? 'ltr'
-      : preferences.readingDirection;
+      : effectiveResolution.readingDirection;
+
   const pageStep = isDoublePageLayout ? 2 : 1;
-  const showControls = controlsVisible || settingsOpen;
+  const showControls = controlsVisible || settingsOpen || bookmarksOpen || shortcutsOpen;
   const settingsVisible = shouldMountReaderSettings(settingsOpen);
+  const imageFilter = useMemo(
+    () => buildImageFilterCss({ brightness: preferences.brightness, warmth: preferences.warmth }),
+    [preferences.brightness, preferences.warmth],
+  );
+  const effectiveZoom = Math.min(3, Math.max(0.5, preferences.zoom * touchZoom));
 
   const revealControls = useCallback(() => {
     setControlsVisible(true);
@@ -145,6 +208,13 @@ const UniversalReader = ({
 
   useEffect(() => {
     setPageMeasurements({});
+    setTouchZoom(1);
+    setAutoScrolling(false);
+    setSeamlessPending(false);
+    if (seamlessTimerRef.current) {
+      clearTimeout(seamlessTimerRef.current);
+      seamlessTimerRef.current = null;
+    }
   }, [chapterId]);
 
   // Find index of current chapter in list
@@ -157,7 +227,7 @@ const UniversalReader = ({
     pages,
     currentPage,
     preloadCount: preferences.preloadCount,
-    sourceId: source,
+    sourceId: String(source),
     nextChapterId,
   });
 
@@ -194,12 +264,40 @@ const UniversalReader = ({
     return () => observer.disconnect();
   }, [continuousPageCount, isContinuous]);
 
+  // Continuous auto-scroll loop (pauses cleanly at chapter end or on manual user gesture)
+  useEffect(() => {
+    if (!autoScrolling || !isContinuous) return;
+    let rafId = 0;
+    let lastTs = performance.now();
+    const tick = (now: number) => {
+      const container = contentRef.current;
+      if (container) {
+        const dt = Math.min(0.1, (now - lastTs) / 1000);
+        lastTs = now;
+        const maxScroll = container.scrollHeight - container.clientHeight;
+        if (container.scrollTop >= maxScroll - 2) {
+          setAutoScrolling(false);
+          return;
+        }
+        container.scrollTop += preferences.autoScrollSpeed * dt;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [autoScrolling, isContinuous, preferences.autoScrollSpeed]);
+
   const currentChapterObj = chapters.find((c) => c.id === chapterId);
-  const chapterNumber = currentChapterObj?.chapterNumber;
+  const chapterNumber = currentChapterObj?.chapterNumber || '';
   const displayTitle = chapterTitle || currentChapterObj?.title || (chapterNumber ? `Chapitre ${chapterNumber}` : 'Chapitre');
+  const currentPageBookmark = useMemo(
+    () => bookmarks.find((item) => item.chapterId === chapterId && item.pageIndex === currentPage) || null,
+    [bookmarks, chapterId, currentPage],
+  );
+
   const alternativesQuery = useChapterSourceAlternatives(
     mangaTitle,
-    chapterNumber,
+    chapterNumber || undefined,
     source,
     language,
     isError || settingsOpen,
@@ -219,7 +317,7 @@ const UniversalReader = ({
 
   useEffect(() => {
     if (!isError || !onAutomaticSourceFallback || !alternativesQuery.data) return;
-    const target = selectAutomaticFallback(alternativesQuery.data, source, triedSources, undefined, language);
+    const target = selectAutomaticFallback(alternativesQuery.data, String(source), triedSources, undefined, language);
     if (!target || fallbackAttemptRef.current) return;
 
     fallbackAttemptRef.current = target.source;
@@ -268,11 +366,11 @@ const UniversalReader = ({
     }
   }, [currentPage, onPageChange, pages]);
 
-  // Record progress when page or chapter changes
+  // Record progress when page or chapter changes + optional offline auto-delete on chapter finish
   useEffect(() => {
     if (pages && pages.length > 0 && mangaTitle && mangaId && chapterNumber) {
       recordReading.mutate({
-        source,
+        source: String(source),
         mangaId,
         mangaTitle,
         mangaAuthor,
@@ -287,11 +385,18 @@ const UniversalReader = ({
     }
   }, [chapterId, chapterNumber, coverImage, currentPage, displayTitle, language, mangaAuthor, mangaId, mangaTitle, pages, recordReading, source]);
 
+  const cleanupOfflineIfFinished = useCallback(() => {
+    if (pages && pages.length > 0 && currentPage >= pages.length - 1 && getAutoDeleteOfflineSetting()) {
+      void deleteOfflineChapter(String(source), chapterId);
+    }
+  }, [chapterId, currentPage, pages, source]);
+
   const handleNextChapter = useCallback(() => {
     if (hasNextChapter && onSelectChapter) {
+      cleanupOfflineIfFinished();
       onSelectChapter(chapters[currentChapterIndex - 1].id);
     }
-  }, [hasNextChapter, onSelectChapter, chapters, currentChapterIndex]);
+  }, [cleanupOfflineIfFinished, hasNextChapter, onSelectChapter, chapters, currentChapterIndex]);
 
   const handlePrevChapter = useCallback(() => {
     if (hasPrevChapter && onSelectChapter) {
@@ -299,12 +404,54 @@ const UniversalReader = ({
     }
   }, [hasPrevChapter, onSelectChapter, chapters, currentChapterIndex]);
 
+  // V4-203: Seamless inter-chapter auto-advance in continuous vertical/webtoon modes
+  useEffect(() => {
+    if (
+      !isContinuous
+      || !preferences.seamlessNextChapter
+      || !hasNextChapter
+      || !pages?.length
+      || continuousPageCount < pages.length
+      || !nextChapterSentinelRef.current
+    ) {
+      return;
+    }
+    const sentinel = nextChapterSentinelRef.current;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) {
+        setSeamlessPending(true);
+        if (seamlessTimerRef.current) clearTimeout(seamlessTimerRef.current);
+        seamlessTimerRef.current = setTimeout(() => {
+          setSeamlessPending(false);
+          handleNextChapter();
+        }, 1_100);
+      } else {
+        setSeamlessPending(false);
+        if (seamlessTimerRef.current) {
+          clearTimeout(seamlessTimerRef.current);
+          seamlessTimerRef.current = null;
+        }
+      }
+    }, { root: contentRef.current, threshold: 0.8 });
+    observer.observe(sentinel);
+    return () => {
+      observer.disconnect();
+      if (seamlessTimerRef.current) {
+        clearTimeout(seamlessTimerRef.current);
+        seamlessTimerRef.current = null;
+      }
+    };
+  }, [continuousPageCount, handleNextChapter, hasNextChapter, isContinuous, pages?.length, preferences.seamlessNextChapter]);
+
   const commitPage = useCallback((direction: 'previous' | 'next') => {
-    const transition = createReaderPageTransition(currentPage, pages?.length || 0, direction, pageStep);
-    if (transition.pageIndex === currentPage) return;
-    setCurrentPage(transition.pageIndex);
-    onPageChange?.(transition.pageIndex);
-  }, [currentPage, onPageChange, pageStep, pages?.length]);
+    const total = pages?.length || 0;
+    const targetPage = isDoublePageLayout
+      ? computeDoublePageTarget(currentPage, total, direction, pageMeasurements)
+      : createReaderPageTransition(currentPage, total, direction, pageStep).pageIndex;
+    if (targetPage === currentPage) return;
+    setCurrentPage(targetPage);
+    onPageChange?.(targetPage);
+  }, [currentPage, isDoublePageLayout, onPageChange, pageMeasurements, pageStep, pages?.length]);
 
   const handlePrevPage = useCallback(() => {
     if (currentPage > 0) {
@@ -315,18 +462,67 @@ const UniversalReader = ({
   }, [commitPage, currentPage, hasPrevChapter, handlePrevChapter]);
 
   const handleNextPage = useCallback(() => {
-    if (pages && currentPage < pages.length - 1) {
+    const visibleCount = isDoublePageLayout && pages
+      ? getVisibleDoublePages(currentPage, pages.length, pageMeasurements).length
+      : 1;
+    if (pages && currentPage + visibleCount < pages.length) {
       commitPage('next');
     } else if (hasNextChapter) {
       handleNextChapter();
     }
-  }, [commitPage, currentPage, pages, hasNextChapter, handleNextChapter]);
+  }, [commitPage, currentPage, hasNextChapter, handleNextChapter, isDoublePageLayout, pageMeasurements, pages]);
 
-  // Keyboard navigation
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      containerRef.current?.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  }, []);
+
+  // Keyboard navigation & V4-204 shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isEditableElement(e.target)) return;
+
+      if (e.key === 'Escape') {
+        setShortcutsOpen(false);
+        setBookmarksOpen(false);
+        setSettingsOpen(false);
+        return;
+      }
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen((open) => !open);
+        return;
+      }
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        setBookmarksOpen(false);
+        setSettingsOpen((current) => nextReaderSettingsState(current, current ? 'close' : 'open'));
+        return;
+      }
+      if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        setSettingsOpen(false);
+        setBookmarksOpen((open) => !open);
+        return;
+      }
+      if ((e.key === 'a' || e.key === 'A') && isContinuous) {
+        e.preventDefault();
+        setAutoScrolling((active) => !active);
+        return;
+      }
+
       revealControls();
-      if (!isContinuous && !settingsOpen) {
+      if (!isContinuous && !settingsOpen && !bookmarksOpen && !shortcutsOpen) {
         const nextKey = readingDirection === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
         const previousKey = readingDirection === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
         if (e.key === previousKey) {
@@ -340,7 +536,7 @@ const UniversalReader = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handlePrevPage, handleNextPage, isContinuous, readingDirection, revealControls, settingsOpen]);
+  }, [bookmarksOpen, handleNextPage, handlePrevPage, isContinuous, readingDirection, revealControls, settingsOpen, shortcutsOpen, toggleFullscreen]);
 
   useEffect(() => {
     const handleFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -348,20 +544,53 @@ const UniversalReader = ({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      containerRef.current?.requestFullscreen().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen().catch(() => {});
-      setIsFullscreen(false);
+  // Touch pinch-to-zoom & double-tap zoom handlers (mobile-first V4-204)
+  const handleTouchStartZoom = (event: React.TouchEvent) => {
+    revealControls();
+    if (autoScrolling) setAutoScrolling(false);
+    if (event.touches.length === 2) {
+      const dx = event.touches[0].clientX - event.touches[1].clientX;
+      const dy = event.touches[0].clientY - event.touches[1].clientY;
+      pinchStartDistanceRef.current = Math.hypot(dx, dy);
+      pinchStartZoomRef.current = touchZoom;
+    } else if (event.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTapAtRef.current < 280) {
+        setTouchZoom((current) => (current > 1.05 ? 1 : 1.8));
+        lastTapAtRef.current = 0;
+      } else {
+        lastTapAtRef.current = now;
+      }
     }
   };
 
+  const handleTouchMoveZoom = (event: React.TouchEvent) => {
+    if (event.touches.length === 2 && pinchStartDistanceRef.current) {
+      const dx = event.touches[0].clientX - event.touches[1].clientX;
+      const dy = event.touches[0].clientY - event.touches[1].clientY;
+      const distance = Math.hypot(dx, dy);
+      const ratio = distance / pinchStartDistanceRef.current;
+      const nextZoom = Math.min(2.6, Math.max(1, pinchStartZoomRef.current * ratio));
+      setTouchZoom(Number(nextZoom.toFixed(2)));
+    }
+  };
+
+  const handleTouchEndZoom = () => {
+    pinchStartDistanceRef.current = null;
+  };
+
   const progressPercent = pages && pages.length > 0 ? Math.round(((currentPage + 1) / pages.length) * 100) : 0;
-  const visiblePageIndices = pages
-    ? [currentPage, ...(isDoublePageLayout && currentPage + 1 < pages.length ? [currentPage + 1] : [])]
-    : [];
+  const visiblePageIndices = useMemo(() => {
+    if (!pages || pages.length === 0) return [];
+    if (isDoublePageLayout) {
+      return getVisibleDoublePages(currentPage, pages.length, pageMeasurements);
+    }
+    return [currentPage];
+  }, [currentPage, isDoublePageLayout, pageMeasurements, pages]);
+
+  const showingSpreadSolo = isDoublePageLayout
+    && visiblePageIndices.length === 1
+    && isLandscapeSpread(pageMeasurements[visiblePageIndices[0]]);
 
   const usesWidthFit = (pageIndex: number) => {
     if (preferences.fitMode === 'width') return true;
@@ -376,13 +605,55 @@ const UniversalReader = ({
       ? 'h-auto w-auto max-w-full flex-none object-contain'
       : 'h-auto w-auto max-w-full flex-none object-contain max-h-[calc(100dvh-8rem)]';
 
+  const handleModeSelection = (mode: ReaderMode, direction: ReadingDirection) => {
+    updatePreferences({ mode, readingDirection: direction });
+    if (seriesOverride) {
+      saveSeriesOverride(mode, direction);
+    }
+  };
+
+  const handleSaveBookmark = (note: string) => {
+    saveBookmark({
+      seriesKey,
+      source: String(source),
+      mangaId: mangaId || '',
+      mangaTitle: mangaTitle || displayTitle,
+      chapterId,
+      chapterNumber,
+      language,
+      pageIndex: currentPage,
+      note,
+    });
+  };
+
+  const handleJumpToBookmark = (bookmark: { chapterId: string; pageIndex: number }) => {
+    setBookmarksOpen(false);
+    if (bookmark.chapterId === chapterId) {
+      setCurrentPage(bookmark.pageIndex);
+      onPageChange?.(bookmark.pageIndex);
+      if (isContinuous) {
+        const element = contentRef.current?.querySelector<HTMLElement>(`[data-reader-page="${bookmark.pageIndex}"]`);
+        element?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
+      return;
+    }
+    if (onSelectChapter) {
+      onSelectChapter(bookmark.chapterId);
+    }
+  };
+
   return (
     <div
       ref={containerRef}
       className="relative h-[100dvh] w-full overflow-hidden bg-[var(--mw-background)] text-[var(--mw-text-primary)]"
       onPointerMove={revealControls}
       onPointerDown={revealControls}
-      onTouchStart={revealControls}
+      onTouchStart={handleTouchStartZoom}
+      onTouchMove={handleTouchMoveZoom}
+      onTouchEnd={handleTouchEndZoom}
+      onWheel={() => {
+        if (autoScrolling) setAutoScrolling(false);
+      }}
       style={{ backgroundColor: BACKGROUND_COLORS[preferences.background] }}
     >
       {/* Reading Progress Line */}
@@ -399,6 +670,18 @@ const UniversalReader = ({
         <div role="status" aria-live="polite" className="fixed left-1/2 top-20 z-40 -translate-x-1/2 border border-emerald-400/30 bg-emerald-950/95 px-4 py-2 text-xs font-medium text-emerald-200 shadow-xl backdrop-blur-md">
           {fallbackNotice || 'Source alternative chargée.'}
         </div>
+      )}
+
+      {touchZoom > 1.05 && (
+        <button
+          type="button"
+          onClick={() => setTouchZoom(1)}
+          className="fixed bottom-24 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/80 px-3 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md"
+          aria-label="Réinitialiser le zoom tactile"
+        >
+          <ZoomOut className="h-3.5 w-3.5" />
+          {Math.round(touchZoom * 100)}%
+        </button>
       )}
 
       {/* Top Navigation Bar */}
@@ -447,16 +730,46 @@ const UniversalReader = ({
             </div>
           )}
 
+          {isContinuous && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`h-11 w-11 ${autoScrolling ? 'text-[var(--mw-accent-coral)] bg-[var(--mw-accent-coral)]/15' : 'text-muted-foreground hover:text-white'}`}
+              onClick={() => setAutoScrolling((active) => !active)}
+              aria-label={autoScrolling ? 'Mettre en pause l’auto-scroll' : 'Lancer l’auto-scroll'}
+              title="Auto-scroll (A)"
+            >
+              {autoScrolling ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            </Button>
+          )}
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`h-11 w-11 ${currentPageBookmark ? 'text-[var(--mw-accent-coral)]' : 'text-muted-foreground hover:text-white'}`}
+            onClick={() => {
+              setSettingsOpen(false);
+              setBookmarksOpen((open) => !open);
+            }}
+            aria-label="Signets et notes de la planche"
+            title="Signets & notes (B)"
+          >
+            {currentPageBookmark ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+          </Button>
+
           <Button
             variant="ghost"
             size="sm"
             className="h-11 gap-2 px-3 text-[var(--mw-text-secondary)] hover:bg-white/10 hover:text-white"
-            onClick={() => setSettingsOpen((current) => nextReaderSettingsState(current, 'open'))}
+            onClick={() => {
+              setBookmarksOpen(false);
+              setSettingsOpen((current) => nextReaderSettingsState(current, 'open'));
+            }}
             aria-expanded={settingsOpen}
             aria-label="Ouvrir les réglages du lecteur"
           >
             <SlidersHorizontal className="h-4 w-4" />
-            <span className="hidden lg:inline">{MODE_LABELS[preferences.mode]}</span>
+            <span className="hidden lg:inline">{MODE_LABELS[effectiveMode]}</span>
           </Button>
 
           {/* Fullscreen Button */}
@@ -469,7 +782,6 @@ const UniversalReader = ({
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </Button>
-
         </div>
       </div>
 
@@ -584,6 +896,7 @@ const UniversalReader = ({
               } ${readingDirection === 'rtl' ? 'flex-row-reverse' : 'flex-row'}`}
               style={{ gap: `${preferences.pageGap}px` }}
               onClick={(e) => {
+                if (touchZoom > 1.05) return;
                 const rect = e.currentTarget.getBoundingClientRect();
                 const clickX = e.clientX - rect.left;
                 const clickedLeft = clickX < rect.width / 2;
@@ -601,10 +914,13 @@ const UniversalReader = ({
                   className={`border border-white/10 shadow-2xl ${imageFitClass(pageIndex)}`}
                   data-fit-mode={usesWidthFit(pageIndex) ? 'width' : preferences.fitMode}
                   data-fit-fallback={preferences.fitMode === 'height' && usesWidthFit(pageIndex) ? 'width' : undefined}
+                  data-spread-solo={showingSpreadSolo ? 'true' : undefined}
                   style={{
-                    filter: `brightness(${preferences.brightness})`,
-                    maxWidth: isDoublePageLayout ? 'calc(50% - 4px)' : undefined,
-                    transform: `scale(${preferences.zoom})`,
+                    filter: imageFilter,
+                    maxWidth: isDoublePageLayout && !showingSpreadSolo && visiblePageIndices.length === 2
+                      ? 'calc(50% - 4px)'
+                      : undefined,
+                    transform: `scale(${effectiveZoom})`,
                     transformOrigin: 'center top',
                   }}
                   loading="eager"
@@ -630,7 +946,7 @@ const UniversalReader = ({
                   onError={(event) => {
                     const target = event.currentTarget;
                     const currentSrc = target.src;
-                    if (!currentSrc.includes('/api/extract/image-proxy') && pages[pageIndex]) {
+                    if (!currentSrc.startsWith('blob:') && !currentSrc.includes('/api/extract/image-proxy') && pages[pageIndex]) {
                       target.src = `/api/extract/image-proxy?url=${encodeURIComponent(pages[pageIndex])}`;
                     }
                   }}
@@ -654,7 +970,7 @@ const UniversalReader = ({
             <div
               data-reader-chrome="bottom"
               data-visible={showControls}
-              className="reader-bottom-controls fixed inset-x-0 bottom-0 z-30 flex min-h-16 flex-col items-center justify-center gap-2 border-t border-white/10 bg-[#061622]/94 px-3 py-2 backdrop-blur-md sm:flex-row sm:flex-wrap"
+              className="reader-bottom-controls fixed inset-x-0 bottom-0 z-30 flex min-h-16 flex-col items-center justify-center gap-2 border-t border-white/10 bg-[#061622]/94 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:flex-row sm:flex-wrap"
             >
               {hasPrevChapter && (
                 <Button
@@ -738,21 +1054,21 @@ const UniversalReader = ({
         {!isLoading && !isError && pages && pages.length > 0 && isContinuous && (
           <div
             className="flex w-full max-w-3xl flex-col items-center"
-            style={{ gap: preferences.mode === 'webtoon' ? 0 : `${preferences.pageGap}px` }}
+            style={{ gap: effectiveMode === 'webtoon' ? 0 : `${preferences.pageGap}px` }}
           >
             {pages.slice(0, continuousPageCount).map((url, idx) => (
-              <div key={url} data-reader-page={idx} className="relative w-full flex justify-center">
+              <div key={`${chapterId}-${idx}`} data-reader-page={idx} className="relative w-full flex justify-center">
                 <img
                   src={url}
                   alt={`Page ${idx + 1}`}
                   referrerPolicy="no-referrer"
-                  className={`h-auto w-full object-contain shadow-lg ${preferences.mode === 'webtoon' ? '' : 'rounded-lg border border-white/5'}`}
-                  style={{ filter: `brightness(${preferences.brightness})`, transform: `scale(${preferences.zoom})`, transformOrigin: 'center top' }}
+                  className={`h-auto w-full object-contain shadow-lg ${effectiveMode === 'webtoon' ? '' : 'rounded-lg border border-white/5'}`}
+                  style={{ filter: imageFilter, transform: `scale(${effectiveZoom})`, transformOrigin: 'center top' }}
                   loading="lazy"
                   onError={(e) => {
                     const target = e.currentTarget;
                     const currentSrc = target.src;
-                    if (!currentSrc.includes('/api/extract/image-proxy')) {
+                    if (!currentSrc.startsWith('blob:') && !currentSrc.includes('/api/extract/image-proxy')) {
                       target.src = `/api/extract/image-proxy?url=${encodeURIComponent(url)}`;
                     }
                   }}
@@ -773,22 +1089,47 @@ const UniversalReader = ({
               </div>
             )}
 
-            {/* End of chapter buttons */}
-            <div className="mt-6 flex w-full flex-wrap items-center justify-center gap-3 border-t border-white/10 px-3 py-8">
-              {hasPrevChapter && (
-                <Button variant="outline" className="border-white/20" onClick={handlePrevChapter}>
-                  Chapitre précédent
-                </Button>
+            {/* End of chapter buttons + Seamless Next Chapter sentinel */}
+            <div
+              ref={nextChapterSentinelRef}
+              className="mt-6 flex w-full flex-col items-center justify-center gap-4 border-t border-white/10 px-3 py-8"
+            >
+              {seamlessPending && hasNextChapter && (
+                <div className="flex items-center gap-3 rounded-full border border-[var(--mw-accent-coral)]/40 bg-[var(--mw-accent-coral)]/10 px-4 py-2 text-xs text-white">
+                  <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[var(--mw-accent-coral)]" />
+                  <span>Passage au chapitre suivant…</span>
+                  <button
+                    type="button"
+                    className="underline text-white/75 hover:text-white"
+                    onClick={() => {
+                      setSeamlessPending(false);
+                      if (seamlessTimerRef.current) {
+                        clearTimeout(seamlessTimerRef.current);
+                        seamlessTimerRef.current = null;
+                      }
+                    }}
+                  >
+                    Annuler
+                  </button>
+                </div>
               )}
-              {hasNextChapter && (
-                <Button className="btn-gradient" onClick={handleNextChapter}>
-                  Chapitre suivant
-                </Button>
-              )}
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {hasPrevChapter && (
+                  <Button variant="outline" className="border-white/20" onClick={handlePrevChapter}>
+                    Chapitre précédent
+                  </Button>
+                )}
+                {hasNextChapter && (
+                  <Button className="btn-gradient" onClick={handleNextChapter}>
+                    Chapitre suivant
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}
       </div>
+
       {settingsVisible && typeof document !== 'undefined' && createPortal(
         <div data-reader-settings-state="open">
           <button
@@ -799,7 +1140,17 @@ const UniversalReader = ({
           />
           <ReaderSettingsPanel
             preferences={preferences}
+            effectiveMode={effectiveMode}
+            effectiveDirection={readingDirection}
+            modeOrigin={effectiveResolution.origin}
             onChange={updatePreferences}
+            onSelectMode={handleModeSelection}
+            onSaveSeriesOverride={() => saveSeriesOverride(effectiveMode, readingDirection)}
+            onClearSeriesOverride={clearSeriesOverride}
+            onOpenShortcuts={() => {
+              setSettingsOpen(false);
+              setShortcutsOpen(true);
+            }}
             onReset={resetPreferences}
             onClose={() => setSettingsOpen((current) => nextReaderSettingsState(current, 'close'))}
             currentSource={String(source)}
@@ -812,6 +1163,33 @@ const UniversalReader = ({
             }}
           />
         </div>,
+        document.fullscreenElement || document.body,
+      )}
+
+      {bookmarksOpen && typeof document !== 'undefined' && createPortal(
+        <div>
+          <button
+            type="button"
+            className="fixed inset-0 z-50 bg-black/55"
+            onClick={() => setBookmarksOpen(false)}
+            aria-label="Fermer les signets"
+          />
+          <ChapterBookmarkDrawer
+            chapterNumber={chapterNumber}
+            currentPage={currentPage}
+            existingForCurrentPage={currentPageBookmark}
+            bookmarks={bookmarks}
+            onSave={handleSaveBookmark}
+            onDelete={deleteBookmark}
+            onJumpTo={handleJumpToBookmark}
+            onClose={() => setBookmarksOpen(false)}
+          />
+        </div>,
+        document.fullscreenElement || document.body,
+      )}
+
+      {shortcutsOpen && typeof document !== 'undefined' && createPortal(
+        <ReaderShortcutsModal onClose={() => setShortcutsOpen(false)} />,
         document.fullscreenElement || document.body,
       )}
     </div>

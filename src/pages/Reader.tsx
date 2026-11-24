@@ -34,6 +34,7 @@ const Reader = () => {
   });
   const readerMangaTitle = manga?.title || searchParams.get('title') || undefined;
   const readerMangaAuthor = manga?.author || searchParams.get('author') || undefined;
+  const readerMangaType = searchParams.get('type') || undefined;
   const currentChapter = chapters.find((chapter) => chapter.id === chapterId);
   useDocumentMetadata(formatDocumentTitle(readerMangaTitle, formatChapterLabel(currentChapter?.chapterNumber)));
 
@@ -104,6 +105,7 @@ const Reader = () => {
         mangaId={mangaId}
         mangaTitle={readerMangaTitle}
         mangaAuthor={readerMangaAuthor}
+        mangaType={readerMangaType}
         coverImage={manga?.coverUrl}
         chapters={chapters}
         initialPage={initialPage}

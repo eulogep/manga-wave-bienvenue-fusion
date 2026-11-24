@@ -13,6 +13,7 @@ import {
   Play,
   Search,
   SlidersHorizontal,
+  WifiOff,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -46,6 +47,8 @@ import { formatDocumentTitle } from '@/domain/documentMetadata';
 import { AddToListMenu, CreateListAndAddDialog } from '@/components/lists/AddToListMenu';
 import { UserListsPanel } from '@/components/lists/UserListsPanel';
 import { LibraryExportMenu } from '@/components/lists/LibraryExportMenu';
+import { OfflineDownloadsPanel } from '@/components/OfflineDownloadsPanel';
+import { useOfflineChapters } from '@/hooks/useOfflineChapters';
 
 const SECTIONS: { id: LibrarySectionId; label: string; icon: typeof LibraryBig }[] = [
   { id: 'all', label: 'Tous', icon: LibraryBig },
@@ -235,11 +238,17 @@ const Library = () => {
   const [sort, setSort] = useState<LibrarySortOption>('activity');
   const [query, setQuery] = useState('');
   const [params, setParams] = useSearchParams();
-  const view = params.get('view') === 'lists' ? 'lists' : 'collection';
+  const rawView = params.get('view');
+  const view: 'collection' | 'lists' | 'offline' = rawView === 'lists'
+    ? 'lists'
+    : rawView === 'offline'
+      ? 'offline'
+      : 'collection';
   const selectedListId = Number.parseInt(params.get('list') || '', 10) || null;
+  const offline = useOfflineChapters();
 
-  const showView = (nextView: 'collection' | 'lists') => {
-    setParams(nextView === 'lists' ? { view: 'lists' } : {}, { replace: true });
+  const showView = (nextView: 'collection' | 'lists' | 'offline') => {
+    setParams(nextView === 'collection' ? {} : { view: nextView }, { replace: true });
   };
   const selectList = (listId: number) => {
     setParams({ view: 'lists', list: String(listId) }, { replace: true });
@@ -321,10 +330,15 @@ const Library = () => {
             </section>
           ) : (
             <>
-              <div className="mb-6 inline-flex rounded-xl border border-white/10 bg-white/[0.03] p-1" role="group" aria-label="Affichage de la bibliothèque">
+              <div className="mb-6 inline-flex flex-wrap rounded-xl border border-white/10 bg-white/[0.03] p-1" role="group" aria-label="Affichage de la bibliothèque">
                 {([
                   { id: 'collection', label: 'Collection', icon: LibraryBig },
                   { id: 'lists', label: 'Mes listes', icon: ListChecks },
+                  {
+                    id: 'offline',
+                    label: offline.chapters.length > 0 ? `Hors-ligne (${offline.chapters.length})` : 'Hors-ligne',
+                    icon: WifiOff,
+                  },
                 ] as const).map(({ id, label, icon: Icon }) => (
                   <button
                     key={id}
@@ -342,6 +356,8 @@ const Library = () => {
 
               {view === 'lists' ? (
                 <UserListsPanel selectedListId={selectedListId} onSelectList={selectList} />
+              ) : view === 'offline' ? (
+                <OfflineDownloadsPanel />
               ) : (
               <>
               <div role="tablist" aria-label="Sections de la bibliothèque" className="mb-6 flex flex-wrap gap-2 overflow-x-auto pb-1">
