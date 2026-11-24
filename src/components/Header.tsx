@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp } from 'lucide-react';
+import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommandSearch } from '@/hooks/useCommandSearch';
@@ -12,6 +12,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { NotificationCenter } from '@/components/NotificationCenter';
+import { SourceHealthDialog } from '@/components/SourceHealthDialog';
+import { InviteAdminDialog } from '@/components/InviteAdminDialog';
 
 const MangaWaveLogo = () => (
   <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,7 +42,9 @@ const navLinks = [
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, signOut } = useAuth();
+  const [sourceHealthOpen, setSourceHealthOpen] = useState(false);
+  const [inviteAdminOpen, setInviteAdminOpen] = useState(false);
+  const { user, memberRole, signOut } = useAuth();
   const { openWithQuery, shortcutLabel, isOpen } = useCommandSearch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -185,6 +189,22 @@ const Header = () => {
                       <BarChart3 className="h-4 w-4" />
                       Mes statistiques
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setSourceHealthOpen(true)}
+                      className="flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/[0.06] rounded-lg px-3 py-2 cursor-pointer transition-colors"
+                    >
+                      <Activity className="h-4 w-4" />
+                      État des sources
+                    </DropdownMenuItem>
+                    {memberRole === 'admin' && (
+                      <DropdownMenuItem
+                        onClick={() => setInviteAdminOpen(true)}
+                        className="flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/[0.06] rounded-lg px-3 py-2 cursor-pointer transition-colors"
+                      >
+                        <Ticket className="h-4 w-4" />
+                        Invitations amis
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator className="bg-white/[0.06]" />
                     <DropdownMenuItem
                       onClick={handleSignOut}
@@ -270,7 +290,7 @@ const Header = () => {
                   to={to}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200 ${
                     isActive(to)
-                      ? 'bg-manga-purple/15 text-white border border-manga-purple/25'
+                      ? 'bg-manga-coral/15 text-white border border-manga-coral/25'
                       : 'text-white/60 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
@@ -286,6 +306,30 @@ const Header = () => {
                   <Library className="h-4.5 w-4.5" />
                   Bibliothèque
                 </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setSourceHealthOpen(true);
+                }}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-white/60 hover:text-white hover:bg-white/[0.05] transition-all text-left"
+              >
+                <Activity className="h-4.5 w-4.5" />
+                État des sources
+              </button>
+              {memberRole === 'admin' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setInviteAdminOpen(true);
+                  }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-white/60 hover:text-white hover:bg-white/[0.05] transition-all text-left"
+                >
+                  <Ticket className="h-4.5 w-4.5" />
+                  Invitations amis
+                </button>
               )}
             </div>
 
@@ -309,6 +353,11 @@ const Header = () => {
             </div>
           </nav>
         </div>
+      )}
+
+      <SourceHealthDialog open={sourceHealthOpen} onOpenChange={setSourceHealthOpen} />
+      {memberRole === 'admin' && (
+        <InviteAdminDialog open={inviteAdminOpen} onOpenChange={setInviteAdminOpen} />
       )}
     </>
   );

@@ -48,7 +48,7 @@ export const WeeklyGoalMeter = ({ chaptersThisWeek, goal, onGoalChange }: {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="weekly-goal-title" className="flex items-center gap-2 font-outfit text-lg font-bold text-white">
-            <Target className="h-4 w-4 text-manga-cyan" aria-hidden="true" /> Objectif de la semaine
+            <Target className="h-4 w-4 text-manga-electric" aria-hidden="true" /> Objectif de la semaine
           </h2>
           <p className="mt-1 text-xs text-white/45">Chapitres terminés depuis lundi. Mémorisé sur cet appareil.</p>
         </div>

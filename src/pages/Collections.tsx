@@ -23,7 +23,7 @@ const Collections = () => {
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto">
           <section className="mb-10">
-            <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">SÉLECTIONS</p>
+            <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">SÉLECTIONS</p>
             <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-2">
               <span className="glow-text">Collections</span>
             </h1>

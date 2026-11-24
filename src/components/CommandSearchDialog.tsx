@@ -305,7 +305,7 @@ export const CommandSearchDialog: React.FC = () => {
                               className="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer text-white data-[selected=true]:bg-white/[0.08]"
                               data-testid={`command-collection-${collection.slug}`}
                             >
-                              <Layers className="h-4 w-4 text-manga-cyan shrink-0" />
+                              <Layers className="h-4 w-4 text-manga-electric shrink-0" />
                               <div className="min-w-0">
                                 <span className="block truncate text-sm font-semibold">{collection.title}</span>
                                 <span className="block truncate text-xs text-white/50">{collection.tagline}</span>
@@ -470,7 +470,7 @@ export const CommandSearchDialog: React.FC = () => {
                     className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/90 data-[selected=true]:bg-white/[0.08]"
                     data-testid="command-nav-random"
                   >
-                    <Dices className="h-4 w-4 text-manga-cyan shrink-0" />
+                    <Dices className="h-4 w-4 text-manga-electric shrink-0" />
                     <span className="text-sm font-medium">Surprends-moi</span>
                   </CommandItem>
 

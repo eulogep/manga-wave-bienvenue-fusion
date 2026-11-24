@@ -172,11 +172,12 @@ export function useChapterSourceAlternatives(
           imageQualityScore: null,
           lastSuccessfulRequest: sourceHealth?.lastSuccessAt ?? null,
         };
-      }));
-      const scoreBySource = new Map(ranked.map((item) => [item.sourceId, item]));
+      }), new Date(), { strictPreferredLanguageFirst: true });
+      const scoreBySource = new Map(ranked.map((item, index) => [item.sourceId, { item, rankIndex: index }]));
 
       return resolved.map(({ sourceLanguage: _sourceLanguage, chapterCount: _chapterCount, ...alternative }) => {
-        const sourceRanking = scoreBySource.get(alternative.source);
+        const rankedEntry = scoreBySource.get(alternative.source);
+        const sourceRanking = rankedEntry?.item;
         return {
           ...alternative,
           language: _sourceLanguage,
@@ -195,7 +196,11 @@ export function useChapterSourceAlternatives(
           matchConfidence: alternative.matchConfidence,
           matchReason: alternative.matchReason,
         };
-      }).sort((left, right) => right.sourceScore - left.sourceScore || left.source.localeCompare(right.source));
+      }).sort((left, right) => {
+        const leftRank = scoreBySource.get(left.source)?.rankIndex ?? Number.MAX_SAFE_INTEGER;
+        const rightRank = scoreBySource.get(right.source)?.rankIndex ?? Number.MAX_SAFE_INTEGER;
+        return leftRank - rightRank;
+      });
     },
     enabled: enabled && Boolean(mangaTitle?.trim()) && Boolean(normalizeLogicalChapterNumber(chapterNumber)),
     staleTime: 10 * 60 * 1000,

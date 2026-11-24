@@ -13,7 +13,7 @@ const Trending = () => {
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto">
           <section className="mb-8">
-            <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">COMMUNAUTÉ</p>
+            <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">COMMUNAUTÉ</p>
             <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-2">
               <span className="glow-text">Tendances</span>
             </h1>
@@ -21,7 +21,7 @@ const Trending = () => {
               Les mangas qui gagnent le plus d’attention en ce moment sur Manga Wave, d’après la
               lecture, les suivis et les favoris récents des lecteurs — jamais une popularité figée.
               Classement recalculé chaque heure, pondéré par récence (24 h, 7 j, 30 j).{' '}
-              <Link to="/ranking" className="text-manga-cyan underline underline-offset-2 hover:text-white">Voir le classement général</Link>.
+              <Link to="/ranking" className="text-manga-electric underline underline-offset-2 hover:text-white">Voir le classement général</Link>.
             </p>
           </section>
           <TrendingSection title="Classement" />

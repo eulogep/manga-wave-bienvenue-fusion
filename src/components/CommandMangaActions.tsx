@@ -47,7 +47,7 @@ const SignedInActions = ({ mangaId, title, onDone }: { mangaId: number; title: s
           className={itemClass}
           data-testid="command-manga-to-read"
         >
-          {inToRead ? <ListMinus className="h-4 w-4 text-white/60 shrink-0" /> : <ListPlus className="h-4 w-4 text-manga-cyan shrink-0" />}
+          {inToRead ? <ListMinus className="h-4 w-4 text-white/60 shrink-0" /> : <ListPlus className="h-4 w-4 text-manga-electric shrink-0" />}
           <span className="text-sm font-medium">{inToRead ? `Retirer de « ${toRead.name} »` : `Ajouter à « ${toRead.name} »`}</span>
         </CommandItem>
       )}

@@ -480,7 +480,7 @@ const UniversalReader = ({
       >
         {isLoading && (
           <div className="py-24 text-center">
-            <LoaderCircle className="h-10 w-10 animate-spin text-manga-cyan mx-auto mb-4" />
+            <LoaderCircle className="h-10 w-10 animate-spin text-manga-electric mx-auto mb-4" />
             <p className="text-lg font-semibold">Chargement des pages…</p>
             <p className="text-sm text-muted-foreground mt-1">Source : {source}</p>
           </div>
@@ -513,7 +513,7 @@ const UniversalReader = ({
             {mangaTitle && (
               <div className="mt-8 pt-6 border-t border-white/10 text-left">
                 <div className="flex items-center gap-2 mb-3">
-                  <Shuffle className="h-4 w-4 text-manga-cyan" />
+                  <Shuffle className="h-4 w-4 text-manga-electric" />
                   <h5 className="font-semibold text-sm">Changer de source</h5>
                 </div>
                 {alternativesQuery.isLoading ? (

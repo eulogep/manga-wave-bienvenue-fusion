@@ -45,7 +45,7 @@ const SimilarWorksSection = ({ canonicalMangaId, limit = 6 }: SimilarWorksSectio
   return (
     <section aria-labelledby="similar-works-heading" className="mt-10">
       <h2 id="similar-works-heading" className="mb-5 flex items-center gap-2 text-xl font-bold font-outfit text-white">
-        <Sparkles className="h-5 w-5 text-manga-cyan" aria-hidden="true" />
+        <Sparkles className="h-5 w-5 text-manga-electric" aria-hidden="true" />
         Vous aimerez aussi
       </h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -57,7 +57,7 @@ const SimilarWorksSection = ({ canonicalMangaId, limit = 6 }: SimilarWorksSectio
             <div key={work.id} className="group relative">
             <Link
               to={`/manga/${work.id}`}
-              className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover"
+              className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover"
               aria-label={`Voir ${work.title}${reason ? `. Suggéré pour : ${reason}` : ''}`}
             >
               <div className="relative aspect-[3/4] overflow-hidden bg-black/40">

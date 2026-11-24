@@ -31,6 +31,16 @@ export default tseslint.config(
   ,
   {
     files: [
+      "src/components/ui/**/*.{ts,tsx}",
+      "src/hooks/useAuth.tsx",
+      "src/hooks/useCommandSearch.tsx",
+    ],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
+  {
+    files: [
       "server/src/sources/crunchyscan.ts",
       "server/src/sources/mangadex.ts",
       "server/src/sources/originmanga.ts",

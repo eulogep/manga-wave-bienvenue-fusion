@@ -116,7 +116,7 @@ const LibraryCard = ({ item }: { item: LibraryItem }) => {
   };
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover animate-slide-up-fade">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover animate-slide-up-fade">
       <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
         <Link to={detailUrl || '#'} aria-label={`Voir la fiche de ${item.title}`}>
           <MangaCover
@@ -129,7 +129,7 @@ const LibraryCard = ({ item }: { item: LibraryItem }) => {
 
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
           {item.following && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-manga-cyan">
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-manga-electric">
               <BellRing className="h-2.5 w-2.5" /> Suivi
             </span>
           )}
@@ -149,7 +149,7 @@ const LibraryCard = ({ item }: { item: LibraryItem }) => {
           <DropdownMenuTrigger asChild>
             <button
               aria-label={`Actions pour ${item.title}`}
-              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white/85 opacity-0 transition-opacity hover:border-manga-purple group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
+              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white/85 opacity-0 transition-opacity hover:border-manga-coral group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
             >
               <MoreVertical className="h-4 w-4" />
             </button>
@@ -187,18 +187,18 @@ const LibraryCard = ({ item }: { item: LibraryItem }) => {
 
         {item.hasProgress && item.progressPercent !== null && (
           <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
-            <div className="h-full bg-gradient-to-r from-manga-purple to-manga-cyan" style={{ width: `${item.progressPercent}%` }} />
+            <div className="h-full bg-gradient-to-r from-manga-coral to-manga-electric" style={{ width: `${item.progressPercent}%` }} />
           </div>
         )}
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-3.5">
         <div>
-          <Link to={detailUrl || '#'} className="font-outfit text-sm font-bold text-white line-clamp-2 hover:text-manga-purple transition-colors">
+          <Link to={detailUrl || '#'} className="font-outfit text-sm font-bold text-white line-clamp-2 hover:text-manga-coral transition-colors">
             {item.title}
           </Link>
           {item.currentChapterNumber && (
-            <p className="mt-1 text-xs font-medium text-manga-cyan">Chapitre {item.currentChapterNumber}</p>
+            <p className="mt-1 text-xs font-medium text-manga-electric">Chapitre {item.currentChapterNumber}</p>
           )}
         </div>
 
@@ -290,7 +290,7 @@ const Library = () => {
               <Link to="/history" className="inline-flex min-h-11 items-center text-cyan-300">Historique de lecture</Link>
               <Link to="/stats" className="inline-flex min-h-11 items-center text-cyan-300">Mes statistiques</Link>
             </div>
-            <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">ESPACE PERSONNEL</p>
+            <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">ESPACE PERSONNEL</p>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-2">
                 Ma <span className="glow-text">Bibliothèque</span>
@@ -303,7 +303,7 @@ const Library = () => {
           </section>
 
           {!user ? (
-            <section className="rounded-3xl border border-manga-purple/30 bg-gradient-to-br from-manga-purple/15 to-manga-cyan/5 p-8 md:p-12 text-center max-w-2xl mx-auto my-8">
+            <section className="rounded-3xl border border-manga-coral/30 bg-gradient-to-br from-manga-coral/15 to-manga-electric/5 p-8 md:p-12 text-center max-w-2xl mx-auto my-8">
               <LibraryBig className="h-12 w-12 text-manga-pink mx-auto mb-4" />
               <h2 className="text-2xl font-bold font-outfit mb-2">Synchronisez votre bibliothèque</h2>
               <p className="text-white/60 text-sm leading-relaxed mb-6">
@@ -353,7 +353,7 @@ const Library = () => {
                     onClick={() => setSection(id)}
                     className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
                       section === id
-                        ? 'bg-manga-purple text-white shadow-glow-purple'
+                        ? 'bg-manga-coral text-white shadow-glow-purple'
                         : 'bg-white/[0.05] text-white/60 border border-white/[0.08] hover:text-white'
                     }`}
                   >
@@ -375,7 +375,7 @@ const Library = () => {
                     />
                   </div>
                   <div className="flex items-center gap-2 text-xs text-white/50 shrink-0">
-                    <SlidersHorizontal className="h-4 w-4 text-manga-cyan" /> Tri
+                    <SlidersHorizontal className="h-4 w-4 text-manga-electric" /> Tri
                   </div>
                   <Select value={sort} onValueChange={(value) => setSort(value as LibrarySortOption)}>
                     <SelectTrigger aria-label="Trier la bibliothèque" className="h-11 bg-[#0f1520] border-white/15 text-white lg:w-64">
@@ -394,7 +394,7 @@ const Library = () => {
 
               {items.length === 0 ? (
                 <section className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] py-16 px-6 text-center">
-                  <LibraryBig className="h-12 w-12 text-manga-purple mx-auto mb-4 opacity-70" />
+                  <LibraryBig className="h-12 w-12 text-manga-coral mx-auto mb-4 opacity-70" />
                   <h2 className="text-xl font-bold mb-2">Ta bibliothèque est vide.</h2>
                   <p className="text-white/50 max-w-md mx-auto text-sm mb-6">
                     Ajoute des favoris, suis des mangas ou commence une lecture pour les retrouver ici.
@@ -405,7 +405,7 @@ const Library = () => {
                 </section>
               ) : visible.length === 0 ? (
                 <section className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] py-14 px-6 text-center">
-                  <Filter className="h-10 w-10 text-manga-cyan mx-auto mb-3" />
+                  <Filter className="h-10 w-10 text-manga-electric mx-auto mb-3" />
                   <h2 className="text-lg font-bold mb-2">Aucun titre ne correspond à ce filtre</h2>
                   <Button variant="outline" className="border-white/20 mt-3" onClick={() => { setQuery(''); setSection('all'); }}>
                     Réinitialiser les filtres

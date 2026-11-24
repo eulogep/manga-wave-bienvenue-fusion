@@ -55,7 +55,7 @@ const TrendingSection = ({ limit, title = 'Tendances' }: TrendingSectionProps) =
             <Link
               key={item.canonicalMangaId}
               to={`/manga/${item.canonicalMangaId}`}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover"
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover"
               aria-label={`#${item.rank} ${item.work.title}, ${item.label}`}
             >
               <div className="relative aspect-[3/4] overflow-hidden bg-black/40">

@@ -59,6 +59,10 @@ export default {
           dark: "#061622",
           surface: "#141c28",
           surface2: "#182431",
+          coral: "#ff4d5a",
+          "coral-light": "#ff818a",
+          electric: "#1ea7ff",
+          // Legacy aliases preserved for backward compatibility
           purple: "#ff4d5a",
           "purple-light": "#ff818a",
           pink: "#ff4d5a",

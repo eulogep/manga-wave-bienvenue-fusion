@@ -104,7 +104,7 @@ const Collection = () => {
             <p className="catalogue-eyebrow mb-4">Autres collections</p>
             <div className="flex flex-wrap gap-2">
               {others.map((entry) => (
-                <Link key={entry.slug} to={`/collections/${entry.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-sm text-white/75 hover:border-manga-purple hover:text-white">
+                <Link key={entry.slug} to={`/collections/${entry.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-sm text-white/75 hover:border-manga-coral hover:text-white">
                   {entry.title}
                 </Link>
               ))}

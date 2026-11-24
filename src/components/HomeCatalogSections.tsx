@@ -89,7 +89,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
           <div className="container mx-auto">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-blue)]">Activité récente</p>
-              <Link to="/trending" className="text-xs font-semibold text-manga-cyan hover:underline">Voir tout</Link>
+              <Link to="/trending" className="text-xs font-semibold text-manga-electric hover:underline">Voir tout</Link>
             </div>
             <TrendingSection limit={6} />
           </div>
@@ -116,7 +116,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
         <div className="container mx-auto">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-blue)]">Activité récente</p>
-            <Link to="/trending" className="text-xs font-semibold text-manga-cyan hover:underline">Voir tout</Link>
+            <Link to="/trending" className="text-xs font-semibold text-manga-electric hover:underline">Voir tout</Link>
           </div>
           <TrendingSection limit={6} />
         </div>
@@ -125,7 +125,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
         <div className="container mx-auto">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-coral)]">Popularité durable</p>
-            <Link to="/ranking" className="text-xs font-semibold text-manga-cyan hover:underline">Voir tout</Link>
+            <Link to="/ranking" className="text-xs font-semibold text-manga-electric hover:underline">Voir tout</Link>
           </div>
           <RankingSection window="30d" limit={6} title="Populaires" />
         </div>

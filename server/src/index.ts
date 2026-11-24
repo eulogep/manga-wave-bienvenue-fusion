@@ -1,15 +1,28 @@
 /**
- * Main Express Server — Manga Wave Scraper Backend
- * Exposes a REST API that the Vite frontend proxies to via /api/extract
+ * Main Express Server — Manga Wave Scraper Worker
+ * Runs locally or inside the persistent Docker worker container.
+ * Exposes a REST API proxied by Vite (dev) or Vercel `api/extract.ts` (prod).
  */
 import express from 'express';
 import cors from 'cors';
 import { closeBrowser } from './lib/browser-pool.js';
+import { allowedImageUrl, resolveImageReferer } from './lib/image-allowlist.js';
 import { sourceManager, SourceCircuitOpenError } from './lib/source-manager.js';
+import {
+  createMemoryRateLimiter,
+  parseAllowedOrigins,
+  verifyWorkerSecret,
+} from './lib/worker-auth.js';
 import { extractors, getExtractor } from './sources/index.js';
 
 const app = express();
 const PORT = process.env.PORT || process.argv[2] || 3001;
+const RATE_LIMIT_MAX = Number.parseInt(process.env.WORKER_RATE_LIMIT_PER_MIN || '180', 10);
+const rateLimiter = createMemoryRateLimiter({
+  windowMs: 60_000,
+  maxRequests: Number.isFinite(RATE_LIMIT_MAX) && RATE_LIMIT_MAX > 0 ? RATE_LIMIT_MAX : 180,
+});
+
 sourceManager.register(Object.keys(extractors));
 
 function errorMessage(error: unknown): string {
@@ -20,11 +33,41 @@ function extractionErrorStatus(error: unknown): number {
   return error instanceof SourceCircuitOpenError ? 503 : 500;
 }
 
-app.use(cors({ origin: ['http://localhost:8080', 'http://localhost:5173', 'https://ilmsomiaqthhfyvgqnsp.supabase.co'] }));
+function clientKey(req: express.Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const firstForwarded = Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(',')[0];
+  return (firstForwarded || req.ip || 'unknown').trim();
+}
+
+app.set('trust proxy', 1);
+app.use(cors({ origin: parseAllowedOrigins() }));
 app.use(express.json());
 
-// ─── Health check ────────────────────────────────────────────────────
-app.get(['/health', '/api/extract/health'], (_req, res) => {
+// ─── Liveness probe (Docker HEALTHCHECK safe) ────────────────────────
+app.get('/health', (req, res) => {
+  const auth = verifyWorkerSecret(req.headers.authorization);
+  if (!auth.authorized) {
+    return res.json({ status: 'ok', protected: true });
+  }
+  return res.json({ status: 'ok', mode: auth.mode, sources: sourceManager.snapshots() });
+});
+
+// ─── Auth + rate-limit middleware for /api/extract/* ─────────────────
+app.use('/api/extract', (req, res, next) => {
+  const auth = verifyWorkerSecret(req.headers.authorization);
+  if (!auth.authorized) {
+    return res.status(401).json({ error: 'Authentification worker requise.' });
+  }
+  const limit = rateLimiter.check(clientKey(req));
+  if (!limit.allowed) {
+    res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+    return res.status(429).json({ error: 'Trop de requêtes sur le worker. Réessayez dans quelques secondes.' });
+  }
+  return next();
+});
+
+// ─── Health check (authenticated) ────────────────────────────────────
+app.get('/api/extract/health', (_req, res) => {
   res.json({ status: 'ok', sources: sourceManager.snapshots() });
 });
 
@@ -32,7 +75,7 @@ app.get(['/health', '/api/extract/health'], (_req, res) => {
 app.get('/api/extract/search/:source', async (req, res) => {
   const { source } = req.params;
   const query = String(req.query.q || '').trim();
-  const page = parseInt(String(req.query.page || '1'), 10);
+  const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
 
   const extractor = getExtractor(source);
   if (!extractor) return res.status(404).json({ error: `Source inconnue : ${source}` });
@@ -52,7 +95,7 @@ app.get('/api/extract/search/:source', async (req, res) => {
 // ─── Popular ─────────────────────────────────────────────────────────
 app.get('/api/extract/popular/:source', async (req, res) => {
   const { source } = req.params;
-  const page = parseInt(String(req.query.page || '1'), 10);
+  const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
 
   const extractor = getExtractor(source);
   if (!extractor) return res.status(404).json({ error: `Source inconnue : ${source}` });
@@ -109,32 +152,21 @@ app.get('/api/extract/pages/:source/:chapterId', async (req, res) => {
   }
 });
 
-// ─── Image Proxy (Bypasses Hotlink & Referer Restrictions) ───────────
+// ─── Image Proxy (Allowlisted HTTPS hosts only) ──────────────────────
 app.get('/api/extract/image-proxy', async (req, res) => {
-  const targetUrl = String(req.query.url || '').trim();
-  const referer = String(req.query.referer || '').trim();
-
-  if (!targetUrl || !targetUrl.startsWith('http')) {
-    return res.status(400).send('Paramètre url requis et doit commencer par http');
+  const target = allowedImageUrl(String(req.query.url || '').trim());
+  if (!target) {
+    return res.status(400).json({ error: 'URL d’image non autorisée (HTTPS + domaine fournisseur requis).' });
   }
 
   try {
     const headers: Record<string, string> = {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
       'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+      'Referer': resolveImageReferer(target, String(req.query.referer || '')),
     };
-    if (referer) {
-      headers['Referer'] = referer;
-    } else {
-      try {
-        const u = new URL(targetUrl);
-        headers['Referer'] = `${u.protocol}//${u.host}/`;
-      } catch {
-        // The URL was validated above; omit the optional referer if parsing fails.
-      }
-    }
 
-    const response = await fetch(targetUrl, {
+    const response = await fetch(target, {
       headers,
       signal: AbortSignal.timeout(15_000),
     });
@@ -152,7 +184,7 @@ app.get('/api/extract/image-proxy', async (req, res) => {
   } catch (err: unknown) {
     const message = errorMessage(err);
     console.error('[ImageProxy] Error:', message);
-    return res.status(500).send(`Image proxy error: ${message}`);
+    return res.status(502).send(`Image proxy error: ${message}`);
   }
 });
 
@@ -168,7 +200,8 @@ process.on('SIGTERM', async () => {
 });
 
 app.listen(PORT, () => {
-  console.log(`\n🚀 Manga Wave Scraper Backend running on http://localhost:${PORT}`);
+  const authMode = process.env.WORKER_SHARED_SECRET?.trim() ? 'secret-protected' : 'local-open';
+  console.log(`\n🚀 Manga Wave Scraper Worker running on http://localhost:${PORT} (${authMode})`);
   console.log(`   Sources: ${Object.keys(extractors).join(', ')}`);
   console.log(`   Health: http://localhost:${PORT}/health\n`);
 });

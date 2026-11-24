@@ -27,8 +27,8 @@ const Stats = () => {
     }
     if (!user) {
       return (
-        <section className="mx-auto my-8 max-w-2xl rounded-3xl border border-manga-purple/30 bg-gradient-to-br from-manga-purple/15 to-manga-cyan/5 p-8 text-center md:p-12">
-          <BarChart3 className="mx-auto mb-4 h-12 w-12 text-manga-cyan" />
+        <section className="mx-auto my-8 max-w-2xl rounded-3xl border border-manga-coral/30 bg-gradient-to-br from-manga-coral/15 to-manga-electric/5 p-8 text-center md:p-12">
+          <BarChart3 className="mx-auto mb-4 h-12 w-12 text-manga-electric" />
           <h2 className="mb-2 font-outfit text-2xl font-bold">Tes statistiques t’attendent</h2>
           <p className="mb-6 text-sm leading-relaxed text-white/60">Connecte-toi pour voir tes chapitres lus, ta régularité et tes genres préférés.</p>
           <Button className="btn-gradient rounded-full px-8" asChild><Link to="/auth?redirect=%2Fstats">Se connecter</Link></Button>
@@ -47,7 +47,7 @@ const Stats = () => {
     if (!stats || stats.activeDays === 0) {
       return (
         <section className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-16 text-center">
-          <BarChart3 className="mx-auto mb-4 h-12 w-12 text-manga-cyan opacity-70" />
+          <BarChart3 className="mx-auto mb-4 h-12 w-12 text-manga-electric opacity-70" />
           <h2 className="mb-2 text-xl font-bold">Aucune lecture sur les 12 derniers mois</h2>
           <p className="mx-auto mb-6 max-w-md text-sm text-white/50">Ouvre un chapitre : tes statistiques se construiront à partir de ton historique réel.</p>
           <Button className="btn-gradient rounded-full px-6" asChild><Link to="/search">Trouver un manga</Link></Button>
@@ -82,11 +82,11 @@ const Stats = () => {
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto">
           <section className="mb-8">
-            <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">ESPACE PERSONNEL</p>
+            <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">ESPACE PERSONNEL</p>
             <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-2">Mes <span className="glow-text">statistiques</span></h1>
             <p className="max-w-2xl text-sm text-white/50 md:text-base">
               Calculées uniquement à partir de ton historique de lecture des 12 derniers mois. Ces données restent privées.{' '}
-              <Link to="/history" className="text-manga-cyan underline underline-offset-2 hover:text-white">Voir l’historique</Link>
+              <Link to="/history" className="text-manga-electric underline underline-offset-2 hover:text-white">Voir l’historique</Link>
             </p>
           </section>
           {body()}

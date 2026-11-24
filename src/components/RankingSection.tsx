@@ -50,7 +50,7 @@ const RankingSection = ({
                 aria-selected={window === option}
                 onClick={() => onWindowChange(option)}
                 className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                  window === option ? 'bg-manga-purple text-white' : 'text-white/60 hover:text-white'
+                  window === option ? 'bg-manga-coral text-white' : 'text-white/60 hover:text-white'
                 }`}
               >
                 {WINDOW_LABELS[option]}
@@ -95,7 +95,7 @@ const RankingSection = ({
               <Link
                 key={item.canonicalMangaId}
                 to={`/manga/${item.canonicalMangaId}`}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover"
                 aria-label={`#${item.rank} ${item.work.title}, ${item.label}`}
               >
                 <div className="relative aspect-[3/4] overflow-hidden bg-black/40">

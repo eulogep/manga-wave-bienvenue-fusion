@@ -31,6 +31,15 @@ export type RankedSource = SourceResolutionCandidate & {
   breakdown: SourceScoreBreakdown;
 };
 
+export type RankSourcesOptions = {
+  /**
+   * When true, eligible sources matching `preferredLanguage` (or `multi`)
+   * are strictly prioritized before fallback languages (e.g. EN fallback only
+   * when no healthy FR source is available).
+   */
+  strictPreferredLanguageFirst?: boolean;
+};
+
 const clamp = (value: number, minimum: number, maximum: number) => Math.min(maximum, Math.max(minimum, value));
 const round = (value: number) => Math.round(value * 100) / 100;
 const baseLanguage = (value: string) => value.trim().toLowerCase().split(/[-_]/)[0];
@@ -42,6 +51,14 @@ const languageScore = (language: string, preferredLanguage: string): number => {
   if (actual === 'multi') return 15;
   if (actual === 'und' || actual === '') return 8;
   return 2;
+};
+
+const languageTier = (language: string, preferredLanguage: string): number => {
+  const actual = baseLanguage(language);
+  const preferred = baseLanguage(preferredLanguage);
+  if (preferred && actual === preferred) return 2;
+  if (actual === 'multi') return 1;
+  return 0;
 };
 
 const freshnessScore = (lastSuccessfulRequest: string | null, now: Date): number => {
@@ -83,11 +100,21 @@ export function scoreSource(candidate: SourceResolutionCandidate, now = new Date
   return { ...candidate, eligible, sourceScore, breakdown: roundedBreakdown };
 }
 
-export function rankSources(candidates: SourceResolutionCandidate[], now = new Date()): RankedSource[] {
+export function rankSources(
+  candidates: SourceResolutionCandidate[],
+  now = new Date(),
+  options?: RankSourcesOptions,
+): RankedSource[] {
+  const strictLanguage = options?.strictPreferredLanguageFirst === true;
   return candidates
     .map((candidate) => scoreSource(candidate, now))
     .sort((left, right) => {
       if (left.eligible !== right.eligible) return left.eligible ? -1 : 1;
+      if (strictLanguage && left.eligible && right.eligible) {
+        const tierDiff = languageTier(right.language, right.preferredLanguage)
+          - languageTier(left.language, left.preferredLanguage);
+        if (tierDiff !== 0) return tierDiff;
+      }
       if (left.sourceScore !== right.sourceScore) return right.sourceScore - left.sourceScore;
       return left.sourceId.localeCompare(right.sourceId);
     });

@@ -36,9 +36,9 @@ const ChapterListV2 = ({ chapters, isLoading, errorMessage, emptyMessage, onRetr
 
   useEffect(() => setVisibleCount(INITIAL_VISIBLE), [chapters, query, sort]);
 
-  if (isLoading) return <div className="border border-white/10 bg-white/5 py-14 text-center" aria-busy="true" role="status"><LoaderCircle className="mx-auto mb-4 h-8 w-8 animate-spin text-manga-purple" /><p className="text-muted-foreground">Chargement des chapitres…</p></div>;
+  if (isLoading) return <div className="border border-white/10 bg-white/5 py-14 text-center" aria-busy="true" role="status"><LoaderCircle className="mx-auto mb-4 h-8 w-8 animate-spin text-manga-coral" /><p className="text-muted-foreground">Chargement des chapitres…</p></div>;
   if (errorMessage) return <div className="border border-destructive/40 bg-destructive/10 p-8 text-center" role="alert"><h3 className="mb-2 text-xl font-bold">Liste des chapitres indisponible</h3><p className="mb-5 text-muted-foreground">{errorMessage}</p><Button className="btn-gradient" onClick={onRetry}>Réessayer</Button></div>;
-  if (!chapters.length) return <div className="border border-dashed border-white/20 bg-white/5 px-6 py-14 text-center"><BookOpen className="mx-auto mb-4 h-10 w-10 text-manga-purple" /><h3 className="mb-2 text-xl font-bold">Aucun chapitre disponible</h3><p className="text-muted-foreground">{emptyMessage}</p></div>;
+  if (!chapters.length) return <div className="border border-dashed border-white/20 bg-white/5 px-6 py-14 text-center"><BookOpen className="mx-auto mb-4 h-10 w-10 text-manga-coral" /><h3 className="mb-2 text-xl font-bold">Aucun chapitre disponible</h3><p className="text-muted-foreground">{emptyMessage}</p></div>;
 
   return (
     <div data-testid="chapter-list-v2">
@@ -62,7 +62,7 @@ const ChapterListV2 = ({ chapters, isLoading, errorMessage, emptyMessage, onRetr
         {visible.map((chapter) => {
           const groups = chapter.scanlationGroups?.length ? chapter.scanlationGroups : chapter.scanlationGroup ? [chapter.scanlationGroup] : [];
           return <article key={chapter.id} className="flex flex-col gap-4 p-4 transition-colors hover:bg-white/5 sm:flex-row sm:items-center md:p-5" data-testid={`chapter-${chapter.id}`}>
-            <FileText className="h-5 w-5 shrink-0 text-manga-purple" aria-hidden="true" />
+            <FileText className="h-5 w-5 shrink-0 text-manga-coral" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <h3 className="font-semibold">{chapter.volume ? `Tome ${chapter.volume} · ` : ''}Chapitre {chapter.chapterNumber || 'spécial'}{chapter.title ? ` — ${chapter.title}` : ''}</h3>
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">

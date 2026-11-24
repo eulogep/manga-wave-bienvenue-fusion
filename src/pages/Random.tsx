@@ -63,7 +63,7 @@ const Random = () => {
       <main className="flex-1 section-padding py-10 md:py-14" data-testid="random-page">
         <div className="container mx-auto max-w-5xl">
           <header className="mb-8 max-w-2xl">
-            <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">DÉCOUVERTE</p>
+            <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">DÉCOUVERTE</p>
             <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-3">
               <span className="glow-text">Surprends-moi</span>
             </h1>
@@ -127,7 +127,7 @@ const Random = () => {
               </div>
               <div className="flex flex-col justify-center p-7 md:p-10">
                 <div className="mb-5 flex flex-wrap gap-2">
-                  {selected.manga_type && TYPE_LABELS[selected.manga_type] ? <span className="rounded-full bg-manga-cyan/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-manga-cyan">{TYPE_LABELS[selected.manga_type]}</span> : null}
+                  {selected.manga_type && TYPE_LABELS[selected.manga_type] ? <span className="rounded-full bg-manga-electric/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-manga-electric">{TYPE_LABELS[selected.manga_type]}</span> : null}
                   <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/65">{discoveryStatusLabel(selected.status)}</span>
                 </div>
                 <h2 className="font-japanese text-3xl font-bold leading-tight md:text-5xl">{selected.title}</h2>

@@ -52,7 +52,7 @@ const CategoriesSection = () => (
       </div>
 
       <div className="mt-6 text-right">
-        <Link to="/search" className="text-xs font-semibold uppercase tracking-wider text-manga-cyan hover:underline">Toutes les catégories →</Link>
+        <Link to="/search" className="text-xs font-semibold uppercase tracking-wider text-manga-electric hover:underline">Toutes les catégories →</Link>
       </div>
     </div>
   </section>

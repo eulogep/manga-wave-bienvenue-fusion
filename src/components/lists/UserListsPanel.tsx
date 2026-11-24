@@ -65,7 +65,7 @@ const ListItemRow = ({ item, index, total, onMove, onRemove, onSaveNote }: {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <Link to={detailUrl} className="font-outfit font-bold text-white line-clamp-2 hover:text-manga-purple">{title}</Link>
+            <Link to={detailUrl} className="font-outfit font-bold text-white line-clamp-2 hover:text-manga-coral">{title}</Link>
             {item.manga?.author && <p className="mt-0.5 text-xs text-white/45">{item.manga.author}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
@@ -106,7 +106,7 @@ const ListItemRow = ({ item, index, total, onMove, onRemove, onSaveNote }: {
             onClick={() => setEditing(true)}
             className="mt-2 flex min-h-9 w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/60 hover:bg-white/[0.04] hover:text-white"
           >
-            <NotebookPen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-manga-cyan" aria-hidden="true" />
+            <NotebookPen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-manga-electric" aria-hidden="true" />
             {item.note ? <span className="whitespace-pre-line break-words">{item.note}</span> : <span className="italic text-white/35">Ajouter une note privée</span>}
           </button>
         )}
@@ -215,7 +215,7 @@ export const UserListsPanel = ({ selectedListId, onSelectList }: UserListsPanelP
             aria-current={selected?.id === list.id ? 'true' : undefined}
             className={`flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-lg px-4 py-2 text-left text-sm font-semibold transition-all ${
               selected?.id === list.id
-                ? 'bg-manga-purple text-white shadow-glow-purple'
+                ? 'bg-manga-coral text-white shadow-glow-purple'
                 : 'border border-white/[0.08] bg-white/[0.05] text-white/60 hover:text-white'
             }`}
           >
@@ -255,7 +255,7 @@ export const UserListsPanel = ({ selectedListId, onSelectList }: UserListsPanelP
 
           {selectedItems.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-14 text-center">
-              <ListChecks className="mx-auto mb-3 h-10 w-10 text-manga-cyan opacity-80" />
+              <ListChecks className="mx-auto mb-3 h-10 w-10 text-manga-electric opacity-80" />
               <h3 className="mb-2 text-lg font-bold">Cette liste est vide</h3>
               <p className="mx-auto mb-5 max-w-md text-sm text-white/50">
                 Sur la fiche d’un manga, utilise « Ajouter à une liste » pour le ranger ici.

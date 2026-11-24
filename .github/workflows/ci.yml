@@ -1,0 +1,43 @@
+name: CI — Manga Wave
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install server worker dependencies
+        run: npm --prefix server ci
+
+      - name: TypeScript check (app + node)
+        run: npx tsc --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Frontend unit tests
+        run: node --experimental-strip-types --test tests/*.test.ts
+
+      - name: Server worker build & unit tests
+        run: npm --prefix server test
+
+      - name: Production Vite build
+        run: npm run build

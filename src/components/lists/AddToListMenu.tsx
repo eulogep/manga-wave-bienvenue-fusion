@@ -134,7 +134,7 @@ const SignedInAddToListMenu = ({ canonicalMangaId, title, variant = 'button', on
           <Button
             type="button"
             variant={inLists > 0 ? 'secondary' : 'outline'}
-            className={inLists > 0 ? 'border border-manga-cyan/60 bg-manga-cyan/10 text-white hover:bg-manga-cyan/20' : 'border-white/20'}
+            className={inLists > 0 ? 'border border-manga-electric/60 bg-manga-electric/10 text-white hover:bg-manga-electric/20' : 'border-white/20'}
             aria-label={`Gérer les listes de ${title}`}
           >
             <ListPlus className="mr-2 h-4 w-4" aria-hidden="true" />

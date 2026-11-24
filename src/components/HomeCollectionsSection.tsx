@@ -25,7 +25,7 @@ const HomeCollectionsSection = () => {
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-coral)]">Sélections</p>
             <h2 id="home-collections-title" className="font-editorial text-3xl uppercase text-white md:text-4xl">Collections du moment</h2>
           </div>
-          <Link to="/collections" className="text-xs font-semibold uppercase tracking-wider text-manga-cyan hover:underline">
+          <Link to="/collections" className="text-xs font-semibold uppercase tracking-wider text-manga-electric hover:underline">
             Toutes les collections →
           </Link>
         </div>

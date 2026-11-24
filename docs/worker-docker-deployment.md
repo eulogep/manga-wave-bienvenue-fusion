@@ -1,0 +1,50 @@
+# Déploiement du Worker Docker Playwright — Manga Wave V4
+
+Ce guide explique comment déployer le backend d’extraction (`server/`) dans un conteneur Docker persistant (VPS Hetzner/OVH ~4–6 €/mois, Fly.io ou Railway) tout en gardant le frontend sur **Vercel** et la base sur **Supabase**.
+
+## 1. Générer un secret partagé
+
+```bash
+openssl rand -hex 32
+```
+
+Conserve cette valeur comme `WORKER_SHARED_SECRET` (des deux côtés : worker Docker + Vercel).
+
+## 2. Démarrer sur un VPS avec Docker Compose
+
+```bash
+cp .env.example .env
+# Renseigner WORKER_SHARED_SECRET et ALLOWED_ORIGINS dans .env
+docker compose up -d --build
+```
+
+Vérifier la santé :
+
+```bash
+curl -sS http://127.0.0.1:3001/health
+curl -sS -H "Authorization: Bearer $WORKER_SHARED_SECRET" http://127.0.0.1:3001/api/extract/health
+```
+
+> Expose le port `3001` uniquement derrière un reverse proxy HTTPS (Caddy / Nginx / Cloudflare Tunnel), jamais en HTTP brut sur Internet.
+
+## 3. Connecter Vercel au Worker
+
+Dans **Vercel → Project Settings → Environment Variables**, ajoute :
+
+| Variable | Valeur |
+| --- | --- |
+| `EXTRACTOR_WORKER_URL` | `https://worker.ton-domaine.fr` |
+| `WORKER_SHARED_SECRET` | Le même secret généré à l’étape 1 |
+| `REQUIRE_AUTH_FOR_EXTRACTOR` | `true` (recommandé en mode cercle d’amis) |
+| `VITE_INVITE_ONLY_SIGNUP` | `true` (active le champ code d’invitation à l’inscription) |
+
+Dès que `EXTRACTOR_WORKER_URL` est défini, `api/extract.ts` vérifie le JWT Supabase de l’utilisateur puis relaie les requêtes vers ton worker Docker avec `Authorization: Bearer $WORKER_SHARED_SECRET`.
+
+## 4. Session persistante Scantrad dans le volume Docker
+
+Le volume Docker `scantrad_profile` est monté sur `/data/playwright` (profil sur `/data/playwright/scantrad`).
+
+Pour initialiser ou renouveler les cookies Scantrad depuis ton Mac :
+1. Exécute `npm run scantrad:login` en local pour rafraîchir ta session.
+2. Exporte les cookies JSON dans `SCANTRAD_COOKIES_JSON` (ou copie le fichier dans le volume `/data/playwright/scantrad-cookies.json` et définis `SCANTRAD_COOKIES_PATH=/data/playwright/scantrad-cookies.json`).
+3. Redémarre le conteneur : `docker compose restart extractor-worker`.

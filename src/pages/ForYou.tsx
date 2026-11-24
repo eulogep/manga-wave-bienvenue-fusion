@@ -42,7 +42,7 @@ const OnboardingCard = ({ onDone }: { onDone: (genres: string[]) => void }) => {
   return (
     <section className="flex h-full snap-start items-center justify-center px-5" aria-labelledby="onboarding-title">
       <div className="max-w-xl text-center">
-        <Sparkles className="mx-auto mb-4 h-10 w-10 text-manga-cyan" aria-hidden="true" />
+        <Sparkles className="mx-auto mb-4 h-10 w-10 text-manga-electric" aria-hidden="true" />
         <h2 id="onboarding-title" className="font-editorial text-3xl uppercase md:text-4xl">Qu’est-ce qui te fait vibrer ?</h2>
         <p className="mt-3 text-sm text-white/60">Choisis quelques genres : ton flux s’ajuste ensuite à chaque lecture, like ou « pas pour moi ».</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Genres préférés">
@@ -113,7 +113,7 @@ const FeedCard = ({ item, synopsis, liked, onOpen, onLike, onDismiss, onSeen, pr
           <MangaCover src={work.cover_image} alt={`Couverture de ${work.title}`} className="aspect-[3/4] h-full w-full object-cover" loading={priority ? 'eager' : 'lazy'} />
         </Link>
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-manga-cyan">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-manga-electric">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {feedReasonLabel(item.reason, genreLabel)}
           </p>
           <h2 className="mt-3 font-editorial text-3xl uppercase leading-tight md:text-5xl">{work.title}</h2>

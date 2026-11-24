@@ -576,7 +576,7 @@ const MangaDetail = () => {
                   </Badge>
                 ))}
                 {manga.themes?.map((theme) => (
-                  <Badge key={theme} variant="outline" className="border-manga-cyan/50 text-manga-cyan">
+                  <Badge key={theme} variant="outline" className="border-manga-electric/50 text-manga-electric">
                     {theme}
                   </Badge>
                 ))}
@@ -598,12 +598,12 @@ const MangaDetail = () => {
                   <p className="font-semibold">{manga.year || 'Non renseignée'}</p>
                 </div>
                 <div className="border border-[var(--mw-border)] bg-black/15 p-4">
-                  <Shuffle className="h-5 w-5 text-manga-purple mb-2" />
+                  <Shuffle className="h-5 w-5 text-manga-coral mb-2" />
                   <p className="text-xs text-muted-foreground">Éditions disponibles</p>
                   <p className="font-semibold" data-testid="canonical-source-count">{manga.sourceCount || 'Aucune confirmée'}</p>
                 </div>
                 <div className="border border-[var(--mw-border)] bg-[var(--mw-surface)] p-4">
-                  <BookOpen className="h-5 w-5 text-manga-cyan mb-2" />
+                  <BookOpen className="h-5 w-5 text-manga-electric mb-2" />
                   <p className="text-xs text-muted-foreground">Dernier chapitre</p>
                   <p className="font-semibold">
                     {manga.lastChapter ? `Chapitre ${manga.lastChapter}` : 'Non renseigné'}
@@ -802,7 +802,7 @@ const MangaDetail = () => {
           <section className="pt-10 border-t border-white/10">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-7">
               <div>
-                <p className="text-manga-cyan font-medium mb-2">LECTURE EN LIGNE</p>
+                <p className="text-manga-electric font-medium mb-2">LECTURE EN LIGNE</p>
                 <h2 id="chapter-list-heading" className="font-editorial text-3xl uppercase">Chapitres disponibles</h2>
                 <p className="text-muted-foreground mt-2">
                   Choisissez un chapitre et Manga Wave ouvrira automatiquement l’édition disponible.
