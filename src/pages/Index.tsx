@@ -7,6 +7,7 @@ import CategoriesSection from '@/components/CategoriesSection';
 import Footer from '@/components/Footer';
 import HomeCatalogSections from '@/components/HomeCatalogSections';
 import HomeCollectionsSection from '@/components/HomeCollectionsSection';
+import ReleaseCalendarSection from '@/components/ReleaseCalendarSection';
 import { useAuth } from '@/hooks/useAuth';
 
 const Index = () => {
@@ -27,6 +28,7 @@ const Index = () => {
             <ContinueReadingSection />
             <HeroSection />
             <HomeCatalogSections mode="personalized" />
+            <ReleaseCalendarSection />
             <HomeCollectionsSection />
           </>
         ) : (
@@ -34,6 +36,7 @@ const Index = () => {
             <HeroSection />
             <OriginMangaSection />
             <HomeCatalogSections mode="anonymous" />
+            <ReleaseCalendarSection />
             <FeaturedSection />
             <HomeCollectionsSection />
             <CategoriesSection />

@@ -55,7 +55,8 @@
     "verify:user-lists:db": "node scripts/verify-user-lists-db.mjs --allow-temporary-users",
     "preview": "vite preview",
     "perf:lighthouse": "node scripts/perf/lighthouse-median.mjs",
-    "test:e2e:a11y": "playwright test tests/e2e/a11y-routes.spec.ts"
+    "test:e2e:a11y": "playwright test tests/e2e/a11y-routes.spec.ts",
+    "test:release-calendar": "node --experimental-strip-types --test tests/releaseCalendar.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.0",
