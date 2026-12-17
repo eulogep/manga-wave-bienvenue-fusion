@@ -8,6 +8,11 @@ import FollowedUpdatesSection from '@/components/FollowedUpdatesSection';
 import TrendingSection from '@/components/TrendingSection';
 import RankingSection from '@/components/RankingSection';
 import { genreLabel } from '@/domain/genres';
+import HorizontalRail from '@/components/HorizontalRail';
+import Reveal from '@/components/motion/Reveal';
+
+// Rails scroll sideways, so they can hold two screens of titles on desktop.
+const RAIL_LIMIT = 12;
 
 type Props = {
   mode: 'anonymous' | 'personalized';
@@ -22,11 +27,29 @@ type RailProps = {
   surface?: 'base' | 'raised';
 };
 
+const HomeMangaCard = ({ manga, favorites }: { manga: Manga; favorites: number[] }) => (
+  <MangaCard
+    id={manga.id}
+    title={manga.title}
+    author={manga.author || 'Auteur inconnu'}
+    rating={manga.rating}
+    status={manga.status}
+    genre={manga.genre}
+    imageUrl={manga.cover_image}
+    lastUpdate={manga.source_updated_at || manga.created_at}
+    isFavorite={favorites.includes(manga.id)}
+    favoriteId={manga.id}
+    externalUrl={manga.mangadex_id ? `https://mangadex.org/title/${manga.mangadex_id}` : undefined}
+    detailUrl={`/manga/${manga.id}`}
+    contentRating={manga.content_rating}
+  />
+);
+
 const MangaRail = ({ eyebrow, title, description, mangas, favorites, surface = 'base' }: RailProps) => {
   if (mangas.length === 0) return null;
   return (
     <section className={`${surface === 'raised' ? 'bg-[#08131d]' : 'bg-[#06101a]'} py-12 section-padding`} aria-labelledby={`home-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
-      <div className="container mx-auto">
+      <Reveal className="container mx-auto">
         <div className="mb-7 border-b border-[var(--mw-border)] pb-5 md:flex md:items-end md:justify-between md:gap-8">
           <div>
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-blue)]">{eyebrow}</p>
@@ -34,27 +57,10 @@ const MangaRail = ({ eyebrow, title, description, mangas, favorites, surface = '
           </div>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--mw-text-secondary)] md:mt-0 md:text-right">{description}</p>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {mangas.map((manga) => (
-            <MangaCard
-              key={manga.id}
-              id={manga.id}
-              title={manga.title}
-              author={manga.author || 'Auteur inconnu'}
-              rating={manga.rating}
-              status={manga.status}
-              genre={manga.genre}
-              imageUrl={manga.cover_image}
-              lastUpdate={manga.source_updated_at || manga.created_at}
-              isFavorite={favorites.includes(manga.id)}
-              favoriteId={manga.id}
-              externalUrl={manga.mangadex_id ? `https://mangadex.org/title/${manga.mangadex_id}` : undefined}
-              detailUrl={`/manga/${manga.id}`}
-              contentRating={manga.content_rating}
-            />
-          ))}
-        </div>
-      </div>
+        <HorizontalRail label={title}>
+          {mangas.map((manga) => <HomeMangaCard key={manga.id} manga={manga} favorites={favorites} />)}
+        </HorizontalRail>
+      </Reveal>
     </section>
   );
 };
@@ -65,13 +71,13 @@ const HomeCatalogSections = ({ mode }: Props) => {
   const followedIds = useMemo(() => follows.map((follow) => follow.canonicalMangaId), [follows]);
   const [selectedFormat, setSelectedFormat] = useState<string>('all');
   const seed = useMemo(() => Number(new Date().toISOString().slice(0, 10).replace(/-/g, '')), []);
-  const anonymous = useMemo(() => buildAnonymousHomeCatalog(mangas, seed), [mangas, seed]);
+  const anonymous = useMemo(() => buildAnonymousHomeCatalog(mangas, seed, RAIL_LIMIT), [mangas, seed]);
   const personalized = useMemo(
-    () => buildPersonalizedHomeCatalog(mangas, favorites, 6, followedIds),
+    () => buildPersonalizedHomeCatalog(mangas, favorites, RAIL_LIMIT, followedIds),
     [favorites, mangas, followedIds],
   );
   const formatMangas = useMemo(
-    () => (selectedFormat === 'all' ? mangas : mangas.filter((manga) => manga.manga_type === selectedFormat)).slice(0, 6),
+    () => (selectedFormat === 'all' ? mangas : mangas.filter((manga) => manga.manga_type === selectedFormat)).slice(0, RAIL_LIMIT),
     [mangas, selectedFormat],
   );
 
@@ -138,7 +144,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
             <button type="button" onClick={() => setSelectedFormat('all')} aria-pressed={selectedFormat === 'all'} className={`min-h-11 shrink-0 border px-4 text-xs font-semibold uppercase ${selectedFormat === 'all' ? 'border-[var(--mw-accent-coral)] text-white' : 'border-[var(--mw-border)] text-[var(--mw-text-secondary)]'}`}>Tous</button>
             {anonymous.formats.map((format) => <button key={format} type="button" onClick={() => setSelectedFormat(format)} aria-pressed={selectedFormat === format} className={`min-h-11 shrink-0 border px-4 text-xs font-semibold uppercase ${selectedFormat === format ? 'border-[var(--mw-accent-coral)] text-white' : 'border-[var(--mw-border)] text-[var(--mw-text-secondary)]'}`}>{format}</button>)}
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{formatMangas.map((manga) => <MangaCard key={manga.id} id={manga.id} title={manga.title} author={manga.author || 'Auteur inconnu'} rating={manga.rating} status={manga.status} genre={manga.genre} imageUrl={manga.cover_image} lastUpdate={manga.source_updated_at || manga.created_at} isFavorite={favorites.includes(manga.id)} favoriteId={manga.id} externalUrl={manga.mangadex_id ? `https://mangadex.org/title/${manga.mangadex_id}` : undefined} detailUrl={`/manga/${manga.id}`} contentRating={manga.content_rating} />)}</div>
+          <HorizontalRail label="Manga, manhwa et manhua">{formatMangas.map((manga) => <HomeMangaCard key={manga.id} manga={manga} favorites={favorites} />)}</HorizontalRail>
         </div>
       </section>
       <MangaRail eyebrow="Laissez faire la vague" title="Découverte aléatoire" description="Une sélection renouvelée chaque jour pour sortir des habitudes." mangas={anonymous.randomDiscovery} favorites={favorites} surface="raised" />

@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { getSource, type SourceChapter, type SourceType } from '@/integrations/sources';
+import SeriesEndRecommendations from '@/components/reader/SeriesEndRecommendations';
 
 type Props = {
   source: SourceType | string;
@@ -152,6 +153,8 @@ const UniversalReader = ({
   const hasNextChapter = currentChapterIndex > 0; // usually descending order
   const hasPrevChapter = currentChapterIndex >= 0 && currentChapterIndex < chapters.length - 1;
   const nextChapterId = hasNextChapter ? chapters[currentChapterIndex - 1].id : undefined;
+  // Last chapter of a known chapter list: nothing comes next, so suggest other works.
+  const isLastKnownChapter = chapters.length > 0 && currentChapterIndex === 0;
 
   useReaderPreloading({
     pages,
@@ -650,6 +653,8 @@ const UniversalReader = ({
               </div>
             </div>
 
+            {isLastKnownChapter && currentPage + pageStep >= pages.length && <SeriesEndRecommendations mangaTitle={mangaTitle} />}
+
             {/* Bottom Controls */}
             <div
               data-reader-chrome="bottom"
@@ -786,6 +791,7 @@ const UniversalReader = ({
                 </Button>
               )}
             </div>
+            {isLastKnownChapter && continuousPageCount >= pages.length && <SeriesEndRecommendations mangaTitle={mangaTitle} />}
           </div>
         )}
       </div>

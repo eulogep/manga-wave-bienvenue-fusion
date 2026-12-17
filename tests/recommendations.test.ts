@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { explainSimilarity, findSimilarWorks, SIMILARITY_WEIGHTS, type SimilarityCandidate } from '../src/domain/recommendations.ts';
+import { explainSimilarity, findSimilarWorks, findWorkByTitle, SIMILARITY_WEIGHTS, type SimilarityCandidate } from '../src/domain/recommendations.ts';
 
 const work = (
   id: number,
@@ -129,4 +129,15 @@ test('"pas intéressé" stays on the device and the card offers an undo', () => 
   const section = readFileSync(new URL('../src/components/SimilarWorksSection.tsx', import.meta.url), 'utf8');
   assert.match(section, /aria-label=\{`Pas intéressé par \$\{work\.title\}`\}/);
   assert.match(section, /<ToastAction altText=\{`Annuler et réafficher/);
+});
+
+test('the reader finds its canonical work by exact title or alias, never by a fuzzy guess', () => {
+  const catalog = [
+    { id: 1, title: 'Solo Leveling', aliases: ['Na Honjaman Level Up'] },
+    { id: 2, title: 'Solo Leveling: Ragnarok', aliases: [] },
+  ];
+  assert.equal(findWorkByTitle(catalog, 'solo leveling')?.id, 1);
+  assert.equal(findWorkByTitle(catalog, 'Na Honjaman Level-Up')?.id, 1);
+  assert.equal(findWorkByTitle(catalog, 'Solo'), undefined);
+  assert.equal(findWorkByTitle(catalog, undefined), undefined);
 });

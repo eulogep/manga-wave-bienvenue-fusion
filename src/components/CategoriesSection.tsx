@@ -1,5 +1,6 @@
 import { ArrowUpRight, Compass, Frown, Heart, Smile, Sparkles, Star, Sword, Users, Wand2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Reveal from '@/components/motion/Reveal';
 
 // Genres chosen from the real, live distribution across the canonical
 // catalogue (verified against production: Action, Comedy, Romance, Fantasy,
@@ -24,7 +25,7 @@ const CATEGORIES = [
 
 const CategoriesSection = () => (
   <section className="bg-[#08131d] py-14 section-padding" aria-labelledby="genres-title">
-    <div className="container mx-auto">
+    <Reveal className="container mx-auto">
       <div className="mb-8 grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
         <div>
           <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-coral)]">Explorer autrement</p>
@@ -55,7 +56,7 @@ const CategoriesSection = () => (
       <div className="mt-6 text-right">
         <Link to="/search" className="text-xs font-semibold uppercase tracking-wider text-manga-cyan hover:underline">Toutes les catégories →</Link>
       </div>
-    </div>
+    </Reveal>
   </section>
 );
 

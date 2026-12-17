@@ -42,3 +42,14 @@ test('labels read Aujourd’hui, Hier, then the weekday', () => {
   assert.equal(calendarDayLabel(calendar[2]), 'Mardi');
   assert.equal(localDayKey(new Date(2026, 0, 5)), '2026-01-05');
 });
+
+test('a release counts as new for 24 hours, and only for real dates', async () => {
+  const { isRecentRelease } = await import('../src/domain/releaseCalendar.ts');
+  const ref = new Date('2026-12-17T20:00:00Z');
+  assert.equal(isRecentRelease('2026-12-17T08:00:00Z', ref), true);
+  assert.equal(isRecentRelease('2026-12-16T19:59:00Z', ref), false);
+  assert.equal(isRecentRelease('2026-12-17T20:05:00Z', ref), true);
+  assert.equal(isRecentRelease('2026-12-18T20:00:00Z', ref), false);
+  assert.equal(isRecentRelease('Chapitres VF', ref), false);
+  assert.equal(isRecentRelease(null, ref), false);
+});
