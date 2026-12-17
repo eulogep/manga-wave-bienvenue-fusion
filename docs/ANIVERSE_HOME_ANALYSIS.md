@@ -51,3 +51,29 @@ réutilise les lignes déjà chargées par `useManga` et n'ajoute aucune requêt
 - Une page `/calendrier` complète, basée sur les chapitres plutôt que sur
   `source_updated_at`.
 - Un bouton « Ajouter à ma liste » directement dans le carrousel d'accueil.
+
+## Animations et fluidité (deuxième passe)
+
+Relevé sur la page d'Aniverse (styles calculés et `@keyframes` chargés) :
+
+- Transitions courtes et cohérentes : 0,15 s pour les couleurs, 0,25 à 0,3 s pour les
+  déplacements, courbe `cubic-bezier(0.4, 0, 0.2, 1)`.
+- Carrousel d'accueil en lecture automatique : le point actif se remplit en 8 s
+  (`scaleX` de 0 à 1), puis la diapositive suivante arrive en fondu.
+- Rangées horizontales qu'on fait défiler, avec flèches précédent / suivant.
+- Cartes arrondies (14 px), image légèrement éclaircie au survol.
+- Apparitions en « blur-up » (flou, opacité et léger décalage vers le haut).
+
+Repris dans Manga Wave avec notre propre code et notre identité visuelle :
+
+| Effet | Où |
+| --- | --- |
+| Lecture automatique du carrousel, point qui se remplit, bouton pause, arrêt au survol, au focus clavier, hors écran, onglet masqué, et jamais en mouvement réduit | `FeaturedMangaCarousel.tsx`, `.css` |
+| Fondu de l'arrière-plan et du titre à chaque changement d'œuvre | `FeaturedMangaCarousel.css` |
+| Rangées horizontales avec aimantation et flèches (12 titres au lieu de 6) | `HorizontalRail.tsx`, `HomeCatalogSections.tsx` |
+| Apparition des sections au défilement (opacité, flou, 18 px) | `motion/Reveal.tsx`, `index.css` |
+| Cartes : coins plus ronds, éclaircissement au survol, retour visuel à l'appui | `index.css` (`.manga-card`) |
+| Fondu léger entre les pages, sans remonter le lecteur entre deux chapitres | `App.tsx` (`RouteFade`) |
+
+Tout respecte `prefers-reduced-motion` et ne change que l'opacité, la transformation ou
+le flou, donc la mise en page ne bouge pas (pas de CLS).

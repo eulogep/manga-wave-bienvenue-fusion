@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Reveal from '@/components/motion/Reveal';
 import { CalendarDays } from 'lucide-react';
 import MangaCover from '@/components/MangaCover';
 import { useManga } from '@/hooks/useManga';
@@ -36,7 +37,7 @@ const ReleaseCalendarSection = () => {
 
   return (
     <section className="bg-[#06101a] py-12 section-padding" aria-labelledby="release-calendar-title">
-      <div className="container mx-auto">
+      <Reveal className="container mx-auto">
         <div className="mb-6 border-b border-[var(--mw-border)] pb-5 md:flex md:items-end md:justify-between md:gap-8">
           <div>
             <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-blue)]"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Cette semaine</p>
@@ -97,7 +98,7 @@ const ReleaseCalendarSection = () => {
             </p>
           )}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 };

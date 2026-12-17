@@ -1,6 +1,6 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
 import MangaCover from '@/components/MangaCover';
 import { slideOffset, type FeaturedWork } from '@/domain/featuredManga';
 import { discoveryStatusLabel } from '@/domain/discoveryPresentation';
@@ -17,7 +17,37 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
   const move = (step: number) => {
     if (items.length) setSelectedId(items[(activeIndex + step + items.length) % items.length].work.id);
   };
-  return <section className="mw-spotlight" aria-labelledby="spotlight-heading" aria-roledescription="carrousel"
+
+  // Autoplay: the active dot fills over the interval (CSS animation) and its
+  // end moves to the next work. It pauses while the pointer or focus is in the
+  // carousel, while it is off screen or the tab is hidden, and never runs for
+  // visitors who ask for reduced motion.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [offscreen, setOffscreen] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
+  const [reducedMotion] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    const node = sectionRef.current;
+    const observer = node && typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), { threshold: 0.25 })
+      : null;
+    if (node) observer?.observe(node);
+    return () => { document.removeEventListener('visibilitychange', onVisibility); observer?.disconnect(); };
+  }, []);
+  const autoplay = items.length > 1 && !reducedMotion;
+  const paused = userPaused || hovered || focused || offscreen || hidden;
+
+  return <section ref={sectionRef} className="mw-spotlight" aria-labelledby="spotlight-heading" aria-roledescription="carrousel"
+    data-autoplay={autoplay ? 'true' : 'false'} data-paused={paused ? 'true' : 'false'}
+    onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }} onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
+    onFocus={(event) => { if ((event.target as HTMLElement).matches?.(':focus-visible')) setFocused(true); }}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
+    onAnimationEnd={(event) => { if (autoplay && event.animationName === 'mw-dot-fill') move(1); }}
     onKeyDown={(event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -68,18 +98,25 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
           </>}
         </div>
         <div className="mw-spotlight-details">
-          <div className="mw-spotlight-description" aria-live="polite" aria-atomic="true">
+          <div className="mw-spotlight-description" aria-live={autoplay && !paused ? 'off' : 'polite'} aria-atomic="true">
+            <div key={active.work.id}>
             <h2>{active.work.title}</h2>
             <p className="mw-spotlight-meta">{[active.work.manga_type, ...active.work.genre.slice(0, 2).map(genreLabel), discoveryStatusLabel(active.work.status)].filter(Boolean).join(' · ')}
               {active.work.rating !== null && active.work.rating > 0 && <span className="mw-spotlight-rating"><Star size={16} aria-hidden="true" /> <span aria-label={`Note : ${active.work.rating}`}>{active.work.rating.toFixed(1)}</span></span>}
             </p>
+            </div>
           </div>
           <div className="mw-spotlight-actions">
             <Link className="mw-spotlight-read" to={`/manga/${active.work.id}?read=1`}><BookOpen size={18} /> Lire maintenant</Link>
             <Link className="mw-spotlight-detail" to={`/manga/${active.work.id}`}>Voir la fiche</Link>
           </div>
-          {items.length > 1 && <div className="mw-spotlight-dots" aria-label="Choisir une œuvre">
+          {items.length > 1 && <div className="mw-spotlight-controls">
+            <div className="mw-spotlight-dots" aria-label="Choisir une œuvre">
             {items.map(({ work }, index) => <button key={work.id} aria-label={`Afficher ${work.title}`} aria-current={index === activeIndex ? 'true' : undefined} onClick={() => setSelectedId(work.id)}><span /></button>)}
+          </div>
+            {autoplay && <button type="button" className="mw-spotlight-toggle" aria-pressed={userPaused} aria-label={userPaused ? 'Reprendre le défilement automatique' : 'Mettre en pause le défilement automatique'} onClick={() => setUserPaused((value) => !value)}>
+              {userPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+            </button>}
           </div>}
         </div>
       </>}
