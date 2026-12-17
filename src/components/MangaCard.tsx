@@ -20,6 +20,8 @@ interface MangaCardProps {
   genre: string[];
   imageUrl: string | null;
   lastUpdate: string;
+  /** Date of the series' last new chapter at its source; the "Nouveau" badge uses only this. */
+  releasedAt?: string | null;
   isFavorite?: boolean;
   favoriteId?: number;
   externalUrl?: string;
@@ -44,7 +46,7 @@ const MangaCard = ({
   status,
   genre,
   imageUrl,
-  lastUpdate,
+  releasedAt = null,
   isFavorite,
   favoriteId,
   externalUrl,
@@ -60,7 +62,7 @@ const MangaCard = ({
   const persistedFavoriteId = favoriteId ?? (typeof id === 'number' ? id : undefined);
   const statusConfig = STATUS_CONFIG[status] ?? STATUS_CONFIG.ongoing;
   const isGated = isAdultContentRating(contentRating) && !adultConfirmed;
-  const isFresh = newChapterCount === 0 && isRecentRelease(lastUpdate, new Date());
+  const isFresh = newChapterCount === 0 && isRecentRelease(releasedAt, new Date());
 
   const handleFavoriteClick = async (event: React.MouseEvent) => {
     event.preventDefault();

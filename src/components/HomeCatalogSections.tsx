@@ -37,6 +37,7 @@ const HomeMangaCard = ({ manga, favorites }: { manga: Manga; favorites: number[]
     genre={manga.genre}
     imageUrl={manga.cover_image}
     lastUpdate={manga.source_updated_at || manga.created_at}
+    releasedAt={manga.source_updated_at}
     isFavorite={favorites.includes(manga.id)}
     favoriteId={manga.id}
     externalUrl={manga.mangadex_id ? `https://mangadex.org/title/${manga.mangadex_id}` : undefined}
