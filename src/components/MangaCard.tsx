@@ -8,6 +8,7 @@ import { useFavorites } from '@/hooks/useManga';
 import { useToast } from '@/hooks/use-toast';
 import { isAdultContentRating, useAdultConfirmation } from '@/hooks/useAdultConfirmation';
 import { genreLabel } from '@/domain/genres';
+import { isRecentRelease } from '@/domain/releaseCalendar';
 
 interface MangaCardProps {
   id: string | number;
@@ -43,6 +44,7 @@ const MangaCard = ({
   status,
   genre,
   imageUrl,
+  lastUpdate,
   isFavorite,
   favoriteId,
   externalUrl,
@@ -58,6 +60,7 @@ const MangaCard = ({
   const persistedFavoriteId = favoriteId ?? (typeof id === 'number' ? id : undefined);
   const statusConfig = STATUS_CONFIG[status] ?? STATUS_CONFIG.ongoing;
   const isGated = isAdultContentRating(contentRating) && !adultConfirmed;
+  const isFresh = newChapterCount === 0 && isRecentRelease(lastUpdate, new Date());
 
   const handleFavoriteClick = async (event: React.MouseEvent) => {
     event.preventDefault();
@@ -103,6 +106,9 @@ const MangaCard = ({
           </div>
         )}
         <span className={`absolute left-2 top-2 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] ${statusConfig.cls}`}>{statusConfig.label}</span>
+        {isFresh && (
+          <span className="mw-new-badge absolute left-2 top-10 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em]">Nouveau</span>
+        )}
         {newChapterCount > 0 && (
           <span className="absolute left-2 top-10 bg-[var(--mw-accent-coral)] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--mw-ink-on-coral)]">
             {newChapterCount} nouveau{newChapterCount > 1 ? 'x' : ''}

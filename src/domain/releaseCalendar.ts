@@ -74,3 +74,18 @@ export const calendarDayLabel = (day: Pick<CalendarDay<CalendarEntry>, 'offset' 
 
 /** Secondary line: "jeudi 17 décembre". */
 export const calendarDayDate = (date: Date) => date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+export const RECENT_RELEASE_HOURS = 24;
+
+/**
+ * True when `updatedAt` is a real date within the last `hours` (a few minutes
+ * in the future still count, for clock skew between sources). Text such as
+ * "Chapitres VF" is not a date and never counts.
+ */
+export const isRecentRelease = (updatedAt: string | null | undefined, now: Date, hours: number = RECENT_RELEASE_HOURS) => {
+  if (!updatedAt) return false;
+  const time = Date.parse(updatedAt);
+  if (Number.isNaN(time)) return false;
+  const age = now.getTime() - time;
+  return age >= -10 * 60_000 && age <= hours * 3_600_000;
+};

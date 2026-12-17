@@ -111,3 +111,16 @@ export function explainSimilarity(result: SimilarWorkResult, label: (genre: stri
   if (parts.length === 0 && result.sameType) parts.push('Même format');
   return parts.join(' · ');
 }
+
+/**
+ * Finds the canonical work a reader is on from its title, as the reader only
+ * knows the provider's ids. Matches the normalized title or one of the
+ * aliases exactly; never a fuzzy guess, so a wrong series is never suggested
+ * against.
+ */
+export function findWorkByTitle<T extends { title: string; aliases?: string[] | null }>(catalog: T[], title: string | undefined): T | undefined {
+  const wanted = normalizeQuery(title || '');
+  if (!wanted) return undefined;
+  return catalog.find((work) => normalizeQuery(work.title) === wanted)
+    ?? catalog.find((work) => (work.aliases || []).some((alias) => normalizeQuery(alias) === wanted));
+}
