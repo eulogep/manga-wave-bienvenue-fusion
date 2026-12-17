@@ -7,6 +7,8 @@ import { buildAnonymousHomeCatalog, buildPersonalizedHomeCatalog } from '@/domai
 import FollowedUpdatesSection from '@/components/FollowedUpdatesSection';
 import TrendingSection from '@/components/TrendingSection';
 import RankingSection from '@/components/RankingSection';
+import { useTrendingRanking } from '@/hooks/useTrending';
+import { useRankingList } from '@/hooks/useRanking';
 import { genreLabel } from '@/domain/genres';
 import HorizontalRail from '@/components/HorizontalRail';
 import Reveal from '@/components/motion/Reveal';
@@ -71,6 +73,12 @@ const HomeCatalogSections = ({ mode }: Props) => {
   const { data: follows = [] } = useFollows();
   const followedIds = useMemo(() => follows.map((follow) => follow.canonicalMangaId), [follows]);
   const [selectedFormat, setSelectedFormat] = useState<string>('all');
+  // Same cached queries as the sections themselves. On the home page an empty
+  // ranking is hidden instead of showing "not enough activity" to visitors.
+  const trending = useTrendingRanking();
+  const ranking = useRankingList('30d');
+  const showTrending = trending.isLoading || trending.isError || (trending.confidence.confident && trending.items.length > 0);
+  const showRanking = ranking.isLoading || ranking.isError || ranking.items.length > 0;
   const seed = useMemo(() => Number(new Date().toISOString().slice(0, 10).replace(/-/g, '')), []);
   const anonymous = useMemo(() => buildAnonymousHomeCatalog(mangas, seed, RAIL_LIMIT), [mangas, seed]);
   const personalized = useMemo(
@@ -92,6 +100,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
       <>
         <FollowedUpdatesSection />
         <MangaRail eyebrow="Sélection personnelle" title="Pour vous" description={personalized.favoriteGenres.length ? `Inspiré par ${personalized.favoriteGenres.slice(0, 3).join(', ')}.` : 'Une sélection populaire pendant que vos goûts se précisent.'} mangas={personalized.forYou} favorites={favorites} />
+        {showTrending && (
         <section className="bg-[#08131d] py-12 section-padding" aria-labelledby="trending-heading">
           <div className="container mx-auto">
             <div className="mb-2 flex items-center justify-between">
@@ -101,6 +110,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
             <TrendingSection limit={6} />
           </div>
         </section>
+        )}
         <MangaRail eyebrow="Catalogue" title="Récemment mis à jour" description="Les dernières fiches synchronisées, toutes séries confondues." mangas={personalized.recentlyUpdated} favorites={favorites} />
         {personalized.favoriteGenres.length > 0 && (
           <section className="bg-[#08131d] py-10 section-padding" aria-labelledby="favorite-genres-title">
@@ -119,6 +129,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
   return (
     <>
       <MangaRail eyebrow="Nouveautés" title="Dernières sorties" description="Les titres récemment actualisés dans le catalogue Manga Wave." mangas={anonymous.latest} favorites={favorites} />
+      {showTrending && (
       <section className="bg-[#08131d] py-12 section-padding" aria-labelledby="trending-heading">
         <div className="container mx-auto">
           <div className="mb-2 flex items-center justify-between">
@@ -128,6 +139,8 @@ const HomeCatalogSections = ({ mode }: Props) => {
           <TrendingSection limit={6} />
         </div>
       </section>
+      )}
+      {showRanking && (
       <section className="bg-[#08131d] py-12 section-padding" aria-labelledby="ranking-heading">
         <div className="container mx-auto">
           <div className="mb-2 flex items-center justify-between">
@@ -137,6 +150,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
           <RankingSection window="30d" limit={6} title="Populaires" />
         </div>
       </section>
+      )}
       <section className="bg-[#06101a] py-10 section-padding" aria-labelledby="formats-title">
         <div className="container mx-auto">
           <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-coral)]">Origines et formats</p>
