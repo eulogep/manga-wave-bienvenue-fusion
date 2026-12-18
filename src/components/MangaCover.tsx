@@ -80,7 +80,15 @@ const MangaCover = ({ src, alt, className, loading = 'lazy', deferProxy = false,
       loading={loading}
       fetchPriority={priority ? 'high' : undefined}
       className={className}
-      onError={() => setResolvedSource(null)}
+      referrerPolicy="no-referrer"
+      onError={() => {
+        // Some covers' CDNs refuse hotlinks: try once through our image proxy before the placeholder.
+        if (resolvedSource && /^https?:/.test(resolvedSource) && !resolvedSource.includes('/api/extract/image-proxy')) {
+          setResolvedSource(`/api/extract/image-proxy?url=${encodeURIComponent(resolvedSource)}`);
+        } else {
+          setResolvedSource(null);
+        }
+      }}
     />
   );
 };

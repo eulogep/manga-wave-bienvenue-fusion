@@ -21,10 +21,11 @@ type ChapterListV2Props = {
   onPreviousPage?: () => void;
   onNextPage?: () => void;
 };
+import { parseSourceDate } from '@/domain/detailPresentation';
 
 const chapterDate = (value: string) => {
-  const timestamp = Date.parse(value);
-  return timestamp ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(timestamp) : value;
+  const date = parseSourceDate(value);
+  return date ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : value;
 };
 
 const ChapterListV2 = ({ chapters, isLoading, errorMessage, emptyMessage, onRetry, onRead, total, offset = 0, remotePageSize = 100, onPreviousPage, onNextPage }: ChapterListV2Props) => {

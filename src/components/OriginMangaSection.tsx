@@ -5,7 +5,8 @@ import { usePopularOriginManga } from '@/hooks/useOriginManga';
 
 const OriginMangaSection = () => {
   const { data: mangas = [], isLoading, isError } = usePopularOriginManga();
-  if (isError) return null;
+  // The source can fail or answer with nothing: show no section rather than an empty title.
+  if (isError || (!isLoading && mangas.length === 0)) return null;
 
   return (
     <section className="bg-[#06101a] py-14 section-padding" aria-labelledby="trending-title">
@@ -20,7 +21,7 @@ const OriginMangaSection = () => {
 
         <div className="flex snap-x gap-3 overflow-x-auto pb-3 hide-scrollbar lg:grid lg:grid-cols-5 lg:overflow-visible">
           {(isLoading ? Array.from({ length: 5 }, () => null) : mangas.slice(0, 5)).map((manga, index) => (
-            <Link key={manga ? manga.id : index} to={manga ? `/manga/${manga.id}?source=originmanga` : '#'} className="group relative min-w-[190px] snap-start overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface)] transition-colors hover:border-[var(--mw-accent-coral)] lg:min-w-0">
+            <Link key={manga ? manga.id : index} to={manga ? `/manga/${manga.id}?source=originmanga` : '/search?browse=1'} aria-busy={manga ? undefined : true} tabIndex={manga ? undefined : -1} className="group relative min-w-[190px] snap-start overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface)] transition-colors hover:border-[var(--mw-accent-coral)] lg:min-w-0">
               <div className="relative aspect-[3/4] overflow-hidden">
                 {manga ? <MangaCover src={manga.coverUrl} alt={`Couverture de ${manga.title}`} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="h-full w-full animate-pulse bg-[var(--mw-elevated)]" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#06101a] via-transparent to-transparent" />
