@@ -13,6 +13,16 @@ Manga Wave utilise désormais une couche de normalisation pour rechercher des m�
 
 La recherche agrégée tolère l’indisponibilité ponctuelle d’un fournisseur : les résultats disponibles sont retournés, tandis que l’échec d’une API ne rend pas la recherche entière inutilisable. Les réponses sont mises en cache côté client pendant cinq minutes afin de réduire les appels répétitifs.
 
+## Intégration Jikan (MyAnimeList)
+
+Jikan ([jikan-me/jikan](https://github.com/jikan-me/jikan), API publique `api.jikan.moe/v4`) alimente désormais trois endroits du site :
+
+- **Fiche manga** : la section « Sur MyAnimeList » affiche note, rang, popularité, membres, favoris, auteurs, prépublication et volumes, plus les recommandations des lecteurs MAL. L’entrée MAL n’est retenue que si un titre normalisé correspond exactement (jamais une suite ou un roman au même nom).
+- **Classement** : la section « Top MyAnimeList » (populaires, en cours, les plus aimés, à paraître).
+- **Recherche catalogue** : `searchJikan` passe par le même client.
+
+Le client `src/integrations/jikan/client.ts` utilise une file d’attente unique respectant 3 requêtes/seconde et 60/minute, une nouvelle tentative après un 429 (selon `Retry-After`) et un cache mémoire de 30 minutes. Les cartes MAL renvoient vers la fiche Manga Wave quand l’œuvre est au catalogue (titre ou alias identique), sinon vers une recherche dans le catalogue. Logique pure et tests : `src/domain/jikan.ts`, `tests/jikan.test.ts` (`npm run test:jikan`).
+
 ## Séparation catalogue / lecture
 
 AniList, Jikan et Kitsu sont utilisés ici comme sources de découverte et de métadonnées. Les cartes multi-sources renvoient vers l’URL officielle du fournisseur. La lecture intégrée de Manga Wave devra utiliser uniquement des fichiers hébergés par Manga Wave ou des flux dont le droit de diffusion et l’API ont été explicitement accordés par le titulaire concerné.

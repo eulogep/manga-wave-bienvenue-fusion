@@ -30,6 +30,7 @@
     "test:e2e:t3020": "playwright test tests/e2e/t3020-search.spec.ts",
     "test:t3021": "node --experimental-strip-types --test tests/commandSearch.test.ts",
     "test:e2e:t3021": "playwright test tests/e2e/t3021-command-search.spec.ts",
+    "test:jikan": "node --experimental-strip-types --test tests/jikan.test.ts",
     "test:t3022": "node --experimental-strip-types --test tests/trending.test.ts",
     "test:e2e:t3022": "playwright test tests/e2e/t3022-trending.spec.ts",
     "test:t3023": "node --experimental-strip-types --test tests/ranking.test.ts",
@@ -57,7 +58,10 @@
     "perf:lighthouse": "node scripts/perf/lighthouse-median.mjs",
     "test:e2e:a11y": "playwright test tests/e2e/a11y-routes.spec.ts",
     "test:release-calendar": "node --experimental-strip-types --test tests/releaseCalendar.test.ts",
+ claude/project-thread-x5zprc
     "test:stripstream": "node --experimental-strip-types --test tests/stripstream.test.ts"
+    "test:detail-presentation": "node --experimental-strip-types --test tests/detailPresentation.test.ts"
+ main
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.0",

@@ -29,6 +29,7 @@ import {
 } from '@/hooks/useMangaReader';
 import { useCanonicalMangaEntry } from '@/hooks/useCanonicalMangaEntry';
 import SimilarWorksSection from '@/components/SimilarWorksSection';
+import JikanDetailSection from '@/components/jikan/JikanDetailSection';
 import type { MangaDexChapter } from '@/integrations/mangadex/client';
 import type { OriginMangaChapter } from '@/integrations/originmanga/client';
 import { getSource, type SourceChapter, type SourceType } from '@/integrations/sources';
@@ -52,6 +53,7 @@ import { useContinueReading } from '@/hooks/useReadingProgress';
 import { buildReaderLocation } from '@/domain/readerNavigation';
 import { findMangaResumeProgress } from '@/domain/mangaResume';
 import { genreLabel, normalizeGenres } from '@/domain/genres';
+import { cleanSynopsis, contentRatingLabel, readableAliases } from '@/domain/detailPresentation';
 
 const languageOptions = [
   { code: 'fr', label: 'Français' },
@@ -550,7 +552,7 @@ const MangaDetail = () => {
                 )}
                 {manga.contentRating && (
                   <Badge variant="secondary" className="bg-white/10 text-white border-0">
-                    {manga.contentRating}
+                    {contentRatingLabel(manga.contentRating)}
                   </Badge>
                 )}
               </div>
@@ -563,9 +565,9 @@ const MangaDetail = () => {
                 )}
               </p>
 
-              {manga.aliases.length > 0 && (
+              {readableAliases(manga.aliases).length > 0 && (
                 <p className="mb-6 text-sm leading-6 text-white/50" data-testid="canonical-aliases">
-                  <span className="font-semibold text-white/65">Aussi connu sous :</span> {manga.aliases.join(' · ')}
+                  <span className="font-semibold text-white/65">Aussi connu sous :</span> {readableAliases(manga.aliases).join(' · ')}
                 </p>
               )}
 
@@ -583,7 +585,7 @@ const MangaDetail = () => {
               </div>
 
               <p className="text-muted-foreground leading-7 whitespace-pre-line max-w-4xl mb-8">
-                {manga.description || 'Aucun synopsis disponible pour ce titre.'}
+                {cleanSynopsis(manga.description) || 'Aucun synopsis disponible pour ce titre.'}
               </p>
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
@@ -620,8 +622,7 @@ const MangaDetail = () => {
 
               {manga.metadataSource && (
                 <p className="mb-6 text-xs text-white/40" data-testid="canonical-provenance">
-                  Métadonnées canoniques vérifiées via {manga.metadataSource}
-                  {manga.metadataConfidence ? ` · confiance ${manga.metadataConfidence}` : ''}
+                  Fiche vérifiée via {manga.metadataSource}
                   {formattedUpdatedAt ? ` · ${formattedUpdatedAt}` : ''}
                 </p>
               )}
@@ -878,6 +879,8 @@ const MangaDetail = () => {
           </section>
 
           <SimilarWorksSection canonicalMangaId={canonicalFollowIdentity.data} />
+
+          <JikanDetailSection title={manga.title} aliases={manga.aliases} />
 
           <p className="text-xs text-muted-foreground text-center mt-12">
             Métadonnées, chapitres et scans fournis par {manga.sourceName}.
