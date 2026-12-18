@@ -24,6 +24,10 @@ export function resolveMangaUrlToSource(rawUrl: string): ResolvedSourceUrl | nul
   const host = parsed.hostname.toLowerCase();
   const path = parsed.pathname.replace(/\/+$/, '');
 
+  if (host.includes('mangaskai.com')) {
+    const match = path.match(/^\/manga\/([^/]+)/i);
+    if (match) return { source: 'mangasorigines', mangaId: match[1], label: 'Mangas Kaï / Origines (FR)', originalUrl: trimmed };
+  }
   if (host.includes('mangas-origines.fr')) {
     const match = path.match(/^\/oeuvre\/([^/]+)/i);
     if (match) return { source: 'mangasorigines', mangaId: match[1], label: 'Mangas Origines (FR)', originalUrl: trimmed };

@@ -59,6 +59,7 @@ type RawSearchItem = {
   href?: string;
   cover?: string;
   coverUrl?: string;
+  coverImage?: string;
   image?: string;
   thumbnail?: string;
   poster?: string;
@@ -112,7 +113,7 @@ export function normalizeComickApiSearchPayload(payload: unknown): SearchResult[
     if (seen.has(url)) continue;
     seen.add(url);
 
-    const coverUrl = item.coverUrl || item.cover || item.image || item.thumbnail || item.poster || null;
+    const coverUrl = item.coverUrl || item.coverImage || item.cover || item.image || item.thumbnail || item.poster || null;
     const upstreamSource = item.sourceId || item.source || fallbackSource;
     const numericRating = typeof item.rating === 'number'
       ? item.rating
@@ -249,19 +250,35 @@ export const comickSourceApiExtractor: SourceExtractor = {
     const cached = extractorCache.get<SearchResult[]>(cacheKey);
     if (cached) return cached;
 
-    const payload = await fetchJson<unknown>('/api/frontpage', {
+    try {
+      const payload = await fetchJson<unknown>('/api/frontpage', {
+        method: 'POST',
+        body: JSON.stringify({
+          source: 'comix',
+          section: 'trending',
+          page,
+          limit: 24,
+          days: 7,
+        }),
+      });
+      const results = normalizeComickApiSearchPayload(payload);
+      if (results.length > 0) {
+        extractorCache.set(cacheKey, results);
+        return results;
+      }
+    } catch {
+      // Comix frontpage is periodically unstable upstream; fall back to active search queries.
+    }
+
+    const seedQueries = ['solo leveling', 'one piece', 'berserk', 'jujutsu kaisen'];
+    const query = seedQueries[(Math.max(1, page) - 1) % seedQueries.length];
+    const fallbackPayload = await fetchJson<unknown>('/api/search', {
       method: 'POST',
-      body: JSON.stringify({
-        source: 'comix',
-        section: 'trending',
-        page,
-        limit: 24,
-        days: 7,
-      }),
+      body: JSON.stringify({ query, source: 'mangadex' }),
     });
-    const results = normalizeComickApiSearchPayload(payload);
-    extractorCache.set(cacheKey, results);
-    return results;
+    const fallbackResults = normalizeComickApiSearchPayload(fallbackPayload).slice(0, 24);
+    extractorCache.set(cacheKey, fallbackResults);
+    return fallbackResults;
   },
 
   async getDetail(id: string): Promise<MangaDetail> {

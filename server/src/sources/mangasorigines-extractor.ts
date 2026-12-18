@@ -3,9 +3,9 @@ import { createBrowserContext } from '../lib/browser-pool.js';
 import { extractorCache } from '../lib/extractor-cache.js';
 import type { MangaDetail, SearchResult, SourceExtractor } from '../lib/extractor-types.js';
 
-const BASE_URL = 'https://mangas-origines.fr';
-const CATALOG_PATH = '/oeuvre/';
-const MANGA_PATH = (mangaId: string) => `/oeuvre/${mangaId}/`;
+const BASE_URL = 'https://mangaskai.com';
+const CATALOG_PATH = '/catalogue/';
+const MANGA_PATH = (mangaId: string) => `/manga/${mangaId}/`;
 const READER_SELECTORS = [
   '[data-reader-page] img',
   '.chapter-reader img',
@@ -35,10 +35,11 @@ function assertSafeId(value: string): string {
 }
 
 function resolveChapterUrl(chapterId: string): string {
-  const decoded = decodeURIComponent(chapterId);
+  const decoded = decodeURIComponent(chapterId)
+    .replace(/^https?:\/\/(?:www\.)?mangas-origines\.fr\/oeuvre\//i, `${BASE_URL}/manga/`);
   const url = new URL(decoded, BASE_URL);
   if (url.protocol !== 'https:' || url.hostname !== new URL(BASE_URL).hostname) {
-    throw new Error('Chapitre hors du domaine Mangas Origines.');
+    throw new Error('Chapitre hors du domaine Mangas Origines / Mangas Kaï.');
   }
   return url.toString();
 }
@@ -68,9 +69,9 @@ async function assertUsablePage(page: Page, response: Response | null, operation
 async function parseListing(page: Page): Promise<SearchResult[]> {
   return page.evaluate(({ baseUrl }) => {
     const results = new Map<string, SearchResult>();
-    document.querySelectorAll<HTMLAnchorElement>('a[href*="/oeuvre/"]').forEach((link) => {
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="/manga/"]').forEach((link) => {
       const url = new URL(link.href, baseUrl);
-      const match = url.pathname.match(/^\/oeuvre\/([^/]+)\/?$/);
+      const match = url.pathname.match(/^\/manga\/([^/]+)\/?$/);
       if (!match) return;
       const card = link.closest<HTMLElement>('article, li, [class*="card"], [class*="item"], [class*="work"]')
         || link.parentElement;
@@ -178,7 +179,7 @@ export const mangasoriginesExtractor: SourceExtractor = {
           const number = link.innerText.trim().match(/(?:chapitre|ch\.?)\s*([\d.]+)/i)?.[1];
           if (!number) return;
           const href = new URL(link.href, baseUrl);
-          if (href.hostname !== new URL(baseUrl).hostname || !href.pathname.startsWith(`/oeuvre/${id}/chapitre-`)) return;
+          if (href.hostname !== new URL(baseUrl).hostname || !href.pathname.startsWith(`/manga/${id}/chapitre-`)) return;
           const absolute = href.toString();
           if (seen.has(absolute)) return;
           seen.add(absolute);

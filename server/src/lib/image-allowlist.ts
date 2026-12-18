@@ -16,6 +16,7 @@ export const IMAGE_HOST_SUFFIXES = [
   'mangadex.org',
   'mangafire.to',
   'mangakatana.com',
+  'mangaskai.com',
   'mangas-origines.fr',
   'originmanga.com',
   // MangaPill's page CDN (enforces Referer-based hotlink protection).
