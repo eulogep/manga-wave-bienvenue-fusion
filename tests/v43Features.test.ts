@@ -12,6 +12,7 @@ import { buildWeeklyReleaseSchedule } from '../src/domain/releaseSchedule.ts';
 test('resolveMangaUrlToSource identifies FR sources and routes unknown HTTPS URLs to comicksource', () => {
   assert.equal(resolveMangaUrlToSource('https://mangas-origines.fr/oeuvre/solo-leveling/')?.source, 'mangasorigines');
   assert.equal(resolveMangaUrlToSource('https://manga-scantrad.io/manga/one-piece/')?.source, 'scantrad');
+  assert.equal(resolveMangaUrlToSource('https://sushiscan.net/catalogue/sakamoto-days/')?.source, 'sushiscan');
   assert.equal(resolveMangaUrlToSource('https://sushiscan.fr/catalogue/sakamoto-days/')?.source, 'sushiscan');
   assert.equal(resolveMangaUrlToSource('https://mangapark.io/title/75577-en-solo-leveling')?.source, 'comicksource');
   assert.equal(resolveMangaUrlToSource('not a url'), null);

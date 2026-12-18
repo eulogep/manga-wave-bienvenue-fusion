@@ -1,11 +1,12 @@
 import { searchMangasOrigines, getMangasOriginesDetail, getMangasOriginesPages } from '@/integrations/mangasorigines/client';
+import { classifyContentRatingFromGenres } from '@/domain/contentRating';
 import type { MangaSource, SourceChapter, SourceManga, SourceSearchResult } from '@/integrations/sources/types';
 
 export class MangasOriginesSource implements MangaSource {
   public readonly id = 'mangasorigines' as const;
   public readonly name = 'MangasOrigines';
   public readonly displayName = 'Mangas Origines (FR)';
-  public readonly baseUrl = 'https://mangas-origines.fr';
+  public readonly baseUrl = 'https://mangaskai.com';
   public readonly lang = 'fr';
   public readonly hasDirectPages = true;
   public readonly supportsSearch = true;
@@ -38,8 +39,9 @@ export class MangasOriginesSource implements MangaSource {
       artist: detail.artist,
       status: detail.status,
       genres: detail.genres,
+      contentRating: classifyContentRatingFromGenres(detail.genres),
       synopsis: detail.synopsis,
-      externalUrl: `${this.baseUrl}/catalogue/${id}/`,
+      externalUrl: `${this.baseUrl}/manga/${id}/`,
       lastChapter: detail.chapters[0]?.chapterNumber || null,
     };
   }

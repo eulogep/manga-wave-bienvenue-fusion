@@ -48,7 +48,7 @@ export type CanonicalEntryResolution = {
   attemptedSources: string[];
 };
 
-const LIVE_FALLBACK_SOURCES: SourceType[] = ['mangasorigines', 'mangapill', 'mangakatana'];
+const LIVE_FALLBACK_SOURCES: SourceType[] = ['mangasorigines', 'sushiscan', 'mangapill', 'mangakatana'];
 
 const parseFallbackCandidates = (catalog: CanonicalDetailCatalog | null | undefined): CanonicalDetailCandidate[] => {
   if (!Array.isArray(catalog?.sources)) return [];
@@ -63,6 +63,13 @@ const parseFallbackCandidates = (catalog: CanonicalDetailCatalog | null | undefi
   });
 };
 
+// "Solo Leveling" must not open "Solo Leveling: Ragnarok": only near-identical
+// titles are accepted when no exact match exists.
+const isNearTitle = (left: string, right: string): boolean => {
+  const [short, long] = left.length <= right.length ? [left, right] : [right, left];
+  return short.length >= 6 && long.includes(short) && short.length / long.length >= 0.85;
+};
+
 function buildSearchTitles(catalog: CanonicalDetailCatalog): string[] {
   const seen = new Set<string>();
   const titles: string[] = [];
@@ -72,7 +79,8 @@ function buildSearchTitles(catalog: CanonicalDetailCatalog): string[] {
     // Prefer Latin-script titles for FR/EN scrapers.
     if (!/[a-z]/i.test(trimmed)) return;
     const norm = normalizeMangaTitle(trimmed);
-    if (!norm || seen.has(norm)) return;
+    // Short titles ("Nova") are shared by unrelated works: a title match proves nothing.
+    if (!norm || norm.length < 6 || seen.has(norm)) return;
     seen.add(norm);
     titles.push(trimmed);
   };
@@ -105,7 +113,7 @@ async function resolveViaLiveSearchFallback(
           || results.find((entry) => {
             const normEntry = normalizeMangaTitle(entry.title);
             return Array.from(acceptedNormalized).some(
-              (target) => target.length >= 6 && (normEntry.includes(target) || target.includes(normEntry)),
+              (target) => isNearTitle(normEntry, target),
             );
           });
         if (!matched) continue;

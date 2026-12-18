@@ -24,6 +24,7 @@ export const IMAGE_HOST_SUFFIXES = [
   'readdetectiveconan.com',
   // Sushi-Scan self-hosted & CDN mirror.
   'sushiscan.fr',
+  'sushiscan.net',
   'wp.com',
   'yaoiscan.fr',
 ] as const;

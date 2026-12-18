@@ -96,6 +96,15 @@ export class SourceManager {
       state.circuit = 'closed';
       return result;
     } catch (error: unknown) {
+      // A missing work (404) is an answer from a healthy site: it must not
+      // switch the whole source off for every other reader.
+      if ((error as { status?: unknown } | null)?.status === 404) {
+        state.consecutiveFailures = 0;
+        state.totalLatencyMs += Date.now() - startedAt;
+        state.circuit = 'closed';
+        state.retryAt = null;
+        throw error;
+      }
       state.failureCount += 1;
       state.consecutiveFailures += 1;
       state.totalLatencyMs += Date.now() - startedAt;

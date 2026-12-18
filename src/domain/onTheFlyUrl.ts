@@ -36,7 +36,7 @@ export function resolveMangaUrlToSource(rawUrl: string): ResolvedSourceUrl | nul
     const match = path.match(/^\/manga\/([^/]+)/i);
     if (match) return { source: 'scantrad', mangaId: match[1], label: 'Manga Scantrad (FR)', originalUrl: trimmed };
   }
-  if (host.includes('sushiscan.fr')) {
+  if (host.includes('sushiscan.net') || host.includes('sushiscan.fr')) {
     const match = path.match(/^\/catalogue\/([^/]+)/i);
     if (match) return { source: 'sushiscan', mangaId: match[1], label: 'Sushi-Scan (FR)', originalUrl: trimmed };
   }

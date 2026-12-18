@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decodeSushiScanHtml, parseSushiScanCards } from '../server/src/lib/sushiscan-parser.ts';
+import { decodeSushiScanHtml, parseSushiScanCards, parseSushiScanChapterRows } from '../server/src/lib/sushiscan-parser.ts';
+import { sortChapters } from '../src/domain/chapterList.ts';
 
 test('keeps each Sushi-Scan cover bound to the anchor for the same manga', () => {
   const html = `
@@ -25,6 +26,7 @@ test('keeps each Sushi-Scan cover bound to the anchor for the same manga', () =>
 
 test('decodes named and numeric apostrophe entities in card titles', () => {
   assert.equal(decodeSushiScanHtml('L&rsquo;Âge de l&#8217;Arrogance'), "L'Âge de l'Arrogance");
+  assert.equal(decodeSushiScanHtml('Harley Quinn &#8211; Solo'), 'Harley Quinn – Solo');
 });
 
 test('binds homepage genre metadata to the matching catalogue card only', () => {
@@ -55,4 +57,17 @@ test('binds homepage genre metadata to the matching catalogue card only', () => 
   const cards = parseSushiScanCards(html);
   assert.deepEqual(cards.find(({ id }) => id === 'secret-class')?.genres, ['Erotique', 'Pornhwa']);
   assert.deepEqual(cards.find(({ id }) => id === 'safe-work')?.genres, []);
+});
+
+test('reads sushiscan.net rows without mistaking a volume for a chapter', () => {
+  const row = (label: string, slug: string) =>
+    `<li data-num="${label}"><div><a href="https://sushiscan.net/${slug}/"><span class="chapterdate">1 mai 2026</span></a></div></li>`;
+  const html = row('Chapitre 12', 'x-chapitre-12') + row('Volume 12', 'x-volume-12') + row('{{number}}', 'x') + row('7.5', 'x-7');
+  assert.deepEqual(parseSushiScanChapterRows(html).map(({ slug, number }) => [slug, number]), [
+    ['x-chapitre-12', '12'], ['x-volume-12', 'Volume 12'], ['x-7', '7.5'],
+  ]);
+  assert.deepEqual(
+    sortChapters(['370', 'Volume 10', 'Volume 2', '371'].map((chapterNumber) => ({ id: chapterNumber, chapterNumber })), 'asc').map((c) => c.id),
+    ['Volume 2', 'Volume 10', '370', '371'],
+  );
 });

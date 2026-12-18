@@ -1,6 +1,7 @@
 import type { Page, Response } from 'playwright-core';
 import { createBrowserContext } from '../lib/browser-pool.js';
 import { extractorCache } from '../lib/extractor-cache.js';
+import { parseMangasKaiPayload } from '../lib/mangaskai-payload.js';
 import type { MangaDetail, SearchResult, SourceExtractor } from '../lib/extractor-types.js';
 
 const BASE_URL = 'https://mangaskai.com';
@@ -108,19 +109,21 @@ async function parseListing(page: Page): Promise<SearchResult[]> {
   }, { baseUrl: BASE_URL });
 }
 
-async function loadCatalog(page = 1): Promise<SearchResult[]> {
-  const cacheKey = `mangasorigines|catalog|${page}`;
+async function loadCatalog(page = 1, query = ''): Promise<SearchResult[]> {
+  const cacheKey = `mangasorigines|catalog|${page}|${query}`;
   const cached = extractorCache.get<SearchResult[]>(cacheKey);
   if (cached) return cached;
   const results = await withPage(async (browserPage) => {
-    const path = page > 1 ? `${CATALOG_PATH}page/${page}/` : CATALOG_PATH;
+    const path = query
+      ? `${CATALOG_PATH}?q=${encodeURIComponent(query)}`
+      : page > 1 ? `${CATALOG_PATH}page/${page}/` : CATALOG_PATH;
     const response = await browserPage.goto(new URL(path, BASE_URL).toString(), {
       waitUntil: 'domcontentloaded',
       timeout: 30_000,
     });
     await assertUsablePage(browserPage, response, 'le chargement du catalogue');
     const parsed = await parseListing(browserPage);
-    if (parsed.length === 0) {
+    if (parsed.length === 0 && !query) {
       throw new Error('SOURCE_LAYOUT_ERROR: aucune œuvre Mangas Origines reconnue dans le catalogue.');
     }
     return parsed;
@@ -134,10 +137,10 @@ export const mangasoriginesExtractor: SourceExtractor = {
   name: 'Mangas Origines (VF)',
 
   async search(query: string, page = 1): Promise<SearchResult[]> {
-    const needle = query.trim().toLocaleLowerCase('fr');
-    if (!needle) return [];
-    const catalogue = await loadCatalog(page);
-    return catalogue.filter((item) => item.title.toLocaleLowerCase('fr').includes(needle));
+    const needle = query.trim();
+    // The site answers a search with one page holding every match.
+    if (!needle || page > 1) return [];
+    return loadCatalog(1, needle);
   },
 
   async getPopular(page = 1): Promise<SearchResult[]> {
@@ -197,7 +200,22 @@ export const mangasoriginesExtractor: SourceExtractor = {
         return { id, title, coverUrl: cover ? new URL(cover, baseUrl).toString() : null, author, status: statusRaw, genres, synopsis, chapters };
       }, { baseUrl: BASE_URL, id: safeId });
       if (!parsed.title) throw new Error('SOURCE_LAYOUT_ERROR: titre Mangas Origines introuvable.');
-      return { ...parsed, status: normalizeMangasOriginesStatus(parsed.status) };
+      const payload = await browserPage.locator('#__NUXT_DATA__').textContent({ timeout: 2_000 }).catch(() => null);
+      const work = parseMangasKaiPayload(payload, safeId);
+      const chapters = work && work.chapters.length >= parsed.chapters.length
+        ? work.chapters.map(({ slug, number, title, date }) => {
+            const url = `${BASE_URL}${MANGA_PATH(safeId)}${slug}/`;
+            return { id: url, chapterNumber: number, title, date, language: 'fr', url };
+          })
+        : parsed.chapters;
+      return {
+        ...parsed,
+        author: work?.author || parsed.author,
+        genres: work?.genres.length ? work.genres : parsed.genres,
+        // Newest first: the reader and "last chapter" both rely on that order.
+        chapters: [...chapters].sort((left, right) => Number(right.chapterNumber) - Number(left.chapterNumber)),
+        status: normalizeMangasOriginesStatus(parsed.status),
+      };
     });
     extractorCache.set(cacheKey, detail);
     return detail;

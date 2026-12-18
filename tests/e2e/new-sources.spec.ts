@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test';
 // require). No QA fixture is needed: this exercises the real live sites.
 
 const MANGAPILL_ID = '2/one-piece';
-const SUSHISCAN_ID = 'emperor-of-solo-play';
+const SUSHISCAN_ID = 'sakamoto-days';
 
 test.describe('New sources: MangaPill and Sushi-Scan', () => {
   test('MangaPill: detail loads, a chapter opens, and the page image genuinely renders (not just present in the DOM)', async ({ page }) => {
@@ -34,7 +34,7 @@ test.describe('New sources: MangaPill and Sushi-Scan', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(String(err)));
     await page.goto(`/manga/${SUSHISCAN_ID}?source=sushiscan`, { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: 'Emperor of Solo Play' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Sakamoto Days' })).toBeVisible({ timeout: 20_000 });
 
     const chapterButton = page.getByRole('button', { name: /Lire le chapitre/i }).first();
     await expect(chapterButton).toBeVisible({ timeout: 20_000 });
