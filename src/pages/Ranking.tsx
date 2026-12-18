@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RankingSection from '@/components/RankingSection';
+import JikanTopSection from '@/components/jikan/JikanTopSection';
 import type { RankingWindow } from '@/domain/ranking';
 import { useDocumentMetadata } from '@/hooks/useDocumentMetadata';
 import { formatDocumentTitle } from '@/domain/documentMetadata';
@@ -28,6 +29,7 @@ const Ranking = () => {
             </p>
           </section>
           <RankingSection window={window} onWindowChange={setWindow} showWindowTabs title="Classement général" />
+          <JikanTopSection />
         </div>
       </main>
       <Footer />
