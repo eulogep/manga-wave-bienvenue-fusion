@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal } from 'lucide-react';
+import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommandSearch } from '@/hooks/useCommandSearch';
@@ -36,7 +36,8 @@ const navLinks = [
   { label: 'Pour toi', to: '/pour-toi', icon: Sparkles },
   { label: 'Mangas', to: '/search', icon: Compass },
   { label: 'Collections', to: '/collections', icon: Layers },
-  { label: 'Surprise', to: '/random', icon: Dices },
+  { label: 'Calendrier', to: '/calendar', icon: CalendarDays },
+  { label: 'Clubs', to: '/clubs', icon: Users },
   { label: 'Tendances', to: '/trending', icon: TrendingUp },
 ];
 
@@ -155,6 +156,21 @@ const Header = () => {
                   {shortcutLabel}
                 </kbd>
               </button>
+
+              {user && (
+                <Link
+                  to="/quests"
+                  aria-label="Quêtes et défis de lecture"
+                  title="Quêtes & défis"
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+                    isActive('/quests')
+                      ? 'border-[var(--mw-accent-coral)] bg-[var(--mw-accent-coral)]/20 text-white'
+                      : 'border-white/[0.12] bg-white/[0.04] text-white/70 hover:border-[var(--mw-accent-coral)]/50 hover:text-white'
+                  }`}
+                >
+                  <Trophy className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
 
               {user && <NotificationCenter />}
 

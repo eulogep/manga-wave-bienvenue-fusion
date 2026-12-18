@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useCanonicalSearch } from '@/hooks/useCanonicalSearch';
-import { useFavorites } from '@/hooks/useManga';
+import { useFavorites, useManga } from '@/hooks/useManga';
 import { useToast } from '@/hooks/use-toast';
 import {
   matchImportedEntries,
@@ -27,7 +27,8 @@ export function LibraryImportDialog({ open, onOpenChange }: Props) {
   const [rawContent, setRawContent] = useState('');
   const [importing, setImporting] = useState(false);
   const catalog = useCanonicalSearch(open);
-  const { toggleFavorite, isFavorite } = useFavorites();
+  const { favorites } = useManga();
+  const { toggleFavorite } = useFavorites();
   const { toast } = useToast();
 
   const matchedRows = useMemo(() => {
@@ -62,8 +63,8 @@ export function LibraryImportDialog({ open, onOpenChange }: Props) {
     let added = 0;
     try {
       for (const work of toImport) {
-        if (!isFavorite(work.id)) {
-          await toggleFavorite.mutateAsync({ mangaId: work.id, isFavorite: false });
+        if (!favorites.includes(work.id)) {
+          await toggleFavorite.mutateAsync(work.id);
           added += 1;
         }
       }

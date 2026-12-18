@@ -4,8 +4,11 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { ActivityCalendar, GenreBars, MonthlyChart, StatTile, WeeklyGoalMeter } from '@/components/stats/ReadingCharts';
+import { ReadingQuestsCard } from '@/components/stats/ReadingQuestsCard';
 import { useAuth } from '@/hooks/useAuth';
 import { useReadingStats, useWeeklyGoal } from '@/hooks/useReadingStats';
+import { useManga } from '@/hooks/useManga';
+import { useChapterBookmarks } from '@/hooks/useChapterBookmarks';
 import { useDocumentMetadata } from '@/hooks/useDocumentMetadata';
 import { formatDocumentTitle } from '@/domain/documentMetadata';
 
@@ -16,6 +19,8 @@ const Stats = () => {
   const { user, loading } = useAuth();
   const { stats, sessions } = useReadingStats();
   const { goal, setGoal } = useWeeklyGoal();
+  const { favorites } = useManga();
+  const { allBookmarks } = useChapterBookmarks();
 
   const body = () => {
     if (loading || (user && sessions.isPending)) {
@@ -67,6 +72,17 @@ const Stats = () => {
           />
         </div>
         <WeeklyGoalMeter chaptersThisWeek={stats.chaptersThisWeek} goal={goal} onGoalChange={setGoal} />
+        <ReadingQuestsCard
+          compact
+          progress={{
+            chaptersThisWeek: stats.chaptersThisWeek,
+            currentStreak: stats.currentStreak,
+            seriesCount: stats.seriesCount,
+            finishedChapters: stats.finishedChapters,
+            favoritesCount: favorites.length,
+            bookmarksCount: allBookmarks.length,
+          }}
+        />
         <div className="grid gap-5 lg:grid-cols-2">
           <ActivityCalendar calendar={stats.calendar} />
           <MonthlyChart monthly={stats.monthly} />

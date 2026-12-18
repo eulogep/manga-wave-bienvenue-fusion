@@ -1,9 +1,12 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react';
 import MangaCover from '@/components/MangaCover';
 import { slideOffset, type FeaturedWork } from '@/domain/featuredManga';
 import { discoveryStatusLabel } from '@/domain/discoveryPresentation';
+import { useAuth } from '@/hooks/useAuth';
+import { useFavorites, useManga } from '@/hooks/useManga';
+import { useToast } from '@/hooks/use-toast';
 import './FeaturedMangaCarousel.css';
 import { genreLabel } from '@/domain/genres';
 
@@ -12,11 +15,35 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const lastSwipe = useRef(-Infinity);
+  const { user } = useAuth();
+  const { favorites } = useManga();
+  const { toggleFavorite } = useFavorites();
+  const { toast } = useToast();
   const activeIndex = Math.max(0, items.findIndex(({ work }) => work.id === selectedId));
   const active = items[activeIndex];
+  const activeInList = active ? favorites.includes(active.work.id) : false;
+
   const move = (step: number) => {
     if (items.length) setSelectedId(items[(activeIndex + step + items.length) % items.length].work.id);
   };
+
+  const handleToggleQuickList = async () => {
+    if (!active) return;
+    if (!user) {
+      toast({ title: 'Connexion requise', description: 'Connecte-toi pour enregistrer ce titre dans ta liste.' });
+      return;
+    }
+    try {
+      await toggleFavorite.mutateAsync(active.work.id);
+      toast({
+        title: activeInList ? 'Retiré de ta liste' : 'Ajouté à ta liste',
+        description: active.work.title,
+      });
+    } catch {
+      toast({ variant: 'destructive', title: 'Erreur', description: 'Impossible de mettre à jour ta liste.' });
+    }
+  };
+
   return <section className="mw-spotlight" aria-labelledby="spotlight-heading" aria-roledescription="carrousel"
     onKeyDown={(event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -77,6 +104,15 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
           <div className="mw-spotlight-actions">
             <Link className="mw-spotlight-read" to={`/manga/${active.work.id}?read=1`}><BookOpen size={18} /> Lire maintenant</Link>
             <Link className="mw-spotlight-detail" to={`/manga/${active.work.id}`}>Voir la fiche</Link>
+            <button
+              type="button"
+              className={`mw-spotlight-list ${activeInList ? 'is-saved' : ''}`}
+              aria-pressed={activeInList}
+              onClick={() => void handleToggleQuickList()}
+            >
+              {activeInList ? <Check size={17} /> : <Plus size={17} />}
+              {activeInList ? 'Dans ma liste' : 'Ma liste'}
+            </button>
           </div>
           {items.length > 1 && <div className="mw-spotlight-dots" aria-label="Choisir une œuvre">
             {items.map(({ work }, index) => <button key={work.id} aria-label={`Afficher ${work.title}`} aria-current={index === activeIndex ? 'true' : undefined} onClick={() => setSelectedId(work.id)}><span /></button>)}
