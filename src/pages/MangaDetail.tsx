@@ -29,6 +29,7 @@ import {
 } from '@/hooks/useMangaReader';
 import { useCanonicalMangaEntry } from '@/hooks/useCanonicalMangaEntry';
 import SimilarWorksSection from '@/components/SimilarWorksSection';
+import OfficialWebtoonSection from '@/components/OfficialWebtoonSection';
 import type { MangaDexChapter } from '@/integrations/mangadex/client';
 import type { OriginMangaChapter } from '@/integrations/originmanga/client';
 import { getSource, type SourceChapter, type SourceType } from '@/integrations/sources';
@@ -876,6 +877,8 @@ const MangaDetail = () => {
             />
 
           </section>
+
+          <OfficialWebtoonSection title={manga.title} aliases={manga.aliases} />
 
           <SimilarWorksSection canonicalMangaId={canonicalFollowIdentity.data} />
 
