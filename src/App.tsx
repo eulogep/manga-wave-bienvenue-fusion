@@ -24,6 +24,9 @@ const Collection = lazy(() => import("./pages/Collection"));
 const Stats = lazy(() => import("./pages/Stats"));
 const ForYou = lazy(() => import("./pages/ForYou"));
 const Reader = lazy(() => import("./pages/Reader"));
+const Stripstream = lazy(() => import("./pages/Stripstream"));
+const StripstreamSeries = lazy(() => import("./pages/StripstreamSeries"));
+const StripstreamReader = lazy(() => import("./pages/StripstreamReader"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -87,6 +90,9 @@ const App = () => (
                 <Route path="/random" element={<Random />} />
                 <Route path="/collections" element={<Collections />} />
                 <Route path="/collections/:slug" element={<Collection />} />
+                <Route path="/stripstream" element={<Stripstream />} />
+                <Route path="/stripstream/series/:seriesId" element={<StripstreamSeries />} />
+                <Route path="/stripstream/read/:bookId" element={<StripstreamReader />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
