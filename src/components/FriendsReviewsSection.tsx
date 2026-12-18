@@ -117,7 +117,7 @@ export function FriendsReviewsSection({ canonicalMangaId, readerMaxChapter = 0 }
     <section className="mt-10 border-t border-white/10 pt-10" aria-labelledby="friends-reviews-heading">
       <div className="mb-5 flex items-center gap-2">
         <MessageSquareHeart className="h-5 w-5 text-[var(--mw-accent-coral)]" aria-hidden="true" />
-        <h2 id="friends-reviews-heading" className="font-editorial text-2xl uppercase">
+        <h2 id="friends-reviews-heading" className="font-editorial text-2xl">
           Avis du cercle ({reviews.length})
         </h2>
       </div>
@@ -144,7 +144,7 @@ export function FriendsReviewsSection({ canonicalMangaId, readerMaxChapter = 0 }
                 type="checkbox"
                 checked={hasSpoilers}
                 onChange={(event) => setHasSpoilers(event.target.checked)}
-                className="h-4 w-4 accent-[#ff4d5a]"
+                className="h-4 w-4 accent-[#ff4b33]"
               />
               Contient des spoilers
             </label>

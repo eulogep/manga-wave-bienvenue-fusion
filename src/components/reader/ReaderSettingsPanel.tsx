@@ -33,8 +33,8 @@ const MODES: Array<{ value: ReaderPreferences['mode']; label: string; descriptio
 ];
 
 const BACKGROUNDS: Array<{ value: ReaderPreferences['background']; label: string; color: string }> = [
-  { value: 'ink', label: 'Encre', color: '#061622' },
-  { value: 'night', label: 'Nuit', color: '#141c28' },
+  { value: 'ink', label: 'Encre', color: '#131216' },
+  { value: 'night', label: 'Nuit', color: '#1d1b21' },
   { value: 'paper', label: 'Papier', color: '#d9d4c8' },
 ];
 
@@ -75,7 +75,7 @@ const ReaderSettingsPanel = ({
   >
     <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-6 flex items-center justify-between gap-4 border-b border-[var(--mw-border)] bg-[var(--mw-surface)] px-5 pb-4 pt-5">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--mw-brand-secondary)]">Lecteur</p>
+        <p className="text-[11px] font-semibold first-letter:uppercase text-[var(--mw-brand-secondary)]">Lecteur</p>
         <h2 className="font-editorial text-xl font-semibold">Préférences</h2>
       </div>
       <Button variant="ghost" size="icon" className="h-11 w-11" onClick={onClose} aria-label="Fermer les réglages">
@@ -90,7 +90,7 @@ const ReaderSettingsPanel = ({
           <span className="block truncate text-sm font-semibold capitalize">{currentSource}</span>
           <span className="block text-[11px] text-[var(--mw-text-secondary)]">{currentSourceLanguage.toUpperCase()} · Source active</span>
         </span>
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">Active</span>
+        <span className="text-xs font-semibold first-letter:uppercase text-emerald-300">Active</span>
       </div>
 
       {sourceAlternativesLoading && (
@@ -110,11 +110,11 @@ const ReaderSettingsPanel = ({
             <span className="block text-[11px] text-[var(--mw-text-secondary)]">
               {alternative.language.toUpperCase()} · {alternative.available ? 'Chapitre disponible' : 'Chapitre absent'}
             </span>
-            <span className="block text-[10px] text-white/50">
+            <span className="block text-xs text-white/60">
               {index === 0 && alternative.available ? 'Recommandée · ' : ''}
               Disponibilité {Math.round(alternative.scoreBreakdown.availability)} · Langue {Math.round(alternative.scoreBreakdown.language)} · Couverture {Math.round(alternative.scoreBreakdown.chapterCoverage)}
             </span>
-            <span className="block text-[10px] text-white/40">Dernier succès : {formatLastSuccess(alternative.lastSuccessfulRequest)}</span>
+            <span className="block text-xs text-white/60">Dernier succès : {formatLastSuccess(alternative.lastSuccessfulRequest)}</span>
           </span>
           <span className="shrink-0 text-xs font-semibold text-[var(--mw-accent-blue)]">{Math.round(alternative.sourceScore)}/100</span>
         </button>
@@ -124,7 +124,7 @@ const ReaderSettingsPanel = ({
     <fieldset className="space-y-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <legend className="text-sm font-semibold">Mode de lecture</legend>
-        <span className="text-[10px] uppercase tracking-wider text-[var(--mw-accent-blue)]">
+        <span className="text-xs first-letter:uppercase text-[var(--mw-accent-blue)]">
           {ORIGIN_LABEL[modeOrigin]}
         </span>
       </div>
@@ -144,7 +144,7 @@ const ReaderSettingsPanel = ({
             }}
             className={`min-h-16 rounded-lg border p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-brand-secondary)] ${
               effectiveMode === mode.value
-                ? 'border-[var(--mw-brand-primary)] bg-[#ff4d5a]/10'
+                ? 'border-[var(--mw-brand-primary)] bg-[#ff4b33]/10'
                 : 'border-[var(--mw-border)] bg-black/10 hover:border-white/30'
             }`}
           >
@@ -189,7 +189,7 @@ const ReaderSettingsPanel = ({
             type="checkbox"
             checked={preferences.autoFormatMode}
             onChange={(event) => onChange({ autoFormatMode: event.target.checked })}
-            className="h-4 w-4 accent-[#ff4d5a]"
+            className="h-4 w-4 accent-[#ff4b33]"
           />
         </label>
         <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/15 px-3 py-2.5 text-xs">
@@ -198,7 +198,7 @@ const ReaderSettingsPanel = ({
             type="checkbox"
             checked={preferences.seamlessNextChapter}
             onChange={(event) => onChange({ seamlessNextChapter: event.target.checked })}
-            className="h-4 w-4 accent-[#ff4d5a]"
+            className="h-4 w-4 accent-[#ff4b33]"
           />
         </label>
       </div>
@@ -227,7 +227,7 @@ const ReaderSettingsPanel = ({
           step="0.05"
           value={preferences.zoom}
           onChange={(event) => onChange({ zoom: Number(event.target.value) })}
-          className="mt-1 h-11 w-full accent-[#1ea7ff]"
+          className="mt-1 h-11 w-full accent-[#ffb7c5]"
         />
       </label>
 
@@ -240,7 +240,7 @@ const ReaderSettingsPanel = ({
           step="4"
           value={preferences.pageGap}
           onChange={(event) => onChange({ pageGap: Number(event.target.value) })}
-          className="mt-1 h-11 w-full accent-[#1ea7ff]"
+          className="mt-1 h-11 w-full accent-[#ffb7c5]"
         />
       </label>
 
@@ -253,7 +253,7 @@ const ReaderSettingsPanel = ({
           step="0.05"
           value={preferences.brightness}
           onChange={(event) => onChange({ brightness: Number(event.target.value) })}
-          className="mt-1 h-11 w-full accent-[#1ea7ff]"
+          className="mt-1 h-11 w-full accent-[#ffb7c5]"
         />
       </label>
 
@@ -279,7 +279,7 @@ const ReaderSettingsPanel = ({
           step="5"
           value={preferences.autoScrollSpeed}
           onChange={(event) => onChange({ autoScrollSpeed: Number(event.target.value) })}
-          className="mt-1 h-11 w-full accent-[#1ea7ff]"
+          className="mt-1 h-11 w-full accent-[#ffb7c5]"
         />
       </label>
 
@@ -292,7 +292,7 @@ const ReaderSettingsPanel = ({
           step="1"
           value={preferences.preloadCount}
           onChange={(event) => onChange({ preloadCount: Number(event.target.value) })}
-          className="mt-1 h-11 w-full accent-[#1ea7ff]"
+          className="mt-1 h-11 w-full accent-[#ffb7c5]"
         />
       </label>
 
@@ -308,7 +308,7 @@ const ReaderSettingsPanel = ({
               className={`h-11 rounded-lg border text-xs font-semibold ${
                 preferences.background === background.value ? 'border-[var(--mw-brand-primary)]' : 'border-[var(--mw-border)]'
               }`}
-              style={{ backgroundColor: background.color, color: background.value === 'paper' ? '#182431' : '#edeff2' }}
+              style={{ backgroundColor: background.color, color: background.value === 'paper' ? '#29262e' : '#f7f5f2' }}
             >
               {background.label}
             </button>

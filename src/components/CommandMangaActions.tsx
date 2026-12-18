@@ -73,7 +73,7 @@ export const CommandMangaActions = ({ mangaId, title, onDone }: { mangaId: numbe
 
   return (
     <>
-      <CommandGroup heading={`Ce manga · ${title}`} className="text-white/40">
+      <CommandGroup heading={`Ce manga · ${title}`} className="text-white/60">
         {user && <SignedInActions mangaId={mangaId} title={title} onDone={onDone} />}
         <CommandItem value="manga-copy-link" onSelect={() => void copyLink()} className={itemClass} data-testid="command-manga-copy-link">
           <Link2 className="h-4 w-4 text-white/60 shrink-0" />

@@ -156,9 +156,9 @@ export function InviteAdminDialog({ open, onOpenChange }: Props) {
 
         <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
           {loading ? (
-            <p className="py-4 text-center text-xs text-white/50">Chargement des invitations…</p>
+            <p className="py-4 text-center text-xs text-white/60">Chargement des invitations…</p>
           ) : invites.length === 0 ? (
-            <p className="py-4 text-center text-xs text-white/50">Aucune invitation créée pour le moment.</p>
+            <p className="py-4 text-center text-xs text-white/60">Aucune invitation créée pour le moment.</p>
           ) : (
             invites.map((invite) => {
               const exhausted = invite.uses_count >= invite.max_uses;
@@ -171,7 +171,7 @@ export function InviteAdminDialog({ open, onOpenChange }: Props) {
                   <div className="min-w-0">
                     <p className="font-mono text-xs font-semibold tracking-wider text-white">
                       {invite.code}
-                      <span className={`ml-2 font-sans text-[10px] uppercase ${inactive ? 'text-white/40' : 'text-emerald-300'}`}>
+                      <span className={`ml-2 font-sans text-xs first-letter:uppercase ${inactive ? 'text-white/60' : 'text-emerald-300'}`}>
                         {invite.revoked_at ? 'Révoqué' : exhausted ? 'Utilisé' : `${invite.uses_count}/${invite.max_uses}`}
                       </span>
                     </p>
@@ -197,7 +197,7 @@ export function InviteAdminDialog({ open, onOpenChange }: Props) {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-white/50 hover:text-rose-400"
+                        className="h-8 w-8 text-white/60 hover:text-rose-400"
                         onClick={() => void handleRevoke(invite.id)}
                         aria-label={`Révoquer ${invite.code}`}
                       >

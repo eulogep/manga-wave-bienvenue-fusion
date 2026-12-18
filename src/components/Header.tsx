@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy } from 'lucide-react';
+import { BrandMark, BrandName } from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommandSearch } from '@/hooks/useCommandSearch';
@@ -15,21 +16,6 @@ import { NotificationCenter } from '@/components/NotificationCenter';
 import { SourceHealthDialog } from '@/components/SourceHealthDialog';
 import { InviteAdminDialog } from '@/components/InviteAdminDialog';
 import { UserPreferencesDialog } from '@/components/UserPreferencesDialog';
-
-const MangaWaveLogo = () => (
-  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#ff4d5a" />
-        <stop offset="1" stopColor="#ff818a" />
-      </linearGradient>
-    </defs>
-    <path d="M4 22 Q 7 8, 14 14 Q 21 20, 24 6" stroke="url(#logo-grad)" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-    <rect x="8" y="8" width="12" height="16" rx="1.5" stroke="url(#logo-grad)" strokeWidth="1.8" fill="none"/>
-    <line x1="11" y1="13" x2="17" y2="13" stroke="url(#logo-grad)" strokeWidth="1.4" strokeLinecap="round"/>
-    <line x1="11" y1="16" x2="15" y2="16" stroke="url(#logo-grad)" strokeWidth="1.4" strokeLinecap="round"/>
-  </svg>
-);
 
 const navLinks = [
   { label: 'Accueil', to: '/', icon: Home },
@@ -83,8 +69,8 @@ const Header = () => {
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'border-b border-[var(--mw-border)] bg-[#06101a]/96 backdrop-blur-xl'
-            : 'border-b border-[var(--mw-border)]/70 bg-[#06101a]/88 backdrop-blur-md'
+            ? 'border-b border-[var(--mw-border)] bg-[#131216]'
+            : 'border-b border-[var(--mw-border)]/70 bg-[#131216]'
         }`}
       >
         <div className="container mx-auto section-padding">
@@ -96,12 +82,8 @@ const Header = () => {
               onClick={() => navigate('/')}
               aria-label="Manga Wave — Retour à l'accueil"
             >
-              <span className="group-hover:scale-110 transition-transform duration-300">
-                <MangaWaveLogo />
-              </span>
-              <span className="font-outfit text-lg font-extrabold uppercase tracking-[0.08em] text-white transition-opacity group-hover:opacity-90">
-                Manga <span className="text-[var(--mw-accent-coral)]">Wave</span>
-              </span>
+              <BrandMark />
+              <BrandName />
             </button>
 
             {/* ── Desktop Nav ── */}
@@ -110,9 +92,9 @@ const Header = () => {
                 <Link
                   key={to}
                   to={to}
-                  className={`nav-link relative flex min-h-11 items-center gap-1.5 whitespace-nowrap px-2 py-2 text-xs font-semibold uppercase tracking-[0.08em] transition-colors min-[1700px]:px-4 ${
+                  className={`nav-link relative flex min-h-11 items-center gap-1.5 whitespace-nowrap px-2 py-2 text-[15px] font-bold transition-colors min-[1700px]:px-4 ${
                     isActive(to)
-                      ? 'text-white after:absolute after:inset-x-2 min-[1700px]:after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-[var(--mw-accent-coral)]'
+                      ? 'text-white after:absolute after:inset-x-2 min-[1700px]:after:inset-x-4 after:bottom-0 after:h-[3px] after:bg-[var(--mw-accent-coral)]'
                       : 'text-[var(--mw-text-secondary)] hover:text-white'
                   }`}
                 >
@@ -123,9 +105,9 @@ const Header = () => {
               {user && (
                 <Link
                   to="/library"
-                  className={`nav-link relative flex min-h-11 items-center gap-1.5 whitespace-nowrap px-2 py-2 text-xs font-semibold uppercase tracking-[0.08em] transition-colors min-[1700px]:px-4 ${
+                  className={`nav-link relative flex min-h-11 items-center gap-1.5 whitespace-nowrap px-2 py-2 text-[15px] font-bold transition-colors min-[1700px]:px-4 ${
                     isActive('/library')
-                      ? 'text-white after:absolute after:inset-x-2 min-[1700px]:after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-[var(--mw-accent-coral)]'
+                      ? 'text-white after:absolute after:inset-x-2 min-[1700px]:after:inset-x-4 after:bottom-0 after:h-[3px] after:bg-[var(--mw-accent-coral)]'
                       : 'text-[var(--mw-text-secondary)] hover:text-white'
                   }`}
                 >
@@ -142,17 +124,17 @@ const Header = () => {
               <button
                 type="button"
                 onClick={handleOpenSearch}
-                className="group flex h-9 items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] px-2.5 text-xs text-white/50 transition-all hover:border-[var(--mw-accent-coral)]/50 hover:bg-white/[0.08] hover:text-white sm:w-48 md:w-56 lg:w-64"
+                className="group flex h-9 items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] px-2.5 text-xs text-white/60 transition-all hover:border-[var(--mw-accent-coral)]/50 hover:bg-white/[0.08] hover:text-white sm:w-48 lg:w-56"
                 aria-label={`Recherche rapide (${shortcutLabel})`}
                 aria-haspopup="dialog"
                 aria-expanded={isOpen}
                 data-testid="header-command-search-button"
               >
                 <Search className="h-4 w-4 shrink-0 opacity-70 transition-opacity group-hover:opacity-100" />
-                <span className="hidden sm:inline-block flex-1 text-left truncate text-white/40 group-hover:text-white/70">
+                <span className="hidden sm:inline-block flex-1 text-left truncate text-white/60 group-hover:text-white/70">
                   Rechercher un manga...
                 </span>
-                <kbd className="hidden sm:inline-flex items-center rounded bg-white/[0.08] border border-white/[0.12] px-1.5 py-0.5 text-[10px] font-mono tracking-tight text-white/60 group-hover:text-white">
+                <kbd className="hidden sm:inline-flex items-center rounded bg-white/[0.08] border border-white/[0.12] px-1.5 py-0.5 text-xs font-mono tracking-tight text-white/60 group-hover:text-white">
                   {shortcutLabel}
                 </kbd>
               </button>
@@ -187,10 +169,10 @@ const Header = () => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-52 bg-[#0f1520] border-white/[0.08] shadow-[0_16px_48px_-8px_rgba(0,0,0,0.6)] rounded-xl p-1"
+                    className="w-52 bg-[#1d1b21] border-white/[0.08] shadow-[0_16px_48px_-8px_rgba(0,0,0,0.6)] rounded-xl p-1"
                   >
                     <div className="px-3 py-2 mb-1">
-                      <p className="text-xs text-white/40 truncate">{user.email}</p>
+                      <p className="text-xs text-white/60 truncate">{user.email}</p>
                     </div>
                     <DropdownMenuSeparator className="bg-white/[0.06]" />
                     <DropdownMenuItem
@@ -259,7 +241,7 @@ const Header = () => {
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate('/auth')}
-                  className="h-10 border border-[var(--mw-border)] px-2 sm:px-4 text-xs font-semibold uppercase tracking-wider text-white/75 hover:border-[var(--mw-accent-coral)] hover:bg-transparent hover:text-white"
+                  className="h-10 border border-[var(--mw-border)] px-2 sm:px-4 text-sm font-bold text-white hover:border-[var(--mw-accent-coral)] hover:bg-transparent hover:text-white"
                   aria-label="Se connecter"
                 >
                   Connexion
@@ -298,7 +280,7 @@ const Header = () => {
               <span className="font-outfit font-bold text-lg text-white">Menu</span>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1.5 rounded-full text-white/50 hover:text-white hover:bg-white/[0.06] transition-colors"
+                className="p-1.5 rounded-full text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors"
                 aria-label="Fermer le menu"
               >
                 <X className="h-5 w-5" />

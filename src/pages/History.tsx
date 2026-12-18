@@ -12,6 +12,7 @@ import { useReadingTimeline } from '@/hooks/useReadingTimeline';
 import type { HistoryPeriod } from '@/domain/readingHistory';
 import { useDocumentMetadata } from '@/hooks/useDocumentMetadata';
 import { formatDocumentTitle } from '@/domain/documentMetadata';
+import { formatChapterLabel } from '@/domain/documentMetadata';
 
 const periods: { value: HistoryPeriod; label: string }[] = [
   { value: 'all', label: 'Tous' }, { value: 'today', label: "Aujourd’hui" },
@@ -38,7 +39,7 @@ export default function History() {
     try { await timeline.remove.mutateAsync(id); setConfirmClear(false); }
     catch { setActionError('Impossible de supprimer l’historique. Réessayez.'); }
   };
-  return <div className="min-h-screen flex flex-col bg-[#080c14] text-white">
+  return <div className="min-h-screen flex flex-col bg-[#131216] text-white">
     <Header />
     <main className="flex-1 w-full min-w-0 px-4 py-10 sm:px-8" data-testid="history-page">
       <div className="mx-auto max-w-3xl min-w-0">
@@ -46,7 +47,7 @@ export default function History() {
           <Link to="/library" className="inline-flex min-h-11 items-center text-cyan-300">Ma bibliothèque</Link>
           <Link to="/stats" className="inline-flex min-h-11 items-center text-cyan-300">Mes statistiques</Link>
         </div>
-        <h1 className="text-3xl font-bold flex items-center gap-3"><Clock aria-hidden="true" /> Historique de lecture</h1>
+        <h1 className="font-editorial text-3xl  flex items-center gap-3"><Clock aria-hidden="true" /> Historique de lecture</h1>
         <p className="mt-3 text-slate-300">Retrouvez vos lectures et rouvrez le chapitre à la page enregistrée.</p>
         {loading ? <p role="status" className="py-10">Chargement…</p> : !user ? <section className="py-10">
           <p className="mb-4">Connectez-vous pour retrouver votre historique privé.</p>
@@ -72,7 +73,7 @@ export default function History() {
                   <MangaCover src={entry.cover_image} alt={`Couverture de ${entry.manga_title}`} className="h-28 w-16 shrink-0 rounded object-cover sm:w-20" />
                   <div className="min-w-0 flex-1">
                     <h2 className="font-bold break-words">{entry.manga_title}</h2>
-                    <p className="text-cyan-300">Chapitre {entry.chapter_number}</p>
+                    <p className="text-cyan-300">{formatChapterLabel(entry.chapter_number)}</p>
                     <p className="text-sm text-slate-200">Page {entry.page_index + 1} / {entry.total_pages}</p>
                     <time dateTime={entry.read_at} className="block text-sm text-slate-300">Lu le {new Date(entry.read_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</time>
                     <div className="mt-2 flex flex-wrap gap-2">

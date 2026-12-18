@@ -53,7 +53,7 @@ export const ListNameDialog = ({ open, onOpenChange, lists, list, onSubmit }: Li
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-white/15 bg-[#0f1520] text-white sm:max-w-md">
+      <DialogContent className="border-white/15 bg-[#1d1b21] text-white sm:max-w-md">
         <form onSubmit={(event) => void handleSubmit(event)} noValidate>
           <DialogHeader>
             <DialogTitle>{list ? 'Renommer la liste' : 'Nouvelle liste'}</DialogTitle>
@@ -71,7 +71,7 @@ export const ListNameDialog = ({ open, onOpenChange, lists, list, onSubmit }: Li
               onChange={(event) => { setName(event.target.value); setError(null); }}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'list-name-error' : undefined}
-              className="h-11 border-white/15 bg-[#080c14] text-white"
+              className="h-11 border-white/15 bg-[#131216] text-white"
             />
             {error && <p id="list-name-error" role="alert" className="text-sm text-[var(--mw-accent-coral)]">{error}</p>}
           </div>

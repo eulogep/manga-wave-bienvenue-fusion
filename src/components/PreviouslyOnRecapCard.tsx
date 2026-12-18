@@ -68,7 +68,7 @@ export function PreviouslyOnRecapCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <History className="h-4 w-4 text-[var(--mw-accent-blue)]" aria-hidden="true" />
-          <h2 className="text-sm font-bold uppercase tracking-wider text-white">
+          <h2 className="text-sm font-bold first-letter:uppercase text-white">
             Précédemment dans {mangaTitle}
           </h2>
         </div>
@@ -106,7 +106,7 @@ export function PreviouslyOnRecapCard({
             Rappel IA sans spoiler (≤ ch. {lastReadChapter})
           </Button>
           {aiUnavailable && (
-            <span className="text-[11px] text-white/50">
+            <span className="text-[11px] text-white/60">
               Clé IA non configurée côté Supabase — rappel local affiché.
             </span>
           )}

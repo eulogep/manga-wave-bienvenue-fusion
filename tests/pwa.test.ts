@@ -32,7 +32,7 @@ test('manifest exposes an installable Manga Wave application with valid icons', 
 test('application registers the worker and exposes the manifest in document metadata', () => {
   assert.match(entrypoint, /registerPwa\(\)/);
   assert.match(index, /rel="manifest" href="\/manifest\.webmanifest"/);
-  assert.match(index, /name="theme-color" content="#06101a"/);
+  assert.match(index, /name="theme-color" content="#131216"/);
   assert.match(index, /<html lang="fr">/);
   assert.match(index, /<title>Manga Wave/);
   assert.doesNotMatch(index, /Lovable Generated Project|lovable\.dev/);

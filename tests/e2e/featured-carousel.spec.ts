@@ -55,7 +55,7 @@ for(const [width,height] of [[390,844],[430,932],[768,1024],[1440,1000]]) {
     });
     expect(violations).toEqual([]);
     if (real) await expect.poll(() => hero.locator('.mw-spotlight-card[data-offset="0"] img')
-      .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0 && !img.src.includes('unsplash.com')), {timeout:30000}).toBe(true);
+      .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0 && !img.src.includes('cover-fallback')), {timeout:30000}).toBe(true);
     await page.screenshot({path:info.outputPath(`carousel-${width}.png`)});
     await expect(hero.getByRole('link',{name:'Lire maintenant'})).toHaveAttribute('href',/^\/manga\/\d+\?read=1$/);
     await hero.getByRole('link',{name:'Voir la fiche',exact:true}).click();
@@ -67,7 +67,7 @@ test('read intent preserves canonical detail when no source is available',async(
   await page.goto('/'); await page.locator('.mw-spotlight-read').click();
   await expect(page).toHaveURL('/manga/800001?read=1');
   await expect(page.getByTestId('manga-detail-v2')).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Aucun chapitre disponible'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Liste des chapitres indisponible'})).toBeVisible();
 });
 test('Read enters Reader through the existing canonical P1 mapping',async({page})=>{
   test.skip(real,'Controlled provider mapping fixture');

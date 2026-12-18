@@ -71,7 +71,7 @@ export function UserPreferencesDialog({ open, onOpenChange }: Props) {
 
         <div className="space-y-5">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/60">Langues préférées</p>
+            <p className="mb-2 text-xs font-semibold first-letter:uppercase text-white/60">Langues préférées</p>
             <div className="flex gap-2">
               {[{ code: 'fr', label: 'Français (FR)' }, { code: 'en', label: 'Anglais (EN)' }].map((item) => {
                 const active = preferences.preferredLanguages.includes(item.code);
@@ -95,7 +95,7 @@ export function UserPreferencesDialog({ open, onOpenChange }: Props) {
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/60">Genres masqués du catalogue</p>
+            <p className="mb-2 text-xs font-semibold first-letter:uppercase text-white/60">Genres masqués du catalogue</p>
             <div className="flex flex-wrap gap-2">
               {QUICK_HIDE_GENRES.map((genre) => {
                 const hidden = preferences.hiddenGenres.includes(genre);
@@ -124,7 +124,7 @@ export function UserPreferencesDialog({ open, onOpenChange }: Props) {
               type="checkbox"
               checked={preferences.adultContentEnabled}
               onChange={(event) => updatePreferences({ adultContentEnabled: event.target.checked })}
-              className="h-4 w-4 accent-[#ff4d5a]"
+              className="h-4 w-4 accent-[#ff4b33]"
             />
           </label>
 

@@ -85,7 +85,7 @@ export function AddOnTheFlyDialog({ open, onOpenChange }: Props) {
             <Input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="https://mangas-origines.fr/oeuvre/... ou titre du manga"
+              placeholder="https://mangaskai.com/manga/... ou titre du manga"
               className="h-11 border-white/15 bg-black/25 text-sm"
             />
             <Button type="submit" className="btn-gradient h-11 shrink-0" disabled={searching || input.trim().length < 2}>
@@ -134,16 +134,16 @@ export function AddOnTheFlyDialog({ open, onOpenChange }: Props) {
                   />
                 ) : (
                   <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded bg-white/10">
-                    <Globe className="h-4 w-4 text-white/40" />
+                    <Globe className="h-4 w-4 text-white/60" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-white">{item.title}</p>
                   <div className="mt-1 flex items-center gap-2">
-                    <Badge variant="outline" className="border-white/15 text-[10px] uppercase">
+                    <Badge variant="outline" className="border-white/15 text-xs first-letter:uppercase">
                       {item.source}
                     </Badge>
-                    {item.status && <span className="text-[11px] text-white/45 capitalize">{item.status}</span>}
+                    {item.status && <span className="text-[11px] text-white/60 capitalize">{item.status}</span>}
                   </div>
                 </div>
               </button>

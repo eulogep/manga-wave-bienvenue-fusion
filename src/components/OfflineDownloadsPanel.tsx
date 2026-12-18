@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatOfflineBytes } from '@/domain/offlineChapters';
 import { useOfflineChapters } from '@/hooks/useOfflineChapters';
+import { formatChapterLabel } from '@/domain/documentMetadata';
 
 export function OfflineDownloadsPanel() {
   const {
@@ -18,13 +19,13 @@ export function OfflineDownloadsPanel() {
 
   return (
     <section className="space-y-6" aria-label="Chapitres téléchargés hors-ligne">
-      <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0f1520]/80 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#1d1b21]/80 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <HardDrive className="h-4 w-4 text-[var(--mw-accent-blue)]" aria-hidden="true" />
             Stockage local PWA : {formatOfflineBytes(totalBytes)}
             {quotaBytes ? (
-              <span className="text-xs font-normal text-white/45">
+              <span className="text-xs font-normal text-white/60">
                 / {formatOfflineBytes(quotaBytes)} dispo
               </span>
             ) : null}
@@ -40,7 +41,7 @@ export function OfflineDownloadsPanel() {
               type="checkbox"
               checked={autoDeleteAfterRead}
               onChange={(event) => setAutoDeleteAfterRead(event.target.checked)}
-              className="h-4 w-4 accent-[#ff4d5a]"
+              className="h-4 w-4 accent-[#ff4b33]"
             />
             Supprimer auto après lecture
           </label>
@@ -61,14 +62,14 @@ export function OfflineDownloadsPanel() {
 
       {chapters.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-14 text-center">
-          <WifiOff className="mx-auto mb-3 h-10 w-10 text-white/30" aria-hidden="true" />
+          <WifiOff className="mx-auto mb-3 h-10 w-10 text-white/60" aria-hidden="true" />
           <h3 className="text-lg font-bold text-white">Aucun chapitre hors-ligne</h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-white/55">
             Ouvrez la fiche d’un manga et cliquez sur l’icône de téléchargement ou « Hors-ligne (5 chap.) » pour emporter vos lectures sans connexion.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#0f1520]/80">
+        <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#1d1b21]/80">
           {chapters.map((chapter) => {
             const readerUrl = `/read/${encodeURIComponent(chapter.source)}/${encodeURIComponent(chapter.mangaId)}/${encodeURIComponent(chapter.chapterId)}?lang=${encodeURIComponent(chapter.language)}&title=${encodeURIComponent(chapter.mangaTitle)}`;
             return (
@@ -79,12 +80,12 @@ export function OfflineDownloadsPanel() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="truncate text-sm font-bold text-white">{chapter.mangaTitle}</h3>
-                    <Badge variant="outline" className="border-white/15 text-[10px] uppercase">
+                    <Badge variant="outline" className="border-white/15 text-xs first-letter:uppercase">
                       {chapter.source}
                     </Badge>
                   </div>
                   <p className="mt-1 text-xs text-white/60">
-                    Chapitre {chapter.chapterNumber || 'spécial'}
+                    {formatChapterLabel(chapter.chapterNumber) || 'Chapitre spécial'}
                     {chapter.chapterTitle ? ` — ${chapter.chapterTitle}` : ''} · {chapter.pageCount} pages · {formatOfflineBytes(chapter.sizeBytes)}
                   </p>
                 </div>
@@ -99,7 +100,7 @@ export function OfflineDownloadsPanel() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-10 w-10 text-white/50 hover:text-rose-400"
+                    className="h-10 w-10 text-white/60 hover:text-rose-400"
                     onClick={() => void removeChapter(chapter.source, chapter.chapterId)}
                     aria-label={`Supprimer ${chapter.mangaTitle} chapitre ${chapter.chapterNumber}`}
                   >

@@ -17,7 +17,7 @@ const Index = () => {
       <Header />
       <main>
         {loading ? (
-          <section className="flex min-h-[55vh] items-center justify-center bg-[#06101a] text-sm text-[var(--mw-text-secondary)]" aria-live="polite">
+          <section className="flex min-h-[55vh] items-center justify-center bg-[#131216] text-sm text-[var(--mw-text-secondary)]" aria-live="polite">
             Préparation de Manga Wave…
           </section>
         ) : user ? (
@@ -29,6 +29,7 @@ const Index = () => {
           </>
         ) : (
           <>
+            <ContinueReadingSection hideWhenEmpty />
             <HeroSection />
             <OriginMangaSection />
             <HomeCatalogSections mode="anonymous" />

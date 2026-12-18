@@ -50,6 +50,7 @@ import { canonicalMangaIdFromLocation } from '@/domain/commandSearch';
 import { matchCollections } from '@/domain/collections';
 import { CommandMangaActions } from '@/components/CommandMangaActions';
 import { genreLabel } from '@/domain/genres';
+import { formatChapterLabel } from '@/domain/documentMetadata';
 
 export const CommandSearchDialog: React.FC = () => {
   const { isOpen, setIsOpen, initialQuery, shortcutLabel } = useCommandSearch();
@@ -145,7 +146,7 @@ export const CommandSearchDialog: React.FC = () => {
         >
           {/* Input header */}
           <div className="relative flex items-center border-b border-white/[0.08] px-4 py-3">
-            <Search className="h-5 w-5 text-white/50 shrink-0 mr-3" aria-hidden="true" />
+            <Search className="h-5 w-5 text-white/60 shrink-0 mr-3" aria-hidden="true" />
             <input
               type="text"
               value={query}
@@ -166,7 +167,7 @@ export const CommandSearchDialog: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="p-1 rounded-md text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors mr-1"
+                className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors mr-1"
                 aria-label="Effacer la saisie"
               >
                 <X className="h-4 w-4" />
@@ -175,7 +176,7 @@ export const CommandSearchDialog: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-mono tracking-tight text-white/50 bg-white/[0.06] border border-white/[0.1] rounded hover:text-white hover:bg-white/[0.1] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-mono tracking-tight text-white/60 bg-white/[0.06] border border-white/[0.1] rounded hover:text-white hover:bg-white/[0.1] transition-colors cursor-pointer"
               aria-label="Fermer la recherche"
             >
               ESC
@@ -191,7 +192,7 @@ export const CommandSearchDialog: React.FC = () => {
               <>
                 {recentSuggestions.length > 0 ? (
                   <>
-                    <CommandGroup heading="Recherches récentes" className="text-white/40">
+                    <CommandGroup heading="Recherches récentes" className="text-white/60">
                       {recentSuggestions.map((recent) => (
                         <CommandItem
                           key={recent}
@@ -200,9 +201,9 @@ export const CommandSearchDialog: React.FC = () => {
                           className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/90 data-[selected=true]:bg-white/[0.08]"
                           data-testid="command-recent-search"
                         >
-                          <Clock className="h-4 w-4 text-white/50 shrink-0" />
+                          <Clock className="h-4 w-4 text-white/60 shrink-0" />
                           <span className="text-sm font-medium truncate">{recent}</span>
-                          <CornerDownLeft className="h-3.5 w-3.5 ml-auto text-white/30 shrink-0 hidden sm:block" />
+                          <CornerDownLeft className="h-3.5 w-3.5 ml-auto text-white/60 shrink-0 hidden sm:block" />
                         </CommandItem>
                       ))}
                     </CommandGroup>
@@ -210,7 +211,7 @@ export const CommandSearchDialog: React.FC = () => {
                   </>
                 ) : null}
                 {catalog.isPending ? (
-                  <div className="py-8 text-center text-sm text-white/50" role="status">
+                  <div className="py-8 text-center text-sm text-white/60" role="status">
                     Recherche dans le catalogue…
                   </div>
                 ) : topResults.length === 0 ? (
@@ -230,7 +231,7 @@ export const CommandSearchDialog: React.FC = () => {
                   </div>
                 ) : (
                   <>
-                    <CommandGroup heading="Œuvres correspondantes" className="text-white/40">
+                    <CommandGroup heading="Œuvres correspondantes" className="text-white/60">
                       {topResults.map((work) => {
                         const normalizedQ = normalizeQuery(trimmedQuery);
                         const matchedAlias = (work.aliases || []).find(
@@ -259,7 +260,7 @@ export const CommandSearchDialog: React.FC = () => {
                                 </span>
                                 {work.manga_type ? (
                                   <span
-                                    className={`text-[10px] px-1.5 py-0.2 rounded font-medium uppercase tracking-wider ${
+                                    className={`text-xs px-1.5 py-0.2 rounded font-medium first-letter:uppercase ${
                                       work.manga_type === 'manhwa'
                                         ? 'bg-sky-500/20 text-sky-300'
                                         : work.manga_type === 'manhua'
@@ -271,12 +272,12 @@ export const CommandSearchDialog: React.FC = () => {
                                   </span>
                                 ) : null}
                                 {work.status ? (
-                                  <span className="text-[10px] text-white/40 hidden sm:inline">
+                                  <span className="text-xs text-white/60 hidden sm:inline">
                                     {discoveryStatusLabel(work.status)}
                                   </span>
                                 ) : null}
                               </div>
-                              <p className="text-xs text-white/50 truncate mt-0.5">
+                              <p className="text-xs text-white/60 truncate mt-0.5">
                                 {matchedAlias ? (
                                   <span className="text-sky-300/80 mr-1.5">
                                     Alias : {matchedAlias}
@@ -286,7 +287,7 @@ export const CommandSearchDialog: React.FC = () => {
                                 {work.genre?.length ? ` · ${work.genre.slice(0, 2).map(genreLabel).join(', ')}` : ''}
                               </p>
                             </div>
-                            <CornerDownLeft className="h-3.5 w-3.5 text-white/30 shrink-0 hidden sm:block" />
+                            <CornerDownLeft className="h-3.5 w-3.5 text-white/60 shrink-0 hidden sm:block" />
                           </CommandItem>
                         );
                       })}
@@ -296,7 +297,7 @@ export const CommandSearchDialog: React.FC = () => {
 
                     {matchingCollections.length > 0 ? (
                       <>
-                        <CommandGroup heading="Collections" className="text-white/40">
+                        <CommandGroup heading="Collections" className="text-white/60">
                           {matchingCollections.map((collection) => (
                             <CommandItem
                               key={collection.slug}
@@ -308,7 +309,7 @@ export const CommandSearchDialog: React.FC = () => {
                               <Layers className="h-4 w-4 text-manga-electric shrink-0" />
                               <div className="min-w-0">
                                 <span className="block truncate text-sm font-semibold">{collection.title}</span>
-                                <span className="block truncate text-xs text-white/50">{collection.tagline}</span>
+                                <span className="block truncate text-xs text-white/60">{collection.tagline}</span>
                               </div>
                             </CommandItem>
                           ))}
@@ -343,7 +344,7 @@ export const CommandSearchDialog: React.FC = () => {
 
                 {recentSuggestions.length > 0 ? (
                   <>
-                    <CommandGroup heading="Recherches récentes" className="text-white/40">
+                    <CommandGroup heading="Recherches récentes" className="text-white/60">
                       {recentSuggestions.map((recent) => (
                         <CommandItem
                           key={recent}
@@ -352,15 +353,15 @@ export const CommandSearchDialog: React.FC = () => {
                           className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/90 data-[selected=true]:bg-white/[0.08]"
                           data-testid="command-recent-search"
                         >
-                          <Clock className="h-4 w-4 text-white/50 shrink-0" />
+                          <Clock className="h-4 w-4 text-white/60 shrink-0" />
                           <span className="text-sm font-medium truncate">{recent}</span>
-                          <CornerDownLeft className="h-3.5 w-3.5 ml-auto text-white/30 shrink-0 hidden sm:block" />
+                          <CornerDownLeft className="h-3.5 w-3.5 ml-auto text-white/60 shrink-0 hidden sm:block" />
                         </CommandItem>
                       ))}
                       <CommandItem
                         value="recent-clear"
                         onSelect={clearSearches}
-                        className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/50 data-[selected=true]:bg-white/[0.08] data-[selected=true]:text-white"
+                        className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/60 data-[selected=true]:bg-white/[0.08] data-[selected=true]:text-white"
                         data-testid="command-recent-clear"
                       >
                         <Trash2 className="h-4 w-4 shrink-0" />
@@ -374,7 +375,7 @@ export const CommandSearchDialog: React.FC = () => {
                 {/* Reprendre la lecture */}
                 {resumeItems.length > 0 ? (
                   <>
-                    <CommandGroup heading="Continuer la lecture" className="text-white/40">
+                    <CommandGroup heading="Continuer la lecture" className="text-white/60">
                       {resumeItems.map((item) => (
                         <CommandItem
                           key={`${item.canonicalMangaId || item.mangaId}-${item.chapterId}`}
@@ -398,8 +399,8 @@ export const CommandSearchDialog: React.FC = () => {
                             <span className="font-semibold text-sm text-white truncate block">
                               {item.mangaTitle}
                             </span>
-                            <span className="text-xs text-white/50">
-                              Chapitre {item.chapterNumber} · Page {item.pageIndex + 1}
+                            <span className="text-xs text-white/60">
+                              {formatChapterLabel(item.chapterNumber)} · Page {item.pageIndex + 1}
                             </span>
                           </div>
                           <span className="text-xs text-[var(--mw-accent-coral)] font-medium shrink-0">
@@ -413,7 +414,7 @@ export const CommandSearchDialog: React.FC = () => {
                 ) : null}
 
                 {/* Navigation rapide */}
-                <CommandGroup heading="Navigation" className="text-white/40">
+                <CommandGroup heading="Navigation" className="text-white/60">
                   <CommandItem
                     value="nav-home"
                     onSelect={() => handleSelect(() => navigate('/'))}
@@ -511,7 +512,7 @@ export const CommandSearchDialog: React.FC = () => {
                 <CommandSeparator className="bg-white/[0.06] my-1" />
 
                 {/* Formats & Types */}
-                <CommandGroup heading="Explorer par format" className="text-white/40">
+                <CommandGroup heading="Explorer par format" className="text-white/60">
                   <CommandItem
                     value="type-manhwa"
                     onSelect={() => handleSelect(() => navigate('/search?type=manhwa'))}
@@ -546,7 +547,7 @@ export const CommandSearchDialog: React.FC = () => {
                 <CommandSeparator className="bg-white/[0.06] my-1" />
 
                 {/* Tendances & Découverte */}
-                <CommandGroup heading="Découverte" className="text-white/40">
+                <CommandGroup heading="Découverte" className="text-white/60">
                   <CommandItem
                     value="sort-recent"
                     onSelect={() => handleSelect(() => navigate('/search?sort=recent'))}
@@ -579,26 +580,26 @@ export const CommandSearchDialog: React.FC = () => {
           </CommandList>
 
           {/* Footer bar */}
-          <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-2.5 text-xs text-white/40 bg-black/20">
+          <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-2.5 text-xs text-white/60 bg-black/20">
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1">
-                <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-[10px]">
+                <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-xs">
                   ↑
                 </kbd>
-                <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-[10px]">
+                <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-xs">
                   ↓
                 </kbd>
                 <span className="ml-1">Naviguer</span>
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-[10px]">
+                <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-xs">
                   ↵
                 </kbd>
                 <span className="ml-1">Sélectionner</span>
               </span>
             </div>
             <span className="hidden sm:inline-flex items-center gap-1">
-              Raccourci : <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-[10px] text-white/70">{shortcutLabel}</kbd>
+              Raccourci : <kbd className="font-mono bg-white/[0.06] border border-white/[0.1] px-1.5 py-0.5 rounded text-xs text-white/70">{shortcutLabel}</kbd>
             </span>
           </div>
         </Command>

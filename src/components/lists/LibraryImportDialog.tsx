@@ -131,7 +131,7 @@ export function LibraryImportDialog({ open, onOpenChange }: Props) {
                 {matchedRows.slice(0, 40).map((row, idx) => (
                   <div key={`${row.entry.title}-${idx}`} className="flex items-center justify-between gap-2 rounded bg-white/[0.03] px-2.5 py-1.5">
                     <span className="truncate text-white/85">{row.entry.title}</span>
-                    <span className={row.confidence === 'EXACT' ? 'text-emerald-300' : row.confidence === 'REVIEW' ? 'text-amber-300' : 'text-white/35'}>
+                    <span className={row.confidence === 'EXACT' ? 'text-emerald-300' : row.confidence === 'REVIEW' ? 'text-amber-300' : 'text-white/60'}>
                       {row.matchedWork ? `→ ${row.matchedWork.title}` : 'Non trouvé'}
                     </span>
                   </div>

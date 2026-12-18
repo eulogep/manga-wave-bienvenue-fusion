@@ -45,7 +45,9 @@ import { deleteOfflineChapter, getAutoDeleteOfflineSetting } from '@/lib/offline
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import InkBackdrop from '@/components/InkBackdrop';
 import { getSource, type SourceChapter, type SourceType } from '@/integrations/sources';
+import { formatChapterLabel } from '@/domain/documentMetadata';
 
 type Props = {
   source: SourceType | string;
@@ -79,8 +81,8 @@ const MODE_LABELS: Record<ReaderMode, string> = {
 };
 
 const BACKGROUND_COLORS = {
-  ink: '#061622',
-  night: '#141c28',
+  ink: '#131216',
+  night: '#1d1b21',
   paper: '#d9d4c8',
 } as const;
 
@@ -289,7 +291,7 @@ const UniversalReader = ({
 
   const currentChapterObj = chapters.find((c) => c.id === chapterId);
   const chapterNumber = currentChapterObj?.chapterNumber || '';
-  const displayTitle = chapterTitle || currentChapterObj?.title || (chapterNumber ? `Chapitre ${chapterNumber}` : 'Chapitre');
+  const displayTitle = chapterTitle || currentChapterObj?.title || formatChapterLabel(chapterNumber) || 'Chapitre';
   const currentPageBookmark = useMemo(
     () => bookmarks.find((item) => item.chapterId === chapterId && item.pageIndex === currentPage) || null,
     [bookmarks, chapterId, currentPage],
@@ -688,7 +690,7 @@ const UniversalReader = ({
       <div
         data-reader-chrome="top"
         data-visible={showControls}
-        className="reader-top-toolbar absolute inset-x-0 top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-white/10 bg-[#061622]/94 px-3 py-2 backdrop-blur-md md:px-5"
+        className="reader-top-toolbar absolute inset-x-0 top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-white/10 bg-[#131216]/95 px-3 py-2 backdrop-blur-md md:px-5"
       >
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {onClose && (
@@ -702,7 +704,7 @@ const UniversalReader = ({
               <ChevronLeft className="h-5 w-5" />
             </Button>
           )}
-          <Badge className="hidden shrink-0 border border-[#1ea7ff]/35 bg-[#1ea7ff]/15 text-[#1ea7ff] capitalize min-[430px]:inline-flex">
+          <Badge className="hidden shrink-0 border border-[#ffb7c5]/35 bg-[#ffb7c5]/15 text-[#ffb7c5] capitalize min-[430px]:inline-flex">
             {source}
           </Badge>
           <div className="min-w-0">
@@ -722,7 +724,7 @@ const UniversalReader = ({
                 <SelectContent className="bg-manga-dark border-white/20 max-h-60">
                   {chapters.map((ch) => (
                     <SelectItem key={ch.id} value={ch.id} className="text-xs">
-                      Ch. {ch.chapterNumber} {ch.title ? `— ${ch.title}` : ''}
+                      {formatChapterLabel(ch.chapterNumber)?.replace('Chapitre', 'Ch.') || 'Ch.'} {ch.title ? `— ${ch.title}` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -814,7 +816,7 @@ const UniversalReader = ({
                   : 'Réessayez ou choisissez une autre source disponible ci-dessous.'}
             </p>
             {!alternativesQuery.isLoading && !fallbackTargetSource && error?.message && (
-              <details className="mb-5 text-left text-xs text-white/45">
+              <details className="mb-5 text-left text-xs text-white/60">
                 <summary className="cursor-pointer">Détail technique</summary>
                 <p className="mt-2 break-words">{error.message}</p>
               </details>
@@ -850,7 +852,7 @@ const UniversalReader = ({
                           <Link to={target}>
                             <span className="flex min-w-0 flex-col items-start">
                               <span className="truncate">{alternative.sourceName}</span>
-                              <span className="text-[10px] font-normal text-white/45">
+                              <span className="text-xs font-normal text-white/60">
                                 {alternativeIndex === 0 && alternative.chapter ? 'Recommandée · ' : ''}Score {Math.round(alternative.sourceScore)}/100
                               </span>
                             </span>
@@ -970,7 +972,7 @@ const UniversalReader = ({
             <div
               data-reader-chrome="bottom"
               data-visible={showControls}
-              className="reader-bottom-controls fixed inset-x-0 bottom-0 z-30 flex min-h-16 flex-col items-center justify-center gap-2 border-t border-white/10 bg-[#061622]/94 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:flex-row sm:flex-wrap"
+              className="reader-bottom-controls fixed inset-x-0 bottom-0 z-30 flex min-h-16 flex-col items-center justify-center gap-2 border-t border-white/10 bg-[#131216]/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:flex-row sm:flex-wrap"
             >
               {hasPrevChapter && (
                 <Button
@@ -1073,7 +1075,7 @@ const UniversalReader = ({
                     }
                   }}
                 />
-                <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-sm text-[10px] text-white/70">
+                <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-sm text-xs text-white/70">
                   {idx + 1}/{pages.length}
                 </span>
               </div>
@@ -1092,8 +1094,9 @@ const UniversalReader = ({
             {/* End of chapter buttons + Seamless Next Chapter sentinel */}
             <div
               ref={nextChapterSentinelRef}
-              className="mt-6 flex w-full flex-col items-center justify-center gap-4 border-t border-white/10 px-3 py-8"
+              className="relative isolate mt-6 flex min-h-[320px] w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[#131216] px-3 py-14"
             >
+              <InkBackdrop mood="choc" tone="night" layoutKey="end" />
               {seamlessPending && hasNextChapter && (
                 <div className="flex items-center gap-3 rounded-full border border-[var(--mw-accent-coral)]/40 bg-[var(--mw-accent-coral)]/10 px-4 py-2 text-xs text-white">
                   <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[var(--mw-accent-coral)]" />
@@ -1113,6 +1116,12 @@ const UniversalReader = ({
                   </button>
                 </div>
               )}
+              <div className="text-center text-white" data-quiet>
+                <p className="text-sm text-white/75">Fin du {formatChapterLabel(chapters[currentChapterIndex]?.chapterNumber)?.toLowerCase() || 'chapitre'}. Ta page est enregistrée.</p>
+                {currentChapterIndex >= 0 && <p className="mt-3 font-editorial text-3xl md:text-4xl">
+                  {hasNextChapter ? `La suite : ${formatChapterLabel(chapters[currentChapterIndex - 1].chapterNumber)?.toLowerCase() || 'chapitre suivant'}` : 'Tu es à jour !'}
+                </p>}
+              </div>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {hasPrevChapter && (
                   <Button variant="outline" className="border-white/20" onClick={handlePrevChapter}>

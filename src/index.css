@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -10,57 +10,64 @@
 ───────────────────────────────────────── */
 @layer base {
   :root {
-    --mw-background: #061622;
-    --mw-surface: #141c28;
-    --mw-surface-elevated: #182431;
-    --mw-brand-primary: #ff4d5a;
-    --mw-brand-secondary: #1ea7ff;
-    --mw-text-primary: #edeff2;
-    --mw-text-secondary: #98a4b3;
-    --mw-border: #263241;
+    /* Manga Wave — « papier pulp »
+       Ink + one spot colour (vermilion), and the four tinted newsprints that
+       weekly manga magazines are printed on. See docs/identite-visuelle.md. */
+    --mw-background: #131216;
+    --mw-ink: #131216;
+    --mw-surface: #1d1b21;
+    --mw-surface-elevated: #29262e;
+    --mw-elevated: #29262e;
+    --mw-brand-primary: #ff4b33;
+    --mw-brand-secondary: #ffb7c5;
+    --mw-accent-coral: #ff4b33;
+    --mw-accent-coral-soft: rgba(255, 75, 51, 0.16);
+    --mw-accent-blue: #ffb7c5;
+    --mw-text-primary: #f7f5f2;
+    --mw-text-secondary: #b3adb8;
+    --mw-border: #3b3742;
+
+    --pulp-rose: #ffb7c5;
+    --pulp-vert: #a9dfb8;
+    --pulp-jaune: #ffd95c;
+    --pulp-bleu: #a5d3f2;
+    --pulp-violet: #c9b8ee;
+    --pulp-blanc: #f7f5f2;
+
     --mw-motion-fast: 120ms;
     --mw-motion-normal: 180ms;
     --mw-motion-slow: 240ms;
 
-    /* Shadcn tokens mapped to Manga Wave palette */
-    --background: 204 70% 8%;
-    --foreground: 220 14% 94%;
+    --background: 255 10% 8%;
+    --foreground: 36 24% 96%;
+    --card: 260 10% 12%;
+    --card-foreground: 36 24% 96%;
+    --popover: 260 10% 12%;
+    --popover-foreground: 36 24% 96%;
+    --primary: 7 100% 60%;
+    --primary-foreground: 255 10% 8%;
+    --secondary: 263 10% 16%;
+    --secondary-foreground: 36 24% 96%;
+    --muted: 263 10% 16%;
+    --muted-foreground: 273 7% 70%;
+    --accent: 7 100% 60%;
+    --accent-foreground: 255 10% 8%;
+    --destructive: 7 100% 60%;
+    --destructive-foreground: 255 10% 8%;
+    --border: 262 9% 24%;
+    --input: 262 9% 24%;
+    --ring: 347 100% 86%;
 
-    --card: 222 50% 8%;              /* #0f1520 */
-    --card-foreground: 220 40% 95%;
+    --sidebar-background: 255 10% 8%;
+    --sidebar-foreground: 36 24% 96%;
+    --sidebar-primary: 7 100% 60%;
+    --sidebar-primary-foreground: 255 10% 8%;
+    --sidebar-accent: 263 10% 16%;
+    --sidebar-accent-foreground: 36 24% 96%;
+    --sidebar-border: 262 9% 24%;
+    --sidebar-ring: 347 100% 86%;
 
-    --popover: 222 50% 8%;
-    --popover-foreground: 220 40% 95%;
-
-    --primary: 356 100% 65%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 222 44% 14%;        /* #162030 */
-    --secondary-foreground: 220 40% 80%;
-
-    --muted: 222 44% 12%;
-    --muted-foreground: 220 20% 55%; /* #8b98b9 */
-
-    --accent: 356 100% 65%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 354 90% 65%;      /* #ff4d6a */
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 222 44% 13%;
-    --input: 222 44% 13%;
-    --ring: 356 100% 65%;
-
-    --sidebar-background: 222 54% 6%;
-    --sidebar-foreground: 220 40% 80%;
-    --sidebar-primary: 356 100% 65%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 44% 12%;
-    --sidebar-accent-foreground: 220 40% 80%;
-    --sidebar-border: 222 44% 13%;
-    --sidebar-ring: 356 100% 65%;
-
-    --radius: 0.375rem;
+    --radius: 0.1875rem;
   }
 }
 
@@ -78,15 +85,18 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  h1 {
+    font-family: 'Dela Gothic One', 'Zen Kaku Gothic New', system-ui, sans-serif;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    font-weight: 500;
     background-color: var(--mw-background);
-    color: #f0f4ff;
+    color: #f7f5f2;
     min-height: 100vh;
-    /* Subtle noise texture for depth */
-    background-image:
-      radial-gradient(ellipse 70% 45% at 80% -10%, rgba(255, 77, 90, 0.08) 0%, transparent 62%),
-      linear-gradient(180deg, #061622 0%, #08131d 100%);
   }
 }
 
@@ -95,39 +105,36 @@
 ───────────────────────────────────────── */
 @layer components {
   .font-outfit {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    font-weight: 900;
   }
 
   .font-inter {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
   }
 
   .font-japanese {
-    font-family: 'Noto Sans JP', 'Inter', sans-serif;
+    font-family: 'Noto Sans JP', 'Zen Kaku Gothic New', system-ui, sans-serif;
   }
 
   .font-editorial {
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: 'Dela Gothic One', 'Zen Kaku Gothic New', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.12;
+    text-wrap: balance;
   }
+
+  h1.font-editorial { padding-bottom: 0.2em; }
 
   /* ── Text Gradients ── */
-  .glow-text {
-    background: linear-gradient(120deg, #ff4d5a 0%, #ff818a 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
+  .glow-text,
   .glow-text-purple {
-    background: linear-gradient(135deg, #ff4d5a, #ff818a);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--mw-accent-coral);
   }
 
   /* ── Display Headline ── */
   .display-title {
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: 'Dela Gothic One', system-ui, sans-serif;
     font-weight: 600;
     letter-spacing: -0.015em;
     line-height: 1.08;
@@ -137,110 +144,75 @@
      BUTTONS
   ───────────────────────────────────── */
   .btn-gradient {
-    position: relative;
-    overflow: hidden;
-    background: #ff4d5a;
-    color: white;
-    font-weight: 600;
-    transition: background-color 0.18s ease, transform 0.18s ease;
+    background: var(--mw-accent-coral);
+    color: var(--mw-ink);
+    font-weight: 900;
+    transition: background-color 0.15s ease, transform 0.15s ease;
   }
 
-  .btn-gradient::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
-    transform: translateX(-100%);
-    transition: transform 0.5s ease;
-  }
-
-  .btn-gradient:hover::before {
-    transform: translateX(100%);
-  }
-
-  .btn-gradient:hover {
-    background: #ff6570;
-    box-shadow: none;
-    transform: translateY(-1px);
-  }
+  .btn-gradient:hover { background: #ff6b55; }
+  .btn-gradient:active { transform: scale(0.97); }
 
   .btn-outline-glow {
-    border: 1px solid #263241;
-    background: rgba(20, 28, 40, 0.7);
-    color: white;
-    font-weight: 500;
-    transition: all 0.25s ease;
+    border: 2px solid var(--mw-text-primary);
+    background: transparent;
+    color: var(--mw-text-primary);
+    font-weight: 700;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .btn-outline-glow:hover {
-    border-color: #1ea7ff;
-    background: #182431;
-    box-shadow: none;
-  }
+  .btn-outline-glow:hover { background: var(--mw-text-primary); color: var(--mw-ink); }
 
   /* ─────────────────────────────────────
      CARDS
   ───────────────────────────────────── */
   .glass-card {
-    background: #141c28;
-    border: 1px solid #263241;
-    border-radius: 0.375rem;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--mw-surface);
+    border: 1px solid var(--mw-border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s ease;
   }
 
-  .glass-card:hover {
-    border-color: #3a4859;
-    background: #182431;
-    box-shadow: 0 18px 45px -24px rgba(0,0,0,0.9);
+  .glass-card:hover { border-color: var(--mw-text-primary); }
+
+  /* A manga card is a panel: the cover is the drawing, the rest is gutter. */
+  .manga-card { position: relative; cursor: pointer; }
+
+  .manga-card-art {
+    outline: 2px solid transparent;
+    outline-offset: 0;
+    border-radius: 2px;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), outline-color 0.15s;
   }
 
-  .manga-card {
-    position: relative;
-    background: #101a25;
-    border: 1px solid #263241;
-    border-radius: 0.375rem;
-    overflow: hidden;
-    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
+  @media (hover: hover) {
+    .manga-card:hover .manga-card-art {
+      transform: translate(-4px, -4px);
+      box-shadow: 8px 8px 0 var(--mw-accent-coral);
+      outline-color: var(--mw-text-primary);
+    }
   }
 
-  .manga-card:hover {
-    border-color: #ff4d5a;
-    box-shadow: 0 20px 48px -24px rgba(0,0,0,0.95);
-    transform: translateY(-3px);
+  /* Screentone: the dot pattern manga uses for shade. */
+  .screentone {
+    background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.5px);
+    background-size: 7px 7px;
   }
 
   /* ─────────────────────────────────────
      BADGES & STATUS
   ───────────────────────────────────── */
-  .badge-status-ongoing {
-    background: rgba(34, 211, 165, 0.15);
-    color: #22d3a5;
-    border: 1px solid rgba(34, 211, 165, 0.3);
-    animation: badge-pulse 2.5s ease-in-out infinite;
-  }
+  .badge-status-ongoing { background: var(--pulp-vert); color: var(--mw-ink); }
 
-  .badge-status-completed {
-    background: rgba(96, 165, 250, 0.12);
-    color: #60a5fa;
-    border: 1px solid rgba(96, 165, 250, 0.25);
-  }
+  .badge-status-completed { background: var(--pulp-bleu); color: var(--mw-ink); }
 
-  .badge-status-hiatus {
-    background: rgba(245, 166, 35, 0.12);
-    color: #f5a623;
-    border: 1px solid rgba(245, 166, 35, 0.25);
-  }
+  .badge-status-hiatus { background: var(--pulp-jaune); color: var(--mw-ink); }
 
-  .badge-status-cancelled {
-    background: rgba(255, 77, 106, 0.12);
-    color: #ff4d6a;
-    border: 1px solid rgba(255, 77, 106, 0.25);
-  }
+  .badge-status-cancelled { background: #b3adb8; color: var(--mw-ink); }
 
   .badge-vf {
-    background: #ff4d5a;
-    color: white;
+    background: #ff4b33;
+    color: var(--mw-ink);
     font-weight: 700;
     font-size: 0.625rem;
     letter-spacing: 0.08em;
@@ -252,6 +224,11 @@
   ───────────────────────────────────── */
   .section-padding {
     @apply px-4 sm:px-6 lg:px-8;
+  }
+
+  /* .container already adds its own gutter; don't pay for it twice on a phone. */
+  @media (max-width: 767px) {
+    .section-padding > .container { padding-inline: 0; }
   }
 
   .gradient-mask-b {
@@ -303,9 +280,9 @@
   .cover-skeleton {
     background: linear-gradient(
       90deg,
-      rgba(124,92,252,0.05) 25%,
-      rgba(124,92,252,0.1) 50%,
-      rgba(124,92,252,0.05) 75%
+      rgba(255,183,197,0.05) 25%,
+      rgba(255,183,197,0.1) 50%,
+      rgba(255,183,197,0.05) 75%
     );
     background-size: 200% 100%;
     animation: shimmer 2.2s linear infinite;
@@ -329,14 +306,14 @@
     left: 0;
     width: 0;
     height: 2px;
-    background: linear-gradient(90deg, #7c5cfc, #f43f8e);
+    background: var(--mw-accent-coral);
     border-radius: 2px;
     transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .nav-link:hover,
   .nav-link.active {
-    color: #f0f4ff;
+    color: #f7f5f2;
   }
 
   .nav-link:hover::after,
@@ -357,12 +334,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #7c5cfc, #f43f8e);
+    background: #55505e;
     border-radius: 3px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, #a07fff, #f562a4);
+    background: #55505e;
   }
 
   /* Hide horizontal scrollbar for carousels */
@@ -379,7 +356,7 @@
   ───────────────────────────────────── */
   .divider-glow {
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(124,92,252,0.4), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,183,197,0.4), transparent);
     border: none;
   }
 

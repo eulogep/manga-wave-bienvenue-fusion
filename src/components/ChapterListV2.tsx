@@ -23,6 +23,7 @@ import { offlineChapterKey } from '@/domain/offlineChapters';
 import { useOfflineChapters } from '@/hooks/useOfflineChapters';
 import { useToast } from '@/hooks/use-toast';
 import type { SourceChapter } from '@/integrations/sources';
+import { formatChapterLabel } from '@/domain/documentMetadata';
 
 const INITIAL_VISIBLE = 40;
 
@@ -126,7 +127,7 @@ const ChapterListV2 = ({
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="relative block flex-1">
           <span className="sr-only">Rechercher un chapitre</span>
-          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-white/40" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-white/60" aria-hidden="true" />
           <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Numéro, titre ou équipe…" className="min-h-11 border-white/15 bg-black/20 pl-10" />
         </label>
         <div className="flex flex-wrap items-center gap-2">
@@ -168,9 +169,9 @@ const ChapterListV2 = ({
             <FileText className="h-5 w-5 shrink-0 text-manga-coral" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-semibold">{chapter.volume ? `Tome ${chapter.volume} · ` : ''}Chapitre {chapter.chapterNumber || 'spécial'}{chapter.title ? ` — ${chapter.title}` : ''}</h3>
+                <h3 className="font-semibold">{chapter.volume ? `Tome ${chapter.volume} · ` : ''}{formatChapterLabel(chapter.chapterNumber) || 'Chapitre spécial'}{chapter.title ? ` — ${chapter.title}` : ''}</h3>
                 {downloaded && (
-                  <Badge variant="outline" className="border-emerald-400/40 bg-emerald-500/10 text-[10px] text-emerald-300">
+                  <Badge variant="outline" className="border-emerald-400/40 bg-emerald-500/10 text-xs text-emerald-300">
                     Hors-ligne
                   </Badge>
                 )}
@@ -179,7 +180,7 @@ const ChapterListV2 = ({
                 {chapter.date && <span>{chapterDate(chapter.date)}</span>}
                 {chapter.pageCount != null && <span>{chapter.pageCount} page{chapter.pageCount > 1 ? 's' : ''}</span>}
                 {groups.length > 0 && <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" aria-hidden="true" />{groups.join(', ')}</span>}
-                {chapter.language && <Badge variant="outline" className="border-white/20 text-[10px]">{chapter.language.toUpperCase()}</Badge>}
+                {chapter.language && <Badge variant="outline" className="border-white/20 text-xs">{chapter.language.toUpperCase()}</Badge>}
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -224,7 +225,7 @@ const ChapterListV2 = ({
 
       {total != null && total > remotePageSize && !query && <nav className="mt-7 flex items-center justify-center gap-3" aria-label="Pagination des chapitres">
         <Button variant="outline" className="min-h-11 border-white/30" disabled={offset === 0} onClick={onPreviousPage}><ChevronLeft className="mr-1 h-4 w-4" />Précédents</Button>
-        <span className="text-xs text-white/45">{offset + 1}–{Math.min(offset + chapters.length, total)} / {total}</span>
+        <span className="text-xs text-white/60">{offset + 1}–{Math.min(offset + chapters.length, total)} / {total}</span>
         <Button variant="outline" className="min-h-11 border-white/30" disabled={offset + remotePageSize >= total} onClick={onNextPage}>Suivants<ChevronRight className="ml-1 h-4 w-4" /></Button>
       </nav>}
     </div>

@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#06101a",
-  "theme_color": "#06101a",
+  "background_color": "#131216",
+  "theme_color": "#131216",
   "icons": [
     {
       "src": "/icons/manga-wave-192.png",

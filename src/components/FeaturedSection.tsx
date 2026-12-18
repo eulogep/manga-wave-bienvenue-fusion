@@ -40,7 +40,7 @@ const FeaturedSection = () => {
 
   if (isLoading) {
     return (
-      <section className="bg-[#06101a] py-14 section-padding" aria-busy="true" aria-live="polite">
+      <section className="bg-[#131216] py-14 section-padding" aria-busy="true" aria-live="polite">
         <div className="container mx-auto">
           <div className="mb-10">
             <div className="skeleton h-8 w-56 mb-3 rounded-lg" />
@@ -58,10 +58,10 @@ const FeaturedSection = () => {
 
   if (isError) {
     return (
-      <section className="bg-[#06101a] py-14 section-padding">
+      <section className="bg-[#131216] py-14 section-padding">
         <div className="container mx-auto max-w-xl text-center glass-card p-10">
           <h2 className="font-outfit font-bold text-2xl mb-3">Catalogue indisponible</h2>
-          <p className="text-white/50 mb-6 text-sm">{error?.message}</p>
+          <p className="text-white/60 mb-6 text-sm">{error?.message}</p>
           <Button className="btn-gradient rounded-full px-6" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
             Réessayer
@@ -72,14 +72,14 @@ const FeaturedSection = () => {
   }
 
   return (
-    <section id="mangas" className="bg-[#06101a] py-14 section-padding">
+    <section id="mangas" className="bg-[#131216] py-14 section-padding">
       <div className="container mx-auto">
 
         {/* ── Header ── */}
         <div className="mb-8 flex flex-col gap-6 border-b border-[var(--mw-border)] pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-blue)]">Catalogue Manga Wave</p>
-            <h2 className="font-editorial text-3xl uppercase text-white md:text-4xl">
+            <p className="mb-2 text-sm font-bold text-[var(--mw-accent-blue)]">Catalogue Manga Wave</p>
+            <h2 className="font-editorial text-3xl text-white md:text-4xl">
               Sélection locale
             </h2>
             <p className="mt-2 text-sm text-[var(--mw-text-secondary)]">
@@ -109,7 +109,7 @@ const FeaturedSection = () => {
         <div className="mb-7 flex items-center gap-1 overflow-x-auto border-b border-[var(--mw-border)] hide-scrollbar">
           <button
             onClick={() => { setSelectedGenre('all'); setPage(0); }}
-            className={`min-h-11 shrink-0 border-b-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+            className={`min-h-11 shrink-0 border-b-2 px-4 py-2 text-xs font-semibold first-letter:uppercase transition-colors ${
               selectedGenre === 'all'
                 ? 'border-[var(--mw-accent-coral)] text-white'
                 : 'border-transparent text-[var(--mw-text-secondary)] hover:text-white'
@@ -121,7 +121,7 @@ const FeaturedSection = () => {
             <button
               key={genre}
               onClick={() => { setSelectedGenre(genre); setPage(0); }}
-              className={`min-h-11 shrink-0 border-b-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              className={`min-h-11 shrink-0 border-b-2 px-4 py-2 text-xs font-semibold first-letter:uppercase transition-colors ${
                 selectedGenre === genre
                   ? 'border-[var(--mw-accent-coral)] text-white'
                   : 'border-transparent text-[var(--mw-text-secondary)] hover:text-white'
@@ -161,7 +161,7 @@ const FeaturedSection = () => {
             ))
           ) : (
             <div className="col-span-full text-center py-16 glass-card rounded-2xl">
-              <p className="text-white/40">Aucun manga ne correspond aux filtres choisis.</p>
+              <p className="text-white/60">Aucun manga ne correspond aux filtres choisis.</p>
             </div>
           )}
         </div>
@@ -179,7 +179,7 @@ const FeaturedSection = () => {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-white/40 min-w-16 text-center">
+            <span className="text-sm text-white/60 min-w-16 text-center">
               {currentPage + 1} / {totalPages}
             </span>
             <Button

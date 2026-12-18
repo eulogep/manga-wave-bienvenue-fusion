@@ -160,19 +160,19 @@ const MultiSourceHubSection = () => {
   const activeData = getActiveData();
 
   return (
-    <section className="relative bg-[#08131d] py-14 section-padding" aria-labelledby="multi-source-title">
+    <section className="relative bg-[#131216] py-14 section-padding" aria-labelledby="multi-source-title">
       <div className="container mx-auto">
         {/* Section Header */}
         <div className="mb-7 flex flex-col gap-4 border-b border-[var(--mw-border)] pb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="mb-2 flex items-center gap-2">
-              <Badge className="border border-[var(--mw-accent-blue)]/35 bg-[var(--mw-accent-blue)]/10 px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-[var(--mw-accent-blue)]">
+              <Badge className="border border-[var(--mw-accent-blue)]/35 bg-[var(--mw-accent-blue)]/10 px-2.5 py-1 text-xs font-bold tracking-[0.16em] text-[var(--mw-accent-blue)]">
                 <Sparkles className="h-3 w-3 mr-1" />
                 EXPLORATEUR MULTI-SOURCES
               </Badge>
-              <span className="text-xs text-white/50">Directement depuis l'accueil</span>
+              <span className="text-xs text-white/60">Directement depuis l'accueil</span>
             </div>
-            <h2 id="multi-source-title" className="font-editorial text-3xl uppercase text-white md:text-4xl">
+            <h2 id="multi-source-title" className="font-editorial text-3xl text-white md:text-4xl">
               Catalogue multi-sources
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-[var(--mw-text-secondary)]">
@@ -181,7 +181,7 @@ const MultiSourceHubSection = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" className="min-h-11 border-[var(--mw-border)] bg-transparent text-xs uppercase tracking-wider text-white hover:border-[var(--mw-accent-blue)]" asChild>
+            <Button variant="outline" size="sm" className="min-h-11 border-[var(--mw-border)] bg-transparent text-xs first-letter:uppercase text-white hover:border-[var(--mw-accent-blue)]" asChild>
               <Link to={activeData.searchUrl}>
                 Explorer tout le catalogue <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
               </Link>
@@ -202,7 +202,7 @@ const MultiSourceHubSection = () => {
               }`}
             >
               <span>{tab.label}</span>
-              <span className="border border-[var(--mw-border)] px-1.5 py-0.5 text-[9px] uppercase text-[var(--mw-text-secondary)]">
+              <span className="border border-[var(--mw-border)] px-1.5 py-0.5 text-[11px] first-letter:uppercase text-[var(--mw-text-secondary)]">
                 {tab.badge}
               </span>
             </button>
@@ -214,7 +214,7 @@ const MultiSourceHubSection = () => {
           {/* Scroll Left Button */}
           <button
             onClick={() => scroll('left')}
-            className="absolute -left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--mw-border)] bg-[#06101a]/95 text-white opacity-0 transition-all group-hover:opacity-100 hover:border-[var(--mw-accent-coral)]"
+            className="absolute -left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--mw-border)] bg-[#131216]/95 text-white opacity-0 transition-all group-hover:opacity-100 hover:border-[var(--mw-accent-coral)]"
             aria-label="Faire défiler vers la gauche"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -232,7 +232,7 @@ const MultiSourceHubSection = () => {
                 ))}
               </div>
             ) : activeData.items.length === 0 ? (
-              <div className="w-full py-12 text-center text-white/50 text-sm">
+              <div className="w-full py-12 text-center text-white/60 text-sm">
                 Aucun contenu disponible pour cette source pour le moment.
               </div>
             ) : (
@@ -243,7 +243,7 @@ const MultiSourceHubSection = () => {
                   style={{ animationDelay: `${index * 0.04}s` }}
                 >
                   <div className="relative">
-                    <span className={`absolute z-10 top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${manga.badgeCls}`}>
+                    <span className={`absolute z-10 top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-bold first-letter:uppercase ${manga.badgeCls}`}>
                       {manga.badge}
                     </span>
                     <MangaCard
@@ -266,7 +266,7 @@ const MultiSourceHubSection = () => {
           {/* Scroll Right Button */}
           <button
             onClick={() => scroll('right')}
-            className="absolute -right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--mw-border)] bg-[#06101a]/95 text-white opacity-0 transition-all group-hover:opacity-100 hover:border-[var(--mw-accent-coral)]"
+            className="absolute -right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--mw-border)] bg-[#131216]/95 text-white opacity-0 transition-all group-hover:opacity-100 hover:border-[var(--mw-accent-coral)]"
             aria-label="Faire défiler vers la droite"
           >
             <ChevronRight className="h-5 w-5" />

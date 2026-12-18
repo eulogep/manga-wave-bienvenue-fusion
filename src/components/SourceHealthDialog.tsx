@@ -98,7 +98,7 @@ export function SourceHealthDialog({ open, onOpenChange }: Props) {
                   <div className="flex items-center gap-2">
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_DOT[source.status]}`} aria-hidden="true" />
                     <span className="truncate text-sm font-semibold text-white">{source.displayName}</span>
-                    <span className={`rounded border px-1.5 py-0.5 text-[10px] font-bold tracking-wider ${LANGUAGE_BADGE_STYLE[source.languageBadge]}`}>
+                    <span className={`rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider ${LANGUAGE_BADGE_STYLE[source.languageBadge]}`}>
                       {source.languageBadge}
                     </span>
                   </div>
@@ -117,7 +117,7 @@ export function SourceHealthDialog({ open, onOpenChange }: Props) {
                   <span className="font-mono text-xs font-semibold text-[var(--mw-accent-blue)]">
                     {source.score}/100
                   </span>
-                  <span className="text-[10px] text-white/40">
+                  <span className="text-xs text-white/60">
                     {formatTimestamp(source.lastSuccessAt)}
                   </span>
                 </div>

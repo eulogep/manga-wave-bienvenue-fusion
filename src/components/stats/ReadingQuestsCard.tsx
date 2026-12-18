@@ -16,14 +16,14 @@ export function ReadingQuestsCard({ progress, compact = false }: Props) {
   const displayed = compact ? quests.slice(0, 4) : quests;
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#0f1520]/85 p-5" aria-labelledby="reading-quests-heading">
+    <section className="rounded-2xl border border-white/10 bg-[#1d1b21]/85 p-5" aria-labelledby="reading-quests-heading">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--mw-accent-coral)]">
+          <p className="mb-1 flex items-center gap-1.5 text-sm font-bold text-[var(--mw-accent-coral)]">
             <Award className="h-3.5 w-3.5" aria-hidden="true" />
             Niveau {rank.level} · {rank.rankTitle}
           </p>
-          <h2 id="reading-quests-heading" className="font-editorial text-2xl uppercase text-white">
+          <h2 id="reading-quests-heading" className="font-editorial text-2xl text-white">
             Quêtes & Défis ({rank.completedCount}/{rank.totalCount})
           </h2>
         </div>
@@ -66,8 +66,8 @@ export function ReadingQuestsCard({ progress, compact = false }: Props) {
                 <Badge
                   variant="outline"
                   className={quest.completed
-                    ? 'border-emerald-400/40 bg-emerald-500/15 text-[10px] text-emerald-300'
-                    : 'border-white/15 text-[10px] text-white/70'}
+                    ? 'border-emerald-400/40 bg-emerald-500/15 text-xs text-emerald-300'
+                    : 'border-white/15 text-xs text-white/70'}
                 >
                   +{quest.xp} XP
                 </Badge>

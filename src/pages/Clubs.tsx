@@ -177,13 +177,13 @@ const Clubs = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080c14] text-white">
+    <div className="min-h-screen flex flex-col bg-[#131216] text-white">
       <Header />
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto space-y-8">
           <section>
-            <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">CERCLE D’AMIS</p>
-            <h1 className="font-editorial text-3xl md:text-5xl uppercase">
+            <p className="text-manga-electric font-semibold text-sm mb-2">Cercle d’amis</p>
+            <h1 className="font-editorial text-3xl md:text-5xl">
               Clubs de <span className="text-[var(--mw-accent-coral)]">lecture</span>
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-white/60">
@@ -202,8 +202,8 @@ const Clubs = () => {
           ) : (
             <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
               <div className="space-y-4">
-                <form onSubmit={handleCreateClub} className="space-y-3 rounded-2xl border border-white/10 bg-[#0f1520]/80 p-4">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-white/80">Créer un club</h2>
+                <form onSubmit={handleCreateClub} className="space-y-3 rounded-2xl border border-white/10 bg-[#1d1b21]/80 p-4">
+                  <h2 className="text-sm font-bold first-letter:uppercase text-white/80">Créer un club</h2>
                   <Input value={clubName} onChange={(e) => setClubName(e.target.value)} placeholder="Nom du club (ex. Team OP)" className="bg-black/25 border-white/15" />
                   <Input value={mangaTitle} onChange={(e) => setMangaTitle(e.target.value)} placeholder="Manga lu ensemble" className="bg-black/25 border-white/15" />
                   <Button type="submit" size="sm" className="btn-gradient w-full">
@@ -211,7 +211,7 @@ const Clubs = () => {
                   </Button>
                 </form>
 
-                <form onSubmit={handleJoinClub} className="flex gap-2 rounded-2xl border border-white/10 bg-[#0f1520]/80 p-4">
+                <form onSubmit={handleJoinClub} className="flex gap-2 rounded-2xl border border-white/10 bg-[#1d1b21]/80 p-4">
                   <Input value={joinCodeInput} onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())} placeholder="Code CLUB-XXXXXX" className="bg-black/25 border-white/15 font-mono text-xs uppercase" />
                   <Button type="submit" size="sm" variant="outline" className="border-white/20">Rejoindre</Button>
                 </form>
@@ -225,12 +225,12 @@ const Clubs = () => {
                       className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
                         activeClub?.id === club.id
                           ? 'border-[var(--mw-accent-coral)] bg-[var(--mw-accent-coral)]/10'
-                          : 'border-white/10 bg-[#0f1520]/60 hover:border-white/25'
+                          : 'border-white/10 bg-[#1d1b21]/60 hover:border-white/25'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-sm">{club.name}</span>
-                        <Badge variant="outline" className="font-mono text-[10px] border-white/15">{club.joinCode}</Badge>
+                        <Badge variant="outline" className="font-mono text-xs border-white/15">{club.joinCode}</Badge>
                       </div>
                       <p className="mt-1 text-xs text-white/55">{club.mangaTitle}</p>
                     </button>
@@ -238,9 +238,9 @@ const Clubs = () => {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#0f1520]/80 p-5">
+              <div className="rounded-2xl border border-white/10 bg-[#1d1b21]/80 p-5">
                 {!activeClub ? (
-                  <p className="py-16 text-center text-sm text-white/45">
+                  <p className="py-16 text-center text-sm text-white/60">
                     Sélectionne ou crée un club pour voir l’avancement et les discussions anti-spoiler.
                   </p>
                 ) : (
@@ -263,7 +263,7 @@ const Clubs = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">Avancement du groupe</h3>
+                      <h3 className="text-xs font-semibold first-letter:uppercase text-white/55">Avancement du groupe</h3>
                       {members.map((member) => (
                         <div key={member.userId} className="flex items-center justify-between rounded-lg bg-black/25 px-3 py-2 text-xs">
                           <span className="font-medium text-white">{member.displayName}</span>
@@ -289,7 +289,7 @@ const Clubs = () => {
                         const visible = isClubNoteVisible(note, myChapter);
                         return (
                           <div key={note.id} className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs">
-                            <div className="mb-1 flex items-center justify-between text-white/50">
+                            <div className="mb-1 flex items-center justify-between text-white/60">
                               <span className="font-semibold text-white">{note.authorLabel}</span>
                               <span>Ch. {note.chapterNumber}</span>
                             </div>

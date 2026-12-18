@@ -7,18 +7,18 @@ import { useFollowedChapterUpdates } from '@/hooks/useFollowedChapterUpdates';
 const FollowedUpdatesSection = () => {
   const { data: updates = [], isLoading } = useFollowedChapterUpdates();
   if (isLoading) {
-    return <section className="bg-[#08131d] py-12 text-center text-sm text-[var(--mw-text-secondary)]" aria-live="polite">Détection des nouveaux chapitres…</section>;
+    return <section className="bg-[#131216] py-12 text-center text-sm text-[var(--mw-text-secondary)]" aria-live="polite">Détection des nouveaux chapitres…</section>;
   }
   if (updates.length === 0) return null;
   const total = updates.reduce((count, update) => count + update.newChapterCount, 0);
 
   return (
-    <section className="bg-[#08131d] py-12 section-padding" aria-labelledby="followed-updates-title">
+    <section className="bg-[#131216] py-12 section-padding" aria-labelledby="followed-updates-title">
       <div className="container mx-auto">
         <div className="mb-7 flex flex-col gap-3 border-b border-[var(--mw-border)] pb-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-coral)]"><Sparkles className="h-3.5 w-3.5" /> À lire maintenant</p>
-            <h2 id="followed-updates-title" className="font-editorial text-3xl uppercase text-white md:text-4xl">Nouveaux chapitres</h2>
+            <p className="mb-2 flex items-center gap-2 text-sm font-bold text-[var(--mw-accent-coral)]"><Sparkles className="h-3.5 w-3.5" /> À lire maintenant</p>
+            <h2 id="followed-updates-title" className="font-editorial text-3xl text-white md:text-4xl">Nouveaux chapitres</h2>
           </div>
           <p className="text-sm text-[var(--mw-text-secondary)]">{total} nouveau{total > 1 ? 'x' : ''} chapitre{total > 1 ? 's' : ''} dans vos favoris</p>
         </div>
@@ -41,11 +41,11 @@ const FollowedUpdatesSection = () => {
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col justify-between">
                   <div>
-                    <span className="inline-flex bg-[var(--mw-accent-coral)] px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white">{newChapterCount} nouveau{newChapterCount > 1 ? 'x' : ''}</span>
-                    <h3 className="mt-2 line-clamp-2 font-editorial text-lg uppercase text-white">{manga.title}</h3>
+                    <span className="inline-flex bg-[var(--mw-accent-coral)] px-2 py-1 text-[11px] font-bold first-letter:uppercase text-[#131216]">{newChapterCount} nouveau{newChapterCount > 1 ? 'x' : ''}</span>
+                    <h3 className="mt-2 line-clamp-2 font-editorial text-lg text-white">{manga.title}</h3>
                     <p className="mt-1 text-xs text-[var(--mw-text-secondary)]">Chapitre {latestChapter.chapterNumber} · {latestChapter.language.toUpperCase()}</p>
                   </div>
-                  <Link to={readerUrl} className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 bg-[var(--mw-accent-coral)] px-3 text-xs font-bold uppercase text-white hover:bg-[#ff6671]">
+                  <Link to={readerUrl} className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 bg-[var(--mw-accent-coral)] px-3 text-xs font-bold first-letter:uppercase text-[#131216] hover:bg-[#ff6b55]">
                     <BookOpen className="h-4 w-4" /> Lire maintenant <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>

@@ -80,13 +80,13 @@ const RankingSection = ({
         </div>
       ) : visible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-10 px-6 text-center">
-          <Award className="h-8 w-8 text-white/30 mx-auto mb-3" aria-hidden="true" />
-          <p className="text-sm text-white/50 max-w-sm mx-auto">{EMPTY_COPY}</p>
+          <Award className="h-8 w-8 text-white/60 mx-auto mb-3" aria-hidden="true" />
+          <p className="text-sm text-white/60 max-w-sm mx-auto">{EMPTY_COPY}</p>
         </div>
       ) : (
         <>
           {!confidence.confident && (
-            <p className="mb-4 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/50" role="note">
+            <p className="mb-4 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/60" role="note">
               {LOW_CONFIDENCE_COPY}
             </p>
           )}
@@ -95,7 +95,7 @@ const RankingSection = ({
               <Link
                 key={item.canonicalMangaId}
                 to={`/manga/${item.canonicalMangaId}`}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1d1b21]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover"
                 aria-label={`#${item.rank} ${item.work.title}, ${item.label}`}
               >
                 <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
@@ -109,7 +109,7 @@ const RankingSection = ({
                     #{item.rank}
                   </span>
                   {item.work.manga_type && (
-                    <span className={`absolute right-2 top-2 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${discoveryTypeBadgeClass(item.work.manga_type)}`}>
+                    <span className={`absolute right-2 top-2 rounded px-1.5 py-0.5 text-[11px] font-bold first-letter:uppercase ${discoveryTypeBadgeClass(item.work.manga_type)}`}>
                       {item.work.manga_type}
                     </span>
                   )}
@@ -117,11 +117,11 @@ const RankingSection = ({
                 <div className="p-3">
                   <p className="line-clamp-2 min-h-10 font-outfit text-sm font-semibold text-white">{item.work.title}</p>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className={`text-[10px] font-bold uppercase tracking-wider ${item.legacyFallback ? 'text-white/40' : 'text-manga-gold'}`}>
+                    <span className={`text-xs font-bold first-letter:uppercase ${item.legacyFallback ? 'text-white/60' : 'text-manga-gold'}`}>
                       {item.label}
                     </span>
                     {item.work.status && (
-                      <span className="text-[10px] text-white/70">{discoveryStatusLabel(item.work.status)}</span>
+                      <span className="text-xs text-white/70">{discoveryStatusLabel(item.work.status)}</span>
                     )}
                   </div>
                 </div>

@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CommandSearchProvider, useCommandSearch } from "@/hooks/useCommandSearch";
 import Index from "./pages/Index";
+import ReadingDock from "@/components/ReadingDock";
 
 const CommandSearchDialog = lazy(() => import("@/components/CommandSearchDialog").then((module) => ({ default: module.CommandSearchDialog })));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -73,6 +74,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+            <ReadingDock />
           </CommandSearchProvider>
         </BrowserRouter>
       </TooltipProvider>

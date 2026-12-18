@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import InkBackdrop from '@/components/InkBackdrop';
+import { moodForGenres } from '@/domain/mangaMood';
 import MangaCover from '@/components/MangaCover';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -57,6 +59,7 @@ import { useContinueReading } from '@/hooks/useReadingProgress';
 import { buildReaderLocation } from '@/domain/readerNavigation';
 import { findMangaResumeProgress } from '@/domain/mangaResume';
 import { genreLabel, normalizeGenres } from '@/domain/genres';
+import { formatChapterLabel } from '@/domain/documentMetadata';
 
 const languageOptions = [
   { code: 'fr', label: 'Français' },
@@ -72,6 +75,8 @@ const statusLabels: Record<string, string> = {
   cancelled: 'Annulé',
   unknown: 'Inconnu',
 };
+
+const DETAIL_FOCUS = { x: 0.15, y: 0.4 };
 
 const MangaDetail = () => {
   const { id: routeId = '' } = useParams<{ id: string }>();
@@ -474,7 +479,7 @@ const MangaDetail = () => {
         <Header />
         <main className="flex-1 section-padding py-12">
           <div className="container mx-auto max-w-2xl rounded-2xl border border-destructive/40 bg-destructive/10 p-8 text-center">
-            <h1 className="text-2xl font-bold mb-3">Fiche manga indisponible</h1>
+            <h1 className="font-editorial text-2xl  mb-3">Fiche manga indisponible</h1>
             <p className="text-muted-foreground mb-6">{error?.message || 'Ce titre ne peut pas être chargé.'}</p>
             <div className="flex justify-center gap-4">
               <Button className="btn-gradient" onClick={retry}>Réessayer</Button>
@@ -495,7 +500,7 @@ const MangaDetail = () => {
         <Header />
         <main className="flex-1 section-padding py-12" data-testid="manga-detail-adult-gate">
           <div className="container mx-auto max-w-xl rounded-2xl border border-[var(--mw-border)] bg-[var(--mw-surface)] p-8 text-center">
-            <h1 className="text-2xl font-bold mb-3">Contenu réservé aux adultes</h1>
+            <h1 className="font-editorial text-2xl  mb-3">Contenu réservé aux adultes</h1>
             <p className="text-muted-foreground mb-6">
               « {manga.title} » est classé contenu explicite (érotique). Confirmez que vous avez 18 ans ou plus pour afficher sa fiche.
             </p>
@@ -534,17 +539,17 @@ const MangaDetail = () => {
           </Link>
 
           {/* MANGA OVERVIEW SECTION */}
-          <section className="relative isolate grid grid-cols-1 gap-8 overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface)]/80 p-5 pb-10 md:grid-cols-[260px_1fr] md:p-8 lg:grid-cols-[300px_1fr] lg:gap-12" aria-labelledby="manga-title">
-            {manga.coverImageUrl && <div className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center opacity-[0.08] blur-2xl scale-110" style={{ backgroundImage: `url(${manga.coverImageUrl})` }} aria-hidden="true" />}
+          <section className="relative isolate grid grid-cols-1 gap-8 overflow-hidden border-2 border-[var(--mw-text-primary)] p-5 pb-14 md:grid-cols-[260px_1fr] md:p-8 lg:grid-cols-[300px_1fr] lg:gap-12" aria-labelledby="manga-title">
+            <InkBackdrop mood={moodForGenres(normalizeGenres(manga.genres)).key} tone="night" focus={DETAIL_FOCUS} />
             <div className="mx-auto md:mx-0 w-full max-w-[300px]">
               <MangaCover
                 src={manga.coverImageUrl}
                 alt={`Couverture de ${manga.title}`}
-                className="aspect-[3/4] w-full border border-[var(--mw-border)] object-cover shadow-2xl"
+                className="aspect-[3/4] w-full border-[3px] border-[var(--mw-text-primary)] object-cover shadow-[10px_10px_0_var(--mw-accent-coral)]"
               />
             </div>
 
-            <div>
+            <div data-quiet>
               <div className="flex flex-wrap gap-2 mb-4">
                 {typeLabel && (
                   <Badge className={`border-0 ${discoveryTypeBadgeClass(manga.type)}`}>{typeLabel}</Badge>
@@ -564,7 +569,7 @@ const MangaDetail = () => {
                 )}
               </div>
 
-              <h1 id="manga-title" className="mb-4 break-words font-editorial text-4xl font-semibold uppercase leading-tight md:text-5xl">{manga.title}</h1>
+              <h1 id="manga-title" className="mb-4 break-words font-editorial text-4xl font-semibold leading-tight md:text-5xl">{manga.title}</h1>
               <p className="text-lg text-muted-foreground mb-6">
                 Par <span className="text-white font-medium">{manga.author}</span>
                 {manga.artist && manga.artist !== manga.author && (
@@ -573,7 +578,7 @@ const MangaDetail = () => {
               </p>
 
               {manga.aliases.length > 0 && (
-                <p className="mb-6 text-sm leading-6 text-white/50" data-testid="canonical-aliases">
+                <p className="mb-6 text-sm leading-6 text-white/60" data-testid="canonical-aliases">
                   <span className="font-semibold text-white/65">Aussi connu sous :</span> {manga.aliases.join(' · ')}
                 </p>
               )}
@@ -615,7 +620,7 @@ const MangaDetail = () => {
                   <BookOpen className="h-5 w-5 text-manga-electric mb-2" />
                   <p className="text-xs text-muted-foreground">Dernier chapitre</p>
                   <p className="font-semibold">
-                    {manga.lastChapter ? `Chapitre ${manga.lastChapter}` : 'Non renseigné'}
+                    {formatChapterLabel(manga.lastChapter) || 'Non renseigné'}
                   </p>
                 </div>
                 {formattedUpdatedAt && (
@@ -628,7 +633,7 @@ const MangaDetail = () => {
               </div>
 
               {manga.metadataSource && (
-                <p className="mb-6 text-xs text-white/40" data-testid="canonical-provenance">
+                <p className="mb-6 text-xs text-white/60" data-testid="canonical-provenance">
                   Métadonnées canoniques vérifiées via {manga.metadataSource}
                   {manga.metadataConfidence ? ` · confiance ${manga.metadataConfidence}` : ''}
                   {formattedUpdatedAt ? ` · ${formattedUpdatedAt}` : ''}
@@ -639,9 +644,9 @@ const MangaDetail = () => {
                 <div className="mb-6 max-w-2xl border border-[var(--mw-accent-blue)]/35 bg-[var(--mw-accent-blue)]/10 p-4" data-testid="manga-resume-state">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--mw-accent-blue)]">Lecture en cours</p>
+                      <p className="text-xs font-bold first-letter:uppercase text-[var(--mw-accent-blue)]">Lecture en cours</p>
                       <p className="mt-1 font-semibold text-white">
-                        Chapitre {resumeProgress.chapterNumber} · page {resumeProgress.pageIndex + 1}/{resumeProgress.totalPages}
+                        {formatChapterLabel(resumeProgress.chapterNumber)} · page {resumeProgress.pageIndex + 1}/{resumeProgress.totalPages}
                       </p>
                     </div>
                     <span className="text-sm font-bold text-white">{resumeProgress.progressPercent}%</span>
@@ -763,9 +768,9 @@ const MangaDetail = () => {
                   <div className="mb-2 flex min-h-14 items-center justify-between gap-3 border border-emerald-400/25 bg-emerald-500/10 px-3 py-2">
                     <span>
                       <span className="block text-sm font-semibold">{manga.sourceName}</span>
-                      <span className="block text-[11px] text-white/50">Source actuellement affichée</span>
+                      <span className="block text-[11px] text-white/60">Source actuellement affichée</span>
                     </span>
-                    <span className="text-[10px] font-bold uppercase text-emerald-300">Active</span>
+                    <span className="text-xs font-bold first-letter:uppercase text-emerald-300">Active</span>
                   </div>
 
                   {sourceOptionsQuery.isLoading && (
@@ -783,16 +788,16 @@ const MangaDetail = () => {
                       >
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">{alternative.sourceName}</span>
-                          <span className="block text-[11px] text-white/50">
+                          <span className="block text-[11px] text-white/60">
                             {alternative.language.toUpperCase()} · {alternative.available ? 'Chapitre disponible' : 'Autres chapitres à consulter'}
                           </span>
-                          <span className="block text-[10px] text-white/35">
+                          <span className="block text-xs text-white/60">
                             Dernier succès : {alternative.lastSuccessfulRequest
                               ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(alternative.lastSuccessfulRequest))
                               : 'pas encore mesuré'}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[var(--mw-accent-blue)]">
+                        <span className="shrink-0 text-xs font-bold first-letter:uppercase text-[var(--mw-accent-blue)]">
                           {index === 0 && alternative.available ? 'Recommandée' : 'Disponible'}
                         </span>
                       </Link>
@@ -800,7 +805,7 @@ const MangaDetail = () => {
                   </div>
 
                   {!sourceOptionsQuery.isLoading && sourceOptionsQuery.data?.length === 0 && (
-                    <p className="px-2 py-4 text-xs text-white/50">Aucune autre source correspondante n’a été trouvée.</p>
+                    <p className="px-2 py-4 text-xs text-white/60">Aucune autre source correspondante n’a été trouvée.</p>
                   )}
                 </div>
               )}
@@ -811,8 +816,8 @@ const MangaDetail = () => {
           <section className="pt-10 border-t border-white/10">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-7">
               <div>
-                <p className="text-manga-electric font-medium mb-2">LECTURE EN LIGNE</p>
-                <h2 id="chapter-list-heading" className="font-editorial text-3xl uppercase">Chapitres disponibles</h2>
+                <p className="text-manga-electric font-medium mb-2">Lecture en ligne</p>
+                <h2 id="chapter-list-heading" className="font-editorial text-3xl">Chapitres disponibles</h2>
                 <p className="text-muted-foreground mt-2">
                   Choisissez un chapitre et Manga Wave ouvrira automatiquement l’édition disponible.
                 </p>
@@ -890,8 +895,8 @@ const MangaDetail = () => {
 
           {seriesBookmarks.length > 0 && (
             <section className="mt-10 border-t border-white/10 pt-10" aria-labelledby="series-bookmarks-heading">
-              <p className="text-manga-electric font-medium mb-1 text-xs uppercase tracking-widest">Notes & planches</p>
-              <h2 id="series-bookmarks-heading" className="font-editorial text-2xl uppercase mb-5">
+              <p className="text-manga-electric font-medium mb-1 text-xs">Notes & planches</p>
+              <h2 id="series-bookmarks-heading" className="font-editorial text-2xl mb-5">
                 Mes signets ({seriesBookmarks.length})
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -905,7 +910,7 @@ const MangaDetail = () => {
                       className="min-w-0 flex-1 transition-colors hover:text-[var(--mw-accent-coral-soft)]"
                     >
                       <p className="text-sm font-semibold text-white">
-                        Chapitre {bookmark.chapterNumber || '—'} · Page {bookmark.pageIndex + 1}
+                        {formatChapterLabel(bookmark.chapterNumber) || 'Chapitre —'} · Page {bookmark.pageIndex + 1}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
                         {bookmark.note || 'Reprendre directement sur cette planche'}
@@ -915,7 +920,7 @@ const MangaDetail = () => {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-9 text-xs text-white/50 hover:text-rose-400"
+                      className="h-9 text-xs text-white/60 hover:text-rose-400"
                       onClick={() => deleteSeriesBookmark(bookmark)}
                     >
                       Retirer

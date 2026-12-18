@@ -48,7 +48,7 @@ export function ChapterBookmarkDrawer({
     >
       <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-5 flex items-center justify-between gap-4 border-b border-[var(--mw-border)] bg-[var(--mw-surface)] px-5 pb-4 pt-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--mw-accent-coral)]">Signets & Notes</p>
+          <p className="text-[11px] font-semibold first-letter:uppercase text-[var(--mw-accent-coral)]">Signets & Notes</p>
           <h2 className="font-editorial text-xl font-semibold">
             Ch. {chapterNumber || '—'} · Page {currentPage + 1}
           </h2>
@@ -72,7 +72,7 @@ export function ChapterBookmarkDrawer({
           className="resize-none border-white/15 bg-white/5 text-sm text-white placeholder:text-white/35"
         />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] text-white/40">
+          <span className="text-[11px] text-white/60">
             {note.length}/{MAX_BOOKMARK_NOTE_LENGTH}
           </span>
           <Button type="submit" size="sm" className="btn-gradient">
@@ -90,11 +90,11 @@ export function ChapterBookmarkDrawer({
       </form>
 
       <div>
-        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/60">
+        <h3 className="mb-3 text-xs font-semibold first-letter:uppercase text-white/60">
           Signets sur cette série ({bookmarks.length})
         </h3>
         {bookmarks.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-white/15 py-6 text-center text-xs text-white/45">
+          <p className="rounded-lg border border-dashed border-white/15 py-6 text-center text-xs text-white/60">
             Aucun signet enregistré pour cette série.
           </p>
         ) : (
@@ -115,14 +115,14 @@ export function ChapterBookmarkDrawer({
                   {bookmark.note ? (
                     <p className="mt-1 line-clamp-2 text-xs text-white/65">{bookmark.note}</p>
                   ) : (
-                    <p className="mt-0.5 text-[11px] text-white/40">Planche marquée</p>
+                    <p className="mt-0.5 text-[11px] text-white/60">Planche marquée</p>
                   )}
                 </button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 shrink-0 text-white/45 hover:text-rose-400"
+                  className="h-8 w-8 shrink-0 text-white/60 hover:text-rose-400"
                   onClick={() => onDelete(bookmark)}
                   aria-label={`Supprimer le signet page ${bookmark.pageIndex + 1}`}
                 >

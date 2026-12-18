@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Clock3, Play, Trash2, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Play, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +14,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import MangaCover from '@/components/MangaCover';
 import { useContinueReading, useReadingHistoryActions } from '@/hooks/useReadingProgress';
-import { buildReaderLocation } from '@/domain/readerNavigation';
+import InkBackdrop from '@/components/InkBackdrop';
+import WeekStrip from '@/components/WeekStrip';
+import { useAuth } from '@/hooks/useAuth';
+import { pagesLeftLabel, resumeLocation } from '@/domain/readingMomentum';
+import './ContinueReading.css';
+import { formatChapterLabel } from '@/domain/documentMetadata';
+
+const LEAD_FOCUS = { x: 0.42, y: 0.5 };
 
 const relativeDate = (value: string) => {
   const delta = Date.now() - new Date(value).getTime();
@@ -27,7 +34,8 @@ const relativeDate = (value: string) => {
   return new Date(value).toLocaleDateString('fr-FR');
 };
 
-const ContinueReadingSection = () => {
+const ContinueReadingSection = ({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }) => {
+  const { user } = useAuth();
   const { data: items = [], isLoading } = useContinueReading();
   const historyActions = useReadingHistoryActions();
 
@@ -37,21 +45,14 @@ const ContinueReadingSection = () => {
     void historyActions.remove(canonicalKey);
   };
 
+  if (hideWhenEmpty && items.length === 0) return null;
+
   return (
-    <section className="relative bg-[#08131d] py-12 section-padding" aria-labelledby="continue-reading-title">
-      <div className="container mx-auto border-y border-[var(--mw-border)] py-8">
-        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[var(--mw-accent-coral)]">
-              Votre lecture
-            </p>
-            <h2 id="continue-reading-title" className="font-editorial text-2xl uppercase text-[var(--mw-text-primary)] md:text-3xl">
-              Continuer la lecture
-            </h2>
-            <p className="mt-1 text-sm text-[var(--mw-text-secondary)]">
-              Reprenez exactement au chapitre et à la page où vous vous êtes arrêté.
-            </p>
-          </div>
+    <section className="mw-continue section-padding" aria-labelledby="continue-reading-title">
+      <div className="container mx-auto">
+        <div className="mw-continue-head">
+          <h2 id="continue-reading-title" className="font-editorial text-2xl text-white md:text-3xl">Continuer la lecture</h2>
+          {user && <WeekStrip />}
 
           <div className="flex items-center gap-3">
             {items.length > 0 && (
@@ -71,7 +72,7 @@ const ContinueReadingSection = () => {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Annuler</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => void historyActions.clear()} className="bg-[var(--mw-accent-coral)] text-white hover:bg-[var(--mw-accent-coral)]/90">
+                    <AlertDialogAction onClick={() => void historyActions.clear()} className="bg-[var(--mw-accent-coral)] text-[#131216] hover:bg-[var(--mw-accent-coral)]/90">
                       Tout effacer
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -91,62 +92,33 @@ const ContinueReadingSection = () => {
             <BookOpen className="mb-3 h-6 w-6 text-[var(--mw-accent-blue)]" />
             <p className="font-medium text-[var(--mw-text-primary)]">Aucune lecture récente</p>
             <p className="mt-1 text-sm text-[var(--mw-text-secondary)]">Commencez un chapitre : il apparaîtra ici automatiquement.</p>
-            <Button className="mt-4 bg-[var(--mw-accent-coral)] text-white hover:bg-[var(--mw-accent-coral)]/90" asChild>
+            <Button className="mt-4 bg-[var(--mw-accent-coral)] text-[#131216] hover:bg-[var(--mw-accent-coral)]/90" asChild>
               <Link to="/search">Découvrir le catalogue</Link>
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy={isLoading}>
-            {items.slice(0, 4).map((item) => {
-              const resumeUrl = buildReaderLocation({
-                source: item.source,
-                mangaId: item.mangaId,
-                chapterId: item.chapterId,
-                language: item.language || 'fr',
-                pageIndex: item.pageIndex || 0,
-                mangaTitle: item.mangaTitle,
-                mangaAuthor: item.mangaAuthor,
-              });
+          <div className="mw-continue-grid" aria-busy={isLoading}>
+            {items.slice(0, 4).map((item, index) => {
               const canonicalKey = item.canonicalKey || `title:${item.mangaTitle.toLowerCase()}`;
-
+              const left = pagesLeftLabel(item);
               return (
-                <article key={canonicalKey} className="group relative overflow-hidden border border-[var(--mw-border)] bg-[#0b1722] transition-colors hover:border-[var(--mw-accent-coral)]">
-                  <div className="h-1 w-full bg-[var(--mw-border)]">
-                    <div className="h-full bg-[var(--mw-accent-coral)]" style={{ width: `${Math.max(3, item.progressPercent || 0)}%` }} />
+                <article key={canonicalKey} className="mw-continue-item" data-lead={index === 0}>
+                  {index === 0 && <InkBackdrop mood="choc" focus={LEAD_FOCUS} control={false} />}
+                  <div className="mw-continue-cover">
+                    <MangaCover src={item.coverImage || null} alt={`Couverture de ${item.mangaTitle}`} />
                   </div>
-
-                  <div className="flex gap-3.5 p-3.5">
-                    <div className="relative h-28 w-20 shrink-0 overflow-hidden bg-[var(--mw-elevated)]">
-                      <MangaCover src={item.coverImage || null} alt={`Couverture de ${item.mangaTitle}`} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    </div>
-
-                    <div className="flex min-w-0 flex-1 flex-col justify-between">
-                      <div>
-                        <div className="flex items-start justify-between gap-1">
-                          <Link to={`/manga/${item.mangaId}?source=${item.source}`} className="line-clamp-1 text-sm font-bold text-[var(--mw-text-primary)] transition-colors hover:text-[var(--mw-accent-coral)]" title={item.mangaTitle}>
-                            {item.mangaTitle}
-                          </Link>
-                          <button onClick={(event) => handleRemove(event, canonicalKey)} className="-mr-1 -mt-1 flex min-h-11 min-w-11 items-center justify-center text-[var(--mw-text-secondary)] transition-colors hover:text-[var(--mw-text-primary)]" aria-label={`Retirer ${item.mangaTitle} de l’historique`}>
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-
-                        <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-[var(--mw-accent-blue)]">
-                          Lecture {item.language?.toUpperCase() || 'FR'}
-                        </p>
-                        <p className="mt-1.5 truncate text-xs font-medium text-[var(--mw-text-primary)]">Chapitre {item.chapterNumber}</p>
-                        <div className="mt-1 flex items-center justify-between text-[11px] text-[var(--mw-text-secondary)]">
-                          <span>{item.totalPages > 1 ? `Page ${(item.pageIndex || 0) + 1}/${item.totalPages}` : 'En cours'}</span>
-                          <span className="font-semibold text-[var(--mw-accent-coral)]">{item.progressPercent}%</span>
-                        </div>
-                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-[var(--mw-text-secondary)]"><Clock3 className="h-2.5 w-2.5" />{relativeDate(item.readAt)}</span>
-                      </div>
-
-                      <Button size="sm" className="mt-2 h-8 w-full bg-[var(--mw-accent-coral)] text-xs font-semibold text-white hover:bg-[var(--mw-accent-coral)]/90" asChild>
-                        <Link to={resumeUrl}><Play className="mr-1 h-3 w-3 fill-current" />Reprendre</Link>
-                      </Button>
-                    </div>
+                  <div className="mw-continue-copy" data-quiet={index === 0 ? true : undefined}>
+                    <h3>
+                      <Link to={`/manga/${item.mangaId}?source=${item.source}`} title={item.mangaTitle}>{item.mangaTitle}</Link>
+                    </h3>
+                    <p>
+                      {formatChapterLabel(item.chapterNumber)}{left && <> · <span className="mw-continue-left">{left}</span></>}
+                      {index === 0 && <span className="hidden sm:inline"> · {relativeDate(item.readAt).toLowerCase()}</span>}
+                    </p>
+                    <Link to={resumeLocation(item)} className="mw-continue-go"><Play size={16} fill="currentColor" aria-hidden="true" />Reprendre</Link>
                   </div>
+                  <button type="button" onClick={(event) => handleRemove(event, canonicalKey)} className="mw-continue-remove" aria-label={`Retirer ${item.mangaTitle} de l’historique`}><X size={16} /></button>
+                  <div className="mw-continue-bar" aria-hidden="true"><span style={{ width: `${Math.max(3, item.progressPercent || 0)}%` }} /></div>
                 </article>
               );
             })}

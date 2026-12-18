@@ -62,7 +62,7 @@ const Collection = () => {
           <section className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl">
               <p className="catalogue-eyebrow">{collection.tagline}</p>
-              <h1 className="mt-2 font-editorial text-4xl uppercase leading-tight md:text-5xl">{collection.title}</h1>
+              <h1 className="mt-2 font-editorial text-4xl leading-tight md:text-5xl">{collection.title}</h1>
               <p className="mt-3 text-sm leading-6 text-white/60 md:text-base">{collection.description}</p>
             </div>
             <Button type="button" variant="outline" className="border-white/20" onClick={() => void handleShare()}>
@@ -83,7 +83,7 @@ const Collection = () => {
                 <div><Link to="/collections">Voir les autres collections</Link></div></div>
             ) : (
               <>
-                <p role="status" className="mb-4 text-xs text-white/50">{works.length} titres</p>
+                <p role="status" className="mb-4 text-xs text-white/60">{works.length} titres</p>
                 <div className="catalogue-grid">
                   {works.slice(0, visibleCount).map((work, index) => (
                     <EditorialMangaCard key={work.id} work={work} gated={false} priority={index < 2} />

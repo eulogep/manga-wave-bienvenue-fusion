@@ -19,13 +19,13 @@ const Quests = () => {
   const { allBookmarks } = useChapterBookmarks();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080c14] text-white">
+    <div className="min-h-screen flex flex-col bg-[#131216] text-white">
       <Header />
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto space-y-8">
           <section>
-            <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">PROGRESSION LECTEUR</p>
-            <h1 className="font-editorial text-3xl md:text-5xl uppercase">
+            <p className="text-manga-electric font-semibold text-sm mb-2">Progression</p>
+            <h1 className="font-editorial text-3xl md:text-5xl">
               Quêtes & <span className="text-[var(--mw-accent-coral)]">défis</span>
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-white/60">

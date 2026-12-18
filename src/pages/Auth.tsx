@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BookOpen, Eye, EyeOff, Ticket } from 'lucide-react';
+import InkBackdrop from '@/components/InkBackdrop';
+import { BrandMark } from '@/components/BrandMark';
+import { Eye, EyeOff, Ticket } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useDocumentMetadata } from '@/hooks/useDocumentMetadata';
 import { formatDocumentTitle } from '@/domain/documentMetadata';
@@ -71,13 +73,14 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center section-padding bg-gradient-to-br from-[var(--mw-background)] via-[#040d14] to-[var(--mw-background)]">
+    <div className="relative isolate flex min-h-screen items-center justify-center bg-[var(--pulp-rose)] section-padding">
+      <InkBackdrop mood="coeur" />
       <Card className="w-full max-w-md manga-card border-[var(--mw-border)]">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center space-x-2 mb-4">
-            <BookOpen className="h-8 w-8 text-[var(--mw-accent-coral)]" />
-            <h1 className="text-2xl font-bold font-editorial uppercase tracking-wider text-white">
-              Manga <span className="text-[var(--mw-accent-coral)]">Wave</span>
+            <BrandMark size={44} />
+            <h1 className="text-2xl font-bold font-editorial tracking-wider text-white">
+              Manga Wave
             </h1>
           </div>
           <CardTitle className="text-xl">

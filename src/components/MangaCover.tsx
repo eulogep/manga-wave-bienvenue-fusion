@@ -4,8 +4,7 @@ import {
   MANGADEX_PROXY_PUBLISHABLE_KEY,
 } from '@/integrations/mangadex/client';
 
-const FALLBACK_COVER =
-  'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=900&fit=crop';
+const FALLBACK_COVER = '/cover-fallback.svg';
 
 type MangaCoverProps = {
   src: string | null;
