@@ -1,4 +1,5 @@
 import { getExtractor, extractors } from '../server/src/sources/index.js';
+import { fetchStripstreamBinaryAsset } from '../server/src/sources/stripstream-librarian.js';
 import { allowedImageUrl, resolveImageReferer } from '../server/src/lib/image-allowlist.js';
 import { sourceManager, SourceCircuitOpenError } from '../server/src/lib/source-manager.js';
 
@@ -141,6 +142,25 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
   if (action === 'health') {
     return response.status(200).json({ status: 'ok', sources: sourceManager.snapshots() });
+  }
+
+  if (action === 'stripstream') {
+    const kind = parts[1];
+    const bookId = parts[2] || '';
+    if ((kind === 'thumbnail' || kind === 'page') && bookId) {
+      try {
+        const pageNum = kind === 'page' ? Number.parseInt(parts[3] || '1', 10) || 1 : undefined;
+        const asset = await fetchStripstreamBinaryAsset(kind, bookId, pageNum);
+        response.setHeader('Content-Type', asset.contentType);
+        response.setHeader('Cache-Control', 'private, max-age=3600');
+        return response.status(asset.status).send(asset.buffer);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Stripstream Librarian injoignable.',
+        });
+      }
+    }
+    return response.status(400).json({ error: 'Route Stripstream invalide.' });
   }
 
   if (action === 'image-proxy') {

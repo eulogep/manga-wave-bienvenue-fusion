@@ -9,6 +9,7 @@ export type SourceType =
   | 'mangakatana'
   | 'comick'
   | 'comicksource'
+  | 'stripstream'
   | 'shikimori'
   | 'kitsu'
   | 'anilist'

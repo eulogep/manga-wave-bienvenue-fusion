@@ -48,3 +48,14 @@ Pour initialiser ou renouveler les cookies Scantrad depuis ton Mac :
 1. Exécute `npm run scantrad:login` en local pour rafraîchir ta session.
 2. Exporte les cookies JSON dans `SCANTRAD_COOKIES_JSON` (ou copie le fichier dans le volume `/data/playwright/scantrad-cookies.json` et définis `SCANTRAD_COOKIES_PATH=/data/playwright/scantrad-cookies.json`).
 3. Redémarre le conteneur : `docker compose restart extractor-worker`.
+
+## 5. Connecter Stripstream Librarian (bibliothèque locale CBZ/CBR/PDF/EPUB)
+
+Si tu auto-héberges [julienfroidefond/stripstream-librarian](https://github.com/julienfroidefond/stripstream-librarian) sur le même serveur ou réseau Docker :
+1. Crée un token API de scope **`read`** (`stl_...`) depuis le backoffice Stripstream (`http://localhost:7082`).
+2. Renseigne dans `.env` (côté worker Docker ou Vercel serveur, jamais en `VITE_*`) :
+   ```text
+   STRIPSTREAM_API_URL=http://localhost:7080
+   STRIPSTREAM_API_TOKEN=stl_votre_prefix_votre_secret
+   ```
+3. Redémarre le worker : ta collection locale apparaît automatiquement via la source `stripstream` (recherche, fiches, miniatures et lecture page par page WebP proxyfiées côté serveur sans jamais exposer le token au navigateur).

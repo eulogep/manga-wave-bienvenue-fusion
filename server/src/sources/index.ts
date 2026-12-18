@@ -11,11 +11,13 @@ import type { SourceExtractor } from '../lib/extractor-types.js';
 import { mangasoriginesExtractor } from './mangasorigines-extractor.js';
 import { scantradExtractor } from './scantrad-extractor.js';
 import { comickSourceApiExtractor } from './comick-source-api.js';
+import { stripstreamLibrarianExtractor } from './stripstream-librarian.js';
 
 export const extractors: Record<string, SourceExtractor> = {
   mangadex: mangaDexExtractor,
   comick: comickExtractor,
   comicksource: comickSourceApiExtractor,
+  stripstream: stripstreamLibrarianExtractor,
   originmanga: originMangaExtractor,
   crunchyscan: crunchyScanExtractor,
   mangafire: mangaFireExtractor,

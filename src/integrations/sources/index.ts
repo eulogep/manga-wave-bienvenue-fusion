@@ -10,6 +10,7 @@ import { mangaKatanaSource } from './mangakatana';
 import { mangasOriginesSource } from '../mangasorigines/source';
 import { scantradSource } from '../scantrad/source';
 import { comickSourceApiSource } from '../comicksource/source';
+import { stripstreamLibrarianSource } from '../stripstream/source';
 import type { MangaSource, SourceSearchResult, SourceType } from './types';
 
 export * from './types';
@@ -18,6 +19,7 @@ export { mangaDexSource } from './mangadex';
 export { crunchyScanSource } from './crunchyscan';
 export { comickSource } from './comick';
 export { comickSourceApiSource } from '../comicksource/source';
+export { stripstreamLibrarianSource } from '../stripstream/source';
 export { mangaFireSource } from './mangafire';
 export { asuraScansSource } from './asurascans';
 export { mangaPillSource } from './mangapill';
@@ -32,6 +34,7 @@ export const sources: Record<string, MangaSource> = {
   crunchyscan: crunchyScanSource,
   comick: comickSource,
   comicksource: comickSourceApiSource,
+  stripstream: stripstreamLibrarianSource,
   mangafire: mangaFireSource,
   asurascans: asuraScansSource,
   mangapill: mangaPillSource,
@@ -46,6 +49,7 @@ export const sourceList: MangaSource[] = [
   originMangaSource,
   comickSource,
   comickSourceApiSource,
+  stripstreamLibrarianSource,
   crunchyScanSource,
   mangaFireSource,
   asuraScansSource,

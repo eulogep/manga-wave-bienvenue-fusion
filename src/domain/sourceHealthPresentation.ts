@@ -26,6 +26,7 @@ export type PresentedSourceHealth = RawSourceHealth & {
 const SOURCE_META: Record<string, { displayName: string; languageBadge: 'FR' | 'MULTI' | 'EN' }> = {
   mangasorigines: { displayName: 'Mangas Origines', languageBadge: 'FR' },
   scantrad: { displayName: 'Manga Scantrad', languageBadge: 'FR' },
+  stripstream: { displayName: 'Stripstream Librarian (CBZ/CBR)', languageBadge: 'FR' },
   sushiscan: { displayName: 'Sushi-Scan', languageBadge: 'FR' },
   originmanga: { displayName: 'OriginManga', languageBadge: 'FR' },
   crunchyscan: { displayName: 'CrunchyScan', languageBadge: 'FR' },

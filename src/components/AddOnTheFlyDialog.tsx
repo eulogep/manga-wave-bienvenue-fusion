@@ -20,6 +20,7 @@ type Props = {
 };
 
 const LIVE_SOURCES: SourceType[] = [
+  'stripstream',
   'mangasorigines',
   'scantrad',
   'sushiscan',
