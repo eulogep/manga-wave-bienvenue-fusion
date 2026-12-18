@@ -18,16 +18,16 @@ const Collections = () => {
   const tileCovers = useMemo(() => distinctTileCovers(collections), [collections]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080c14] text-white">
+    <div className="min-h-screen flex flex-col bg-[#131216] text-white">
       <Header />
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto">
           <section className="mb-10">
-            <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">SÉLECTIONS</p>
-            <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-2">
+            <p className="text-manga-electric font-semibold text-sm mb-2">Sélections</p>
+            <h1 className="font-editorial text-4xl md:text-5xl  font-japanese mb-2">
               <span className="glow-text">Collections</span>
             </h1>
-            <p className="text-white/50 text-sm md:text-base max-w-2xl">
+            <p className="text-white/60 text-sm md:text-base max-w-2xl">
               Des portes d’entrée thématiques dans le catalogue, construites à partir des genres, formats et statuts
               de chaque œuvre. Chaque collection a sa propre page, facile à partager.
             </p>

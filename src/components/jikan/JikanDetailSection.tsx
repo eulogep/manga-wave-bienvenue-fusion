@@ -50,8 +50,8 @@ const JikanDetailSection = ({ title, aliases }: JikanDetailSectionProps) => {
     <section aria-labelledby="jikan-heading" className="mt-10 border-t border-white/10 pt-10">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mb-2 text-xs font-medium tracking-widest text-manga-cyan">MYANIMELIST</p>
-          <h2 id="jikan-heading" className="flex items-center gap-2 text-xl font-bold font-outfit text-white">
+          <p className="mb-2 text-xs font-medium text-manga-cyan">Avis des lecteurs</p>
+          <h2 id="jikan-heading" className="flex items-center gap-2 font-editorial text-2xl text-white">
             <Star className="h-5 w-5 text-manga-gold" aria-hidden="true" />
             Sur MyAnimeList
           </h2>
@@ -70,9 +70,9 @@ const JikanDetailSection = ({ title, aliases }: JikanDetailSectionProps) => {
         <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {stats.map((stat) => (
             <div key={stat.label} className="rounded-xl border border-white/[0.08] bg-white/[0.04] p-4">
-              <dt className="text-[11px] uppercase tracking-wider text-white/50">{stat.label}</dt>
+              <dt className="text-xs text-white/65">{stat.label}</dt>
               <dd className="mt-1 text-2xl font-bold text-white">{stat.value}</dd>
-              {stat.hint && <dd className="text-[11px] text-white/45">{stat.hint}</dd>}
+              {stat.hint && <dd className="text-xs text-white/65">{stat.hint}</dd>}
             </div>
           ))}
         </dl>
@@ -82,7 +82,7 @@ const JikanDetailSection = ({ title, aliases }: JikanDetailSectionProps) => {
         <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
           {facts.map((fact) => (
             <div key={fact.label} className="flex gap-3 border-b border-white/[0.06] py-1.5">
-              <dt className="w-32 shrink-0 text-white/50">{fact.label}</dt>
+              <dt className="w-32 shrink-0 text-white/65">{fact.label}</dt>
               <dd className="text-white/85">{fact.value}</dd>
             </div>
           ))}
@@ -109,7 +109,7 @@ const JikanDetailSection = ({ title, aliases }: JikanDetailSectionProps) => {
         </div>
       )}
 
-      <p className="mt-4 text-[11px] text-white/40">Données MyAnimeList via l’API Jikan (jikan.moe).</p>
+      <p className="mt-4 text-xs text-white/65">Données MyAnimeList via l’API Jikan (jikan.moe).</p>
     </section>
   );
 };

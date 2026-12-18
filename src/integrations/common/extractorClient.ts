@@ -1,3 +1,5 @@
+import { supabase } from '@/integrations/supabase/client';
+
 export type ExtractedSearchResult = {
   id: string;
   title: string;
@@ -44,9 +46,24 @@ export type ExtractorSourceHealth = {
   retryAt: string | null;
 };
 
+async function resolveAuthHeader(): Promise<string | null> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? `Bearer ${token}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function extractorFetch<T>(path: string): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  const authorization = await resolveAuthHeader();
+  if (authorization) {
+    headers.Authorization = authorization;
+  }
   const response = await fetch(`/api/extract${path}`, {
-    headers: { Accept: 'application/json' },
+    headers,
     signal: AbortSignal.timeout(65_000),
   });
   if (!response.ok) {

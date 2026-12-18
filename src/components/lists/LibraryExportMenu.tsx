@@ -50,8 +50,8 @@ export const LibraryExportMenu = ({ items }: { items: LibraryItem[] }) => {
           <Download className="mr-2 h-4 w-4" aria-hidden="true" /> Exporter
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-60 border-white/15 bg-[#0f1520] text-white">
-        <DropdownMenuLabel className="text-xs font-normal text-white/50">Sauvegarde de tes données</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="min-w-60 border-white/15 bg-[#1d1b21] text-white">
+        <DropdownMenuLabel className="text-xs font-normal text-white/60">Sauvegarde de tes données</DropdownMenuLabel>
         <DropdownMenuItem onSelect={() => handleExport('json')}>
           <FileJson className="mr-2 h-4 w-4" /> JSON complet (listes et notes)
         </DropdownMenuItem>

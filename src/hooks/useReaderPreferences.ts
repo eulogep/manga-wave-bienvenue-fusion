@@ -14,8 +14,12 @@ export type ReaderPreferences = {
   pageGap: number;
   background: ReaderBackground;
   brightness: number;
+  warmth: number;
   preloadCount: number;
   readingDirection: ReadingDirection;
+  autoFormatMode: boolean;
+  seamlessNextChapter: boolean;
+  autoScrollSpeed: number;
 };
 
 const STORAGE_KEY = 'manga_wave_reader_preferences_v3';
@@ -27,8 +31,12 @@ export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
   pageGap: 8,
   background: 'ink',
   brightness: 1,
+  warmth: 0,
   preloadCount: 3,
   readingDirection: 'rtl',
+  autoFormatMode: true,
+  seamlessNextChapter: true,
+  autoScrollSpeed: 45,
 };
 
 // Phones start in vertical scrolling, as most reading apps do; larger screens keep single pages.
@@ -54,8 +62,16 @@ function normalizePreferences(value: Partial<ReaderPreferences> | null | undefin
       ? value.background
       : DEFAULT_READER_PREFERENCES.background,
     brightness: clamp(value?.brightness, 0.5, 1.25, DEFAULT_READER_PREFERENCES.brightness),
+    warmth: clamp(value?.warmth, 0, 1, DEFAULT_READER_PREFERENCES.warmth),
     preloadCount: Math.round(clamp(value?.preloadCount, 1, 8, DEFAULT_READER_PREFERENCES.preloadCount)),
     readingDirection: value?.readingDirection === 'ltr' ? 'ltr' : 'rtl',
+    autoFormatMode: typeof value?.autoFormatMode === 'boolean'
+      ? value.autoFormatMode
+      : DEFAULT_READER_PREFERENCES.autoFormatMode,
+    seamlessNextChapter: typeof value?.seamlessNextChapter === 'boolean'
+      ? value.seamlessNextChapter
+      : DEFAULT_READER_PREFERENCES.seamlessNextChapter,
+    autoScrollSpeed: Math.round(clamp(value?.autoScrollSpeed, 15, 200, DEFAULT_READER_PREFERENCES.autoScrollSpeed)),
   };
 }
 
@@ -90,7 +106,9 @@ export function useReaderPreferences() {
       .maybeSingle()
       .then(({ data, error }) => {
         if (cancelled || error || !data) return;
+        const local = readLocalPreferences();
         const remote = normalizePreferences({
+          ...local,
           mode: data.reading_mode as ReaderMode,
           fitMode: data.fit_mode as ReaderFitMode,
           zoom: data.zoom,

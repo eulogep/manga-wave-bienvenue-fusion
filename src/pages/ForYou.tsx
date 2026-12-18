@@ -42,8 +42,8 @@ const OnboardingCard = ({ onDone }: { onDone: (genres: string[]) => void }) => {
   return (
     <section className="flex h-full snap-start items-center justify-center px-5" aria-labelledby="onboarding-title">
       <div className="max-w-xl text-center">
-        <Sparkles className="mx-auto mb-4 h-10 w-10 text-manga-cyan" aria-hidden="true" />
-        <h2 id="onboarding-title" className="font-editorial text-3xl uppercase md:text-4xl">Qu’est-ce qui te fait vibrer ?</h2>
+        <Sparkles className="mx-auto mb-4 h-10 w-10 text-manga-electric" aria-hidden="true" />
+        <h2 id="onboarding-title" className="font-editorial text-3xl md:text-4xl">Qu’est-ce qui te fait vibrer ?</h2>
         <p className="mt-3 text-sm text-white/60">Choisis quelques genres : ton flux s’ajuste ensuite à chaque lecture, like ou « pas pour moi ».</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Genres préférés">
           {ONBOARDING_GENRES.map((genre) => (
@@ -107,16 +107,16 @@ const FeedCard = ({ item, synopsis, liked, onOpen, onLike, onDismiss, onSeen, pr
       <div className="absolute inset-0 scale-110 opacity-40 blur-2xl" aria-hidden="true">
         <MangaCover src={work.cover_image} alt="" className="h-full w-full object-cover" deferProxy />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#06101a] via-[#06101a]/70 to-[#06101a]/30" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#131216] via-[#131216]/70 to-[#131216]/30" aria-hidden="true" />
       <div className="relative mx-auto grid w-full max-w-5xl gap-6 px-5 pb-8 md:grid-cols-[minmax(0,320px)_1fr] md:items-center md:pb-0">
         <Link to={`/manga/${work.id}`} onClick={act(onOpen)} className="mx-auto block w-44 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10 md:w-full" aria-label={`Ouvrir la fiche de ${work.title}`}>
           <MangaCover src={work.cover_image} alt={`Couverture de ${work.title}`} className="aspect-[3/4] h-full w-full object-cover" loading={priority ? 'eager' : 'lazy'} />
         </Link>
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-manga-cyan">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-manga-electric">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {feedReasonLabel(item.reason, genreLabel)}
           </p>
-          <h2 className="mt-3 font-editorial text-3xl uppercase leading-tight md:text-5xl">{work.title}</h2>
+          <h2 className="mt-3 font-editorial text-3xl leading-tight md:text-5xl">{work.title}</h2>
           <p className="mt-2 text-sm text-white/60">
             {[work.manga_type, discoveryStatusLabel(work.status), ...work.genre.slice(0, 3).map(genreLabel)].filter(Boolean).join(' · ')}
           </p>
@@ -245,9 +245,9 @@ const ForYou = () => {
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-[#06101a] text-white">
+    <div className="flex h-[100dvh] flex-col bg-[#131216] text-white">
       <Header />
-      <h1 className="sr-only">Pour toi</h1>
+      <h1 className="font-editorial sr-only">Pour toi</h1>
       <div className="relative min-h-0 flex-1">
         {isPending ? (
           <div className="flex h-full items-center justify-center text-sm text-white/55" role="status">Préparation de ton flux…</div>

@@ -1,9 +1,12 @@
 import { getExtractor, extractors } from '../server/src/sources/index.js';
+import { fetchStripstreamBinaryAsset } from '../server/src/sources/stripstream-librarian.js';
+import { allowedImageUrl, resolveImageReferer } from '../server/src/lib/image-allowlist.js';
 import { sourceManager, SourceCircuitOpenError } from '../server/src/lib/source-manager.js';
 
 type QueryValue = string | string[] | undefined;
 type ApiRequest = {
   method?: string;
+  headers?: Record<string, string | string[] | undefined>;
   query: Record<string, QueryValue>;
   url?: string;
 };
@@ -14,48 +17,99 @@ type ApiResponse = {
   send(body: unknown): unknown;
 };
 
-const IMAGE_HOST_SUFFIXES = [
-  'asuracomic.net',
-  'asurascans.com',
-  'comick.pictures',
-  'crunchyscan.fr',
-  'crunchyscan.org',
-  'crunchyscan.st',
-  'mangadex.org',
-  'mangafire.to',
-  'lelmanga.com',
-  'originmanga.com',
-  'wp.com',
-  // MangaPill's page CDN (verified live: enforces Referer-based hotlink
-  // protection, hence the pre-proxied URLs this extractor returns).
-  'readdetectiveconan.com',
-  // Sushi-Scan: cover images are self-hosted (wp-content); chapter page
-  // images are served from its own CDN mirror domain.
-  'sushiscan.fr',
-  'yaoiscan.fr',
-];
-
 const stringParam = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value || '';
 
 sourceManager.register(Object.keys(extractors));
-
-function allowedImageUrl(rawUrl: string): URL | null {
-  try {
-    const url = new URL(rawUrl);
-    if (url.protocol !== 'https:') return null;
-    const allowed = IMAGE_HOST_SUFFIXES.some(
-      (suffix) => url.hostname === suffix || url.hostname.endsWith(`.${suffix}`),
-    );
-    return allowed ? url : null;
-  } catch {
-    return null;
-  }
-}
 
 function routeParts(request: ApiRequest): string[] {
   const rewrittenPath = stringParam(request.query.path);
   if (rewrittenPath) return rewrittenPath.split('/').filter(Boolean);
   return request.url?.split('?')[0].replace(/^\/api\/extract\/?/, '').split('/').filter(Boolean) || [];
+}
+
+function getHeader(request: ApiRequest, name: string): string {
+  const raw = request.headers?.[name.toLowerCase()] ?? request.headers?.[name];
+  return Array.isArray(raw) ? raw[0] || '' : raw || '';
+}
+
+async function verifySupabaseMember(request: ApiRequest): Promise<boolean> {
+  if (process.env.REQUIRE_AUTH_FOR_EXTRACTOR?.toLowerCase() !== 'true') {
+    return true;
+  }
+  const authorization = getHeader(request, 'authorization');
+  if (!/^Bearer\s+\S+$/i.test(authorization)) {
+    return false;
+  }
+  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !publishableKey) {
+    return false;
+  }
+  try {
+    const verify = await fetch(`${supabaseUrl.replace(/\/+$/, '')}/auth/v1/user`, {
+      headers: {
+        Authorization: authorization,
+        apikey: publishableKey,
+      },
+      signal: AbortSignal.timeout(8_000),
+    });
+    return verify.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function relayToWorker(
+  workerBaseUrl: string,
+  parts: string[],
+  request: ApiRequest,
+  response: ApiResponse,
+) {
+  const action = parts[0] || 'health';
+  const query = new URLSearchParams();
+  Object.entries(request.query || {}).forEach(([key, value]) => {
+    if (key === 'path' || value === undefined) return;
+    if (Array.isArray(value)) {
+      value.forEach((entry) => query.append(key, entry));
+    } else {
+      query.set(key, value);
+    }
+  });
+  const encodedPath = parts.map((part) => encodeURIComponent(part)).join('/');
+  const qs = query.toString();
+  const targetUrl = `${workerBaseUrl.replace(/\/+$/, '')}/api/extract/${encodedPath}${qs ? `?${qs}` : ''}`;
+
+  const headers: Record<string, string> = {
+    Accept: action === 'image-proxy' ? 'image/*,*/*;q=0.8' : 'application/json',
+  };
+  const sharedSecret = process.env.WORKER_SHARED_SECRET?.trim();
+  if (sharedSecret) {
+    headers.Authorization = `Bearer ${sharedSecret}`;
+  }
+
+  try {
+    const upstream = await fetch(targetUrl, {
+      headers,
+      signal: AbortSignal.timeout(action === 'image-proxy' ? 20_000 : 60_000),
+    });
+    const contentType = upstream.headers.get('content-type') || 'application/json';
+    const cacheControl = upstream.headers.get('cache-control');
+    response.setHeader('Content-Type', contentType);
+    if (cacheControl) {
+      response.setHeader('Cache-Control', cacheControl);
+    } else if (upstream.ok && action === 'search') {
+      response.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+    } else if (upstream.ok && action === 'popular') {
+      response.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+    }
+    const payload = Buffer.from(await upstream.arrayBuffer());
+    return response.status(upstream.status).send(payload);
+  } catch (error: unknown) {
+    return response.status(502).json({
+      error: error instanceof Error ? error.message : 'Worker d’extraction injoignable.',
+      workerRelay: true,
+    });
+  }
 }
 
 export default async function handler(request: ApiRequest, response: ApiResponse) {
@@ -67,23 +121,57 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const parts = routeParts(request);
   const action = parts[0] || 'health';
 
+  // Enforce member JWT when private-circle mode is active (except image-proxy
+  // which validates against strict HTTPS provider allowlist, and health).
+  if (action !== 'image-proxy' && action !== 'health') {
+    const authorized = await verifySupabaseMember(request);
+    if (!authorized) {
+      return response.status(401).json({ error: 'Connexion requise pour accéder aux sources d’extraction.' });
+    }
+  }
+
+  // Forward to the dedicated Docker Playwright worker when configured.
+  const workerBaseUrl = process.env.EXTRACTOR_WORKER_URL?.trim();
+  if (workerBaseUrl) {
+    if (action === 'image-proxy') {
+      const target = allowedImageUrl(stringParam(request.query.url));
+      if (!target) return response.status(400).json({ error: 'URL d’image non autorisée.' });
+    }
+    return relayToWorker(workerBaseUrl, parts, request, response);
+  }
+
   if (action === 'health') {
     return response.status(200).json({ status: 'ok', sources: sourceManager.snapshots() });
+  }
+
+  if (action === 'stripstream') {
+    const kind = parts[1];
+    const bookId = parts[2] || '';
+    if ((kind === 'thumbnail' || kind === 'page') && bookId) {
+      try {
+        const pageNum = kind === 'page' ? Number.parseInt(parts[3] || '1', 10) || 1 : undefined;
+        const asset = await fetchStripstreamBinaryAsset(kind, bookId, pageNum);
+        response.setHeader('Content-Type', asset.contentType);
+        response.setHeader('Cache-Control', 'private, max-age=3600');
+        return response.status(asset.status).send(asset.buffer);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Stripstream Librarian injoignable.',
+        });
+      }
+    }
+    return response.status(400).json({ error: 'Route Stripstream invalide.' });
   }
 
   if (action === 'image-proxy') {
     const target = allowedImageUrl(stringParam(request.query.url));
     if (!target) return response.status(400).json({ error: 'URL d’image non autorisée.' });
-    // Some CDNs (verified live: MangaPill's) key hotlink protection to the
-    // *site* that embeds the image, not the image host itself — an
-    // extractor may request a specific Referer via this optional param
-    // instead of the default same-host fallback below.
-    const explicitReferer = stringParam(request.query.referer).trim();
+    const referer = resolveImageReferer(target, stringParam(request.query.referer));
     try {
       const upstream = await fetch(target, {
         headers: {
           Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
-          Referer: explicitReferer || `${target.protocol}//${target.host}/`,
+          Referer: referer,
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36',
         },
         signal: AbortSignal.timeout(15_000),

@@ -22,7 +22,7 @@ const JikanWorkCard = ({ title, coverUrl, catalogId, rank, score, caption }: Jik
   return (
     <Link
       to={to}
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover"
+      className="group relative flex h-full flex-col overflow-hidden rounded-sm border border-white/[0.08] bg-[#1d1a21]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover"
       aria-label={`${catalogId ? 'Lire' : 'Chercher'} ${title}${rank ? `, n°${rank} sur MyAnimeList` : ''}`}
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
@@ -32,18 +32,18 @@ const JikanWorkCard = ({ title, coverUrl, catalogId, rank, score, caption }: Jik
           <span className="absolute left-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-white">#{rank}</span>
         )}
         {typeof score === 'number' && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-manga-gold">
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-manga-gold">
             <Star className="h-3 w-3 fill-current" aria-hidden="true" />
             {score.toFixed(2)}
           </span>
         )}
-        <span className={`absolute bottom-2 left-2 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${catalogId ? 'bg-manga-cyan text-[#061622]' : 'bg-white/15 text-white/80'}`}>
+        <span className={`absolute bottom-2 left-2 rounded px-1.5 py-0.5 text-xs font-bold ${catalogId ? 'bg-manga-cyan text-[#131216]' : 'bg-white/15 text-white/80'}`}>
           {catalogId ? 'Sur Manga Wave' : 'Chercher'}
         </span>
       </div>
       <div className="p-3">
         <p className="line-clamp-2 min-h-10 font-outfit text-sm font-semibold text-white">{title}</p>
-        {caption && <p className="mt-1 line-clamp-1 text-[11px] text-white/55">{caption}</p>}
+        {caption && <p className="mt-1 line-clamp-1 text-xs text-white/65">{caption}</p>}
       </div>
     </Link>
   );

@@ -324,9 +324,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 npx playwright test
 | [Roadmap](./docs/product-roadmap.md) | Évolution fonctionnelle du produit |
 | [Kit vidéo](./video-kit/README.md) | Rough-cut, captures et montage |
 
-Les rapports `MANGA_WAVE_V3_*_REPORT.md` conservent les validations datées de
-chaque incrément. Ils constituent des preuves historiques et non un statut temps
-réel des services externes.
+Les rapports historiques ont été archivés dans [docs/reports/](./docs/reports/) et constituent des preuves datées de chaque incrément (et non un statut temps réel des services externes). Pour déployer le worker Docker Playwright V4, voir [docs/worker-docker-deployment.md](./docs/worker-docker-deployment.md).
 
 ## Licence et contenu tiers
 

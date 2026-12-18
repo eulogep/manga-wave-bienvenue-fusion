@@ -18,7 +18,7 @@ test('installed shell reopens a client route while offline without caching API d
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
 
   await page.goto('/search');
-  await expect(page.getByRole('heading', { name: 'Trouvez votre prochaine lecture', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Trouvez votre prochaine obsession', exact: true })).toBeVisible();
   await expect.poll(async () => page.evaluate(async () => {
     const cacheNames = await caches.keys();
     const requests = (await Promise.all(cacheNames.map(async (name) => (await caches.open(name)).keys()))).flat();
@@ -30,7 +30,7 @@ test('installed shell reopens a client route while offline without caching API d
   try {
     await page.goto('/search');
     await page.waitForTimeout(1_000);
-    await expect(page.getByRole('heading', { name: 'Trouvez votre prochaine lecture', exact: true })).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByRole('heading', { name: 'Trouvez votre prochaine obsession', exact: true })).toBeVisible({ timeout: 5_000 });
     await expect(page).toHaveURL(/\/search$/);
     expect(pageErrors).toEqual([]);
     expect(requestFailures.filter((failure) => failure.includes('/assets/'))).toEqual([]);

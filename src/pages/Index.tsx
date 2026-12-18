@@ -18,9 +18,7 @@ const Index = () => {
       <Header />
       <main>
         {loading ? (
-          // Full viewport height: a shorter placeholder put the footer on screen, then the real
-          // sections pushed it away (0.36 CLS on slow connections).
-          <section className="flex min-h-[100dvh] items-center justify-center bg-[#06101a] text-sm text-[var(--mw-text-secondary)]" aria-live="polite">
+          <section className="flex min-h-[100dvh] items-center justify-center bg-[#131216] text-sm text-[var(--mw-text-secondary)]" aria-live="polite">
             Préparation de Manga Wave…
           </section>
         ) : user ? (
@@ -33,6 +31,7 @@ const Index = () => {
           </>
         ) : (
           <>
+            <ContinueReadingSection hideWhenEmpty />
             <HeroSection />
             <OriginMangaSection />
             <HomeCatalogSections mode="anonymous" />

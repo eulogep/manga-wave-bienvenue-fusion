@@ -25,12 +25,12 @@ test('secondary routes load their own production chunks and remain navigable', a
   });
 
   const routes = [
-    { path: '/auth', heading: 'Bienvenue', chunk: 'Auth-' },
+    { path: '/auth', heading: 'Manga Wave', chunk: 'Auth-' },
     { path: '/search', heading: 'Trouvez votre prochaine obsession', chunk: 'Search-' },
     { path: '/trending', heading: 'Tendances', chunk: 'Trending-' },
     { path: '/ranking', heading: 'Classement', chunk: 'Ranking-' },
     { path: '/random', heading: 'Surprends-moi', chunk: 'Random-' },
-    { path: '/route-inconnue', heading: '404', chunk: 'NotFound-' },
+    { path: '/route-inconnue', heading: 'Cette page s’est perdue entre deux chapitres', chunk: 'NotFound-' },
   ];
 
   for (const route of routes) {

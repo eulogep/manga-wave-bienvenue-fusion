@@ -45,7 +45,7 @@ const SimilarWorksSection = ({ canonicalMangaId, limit = 6 }: SimilarWorksSectio
   return (
     <section aria-labelledby="similar-works-heading" className="mt-10">
       <h2 id="similar-works-heading" className="mb-5 flex items-center gap-2 text-xl font-bold font-outfit text-white">
-        <Sparkles className="h-5 w-5 text-manga-cyan" aria-hidden="true" />
+        <Sparkles className="h-5 w-5 text-manga-electric" aria-hidden="true" />
         Vous aimerez aussi
       </h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -57,7 +57,7 @@ const SimilarWorksSection = ({ canonicalMangaId, limit = 6 }: SimilarWorksSectio
             <div key={work.id} className="group relative">
             <Link
               to={`/manga/${work.id}`}
-              className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover"
+              className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1d1b21]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover"
               aria-label={`Voir ${work.title}${reason ? `. Suggéré pour : ${reason}` : ''}`}
             >
               <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
@@ -68,7 +68,7 @@ const SimilarWorksSection = ({ canonicalMangaId, limit = 6 }: SimilarWorksSectio
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10" />
                 {work.manga_type && (
-                  <span className={`absolute right-2 top-2 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${discoveryTypeBadgeClass(work.manga_type)}`}>
+                  <span className={`absolute right-2 top-2 rounded px-1.5 py-0.5 text-[11px] font-bold first-letter:uppercase ${discoveryTypeBadgeClass(work.manga_type)}`}>
                     {work.manga_type}
                   </span>
                 )}
@@ -77,7 +77,7 @@ const SimilarWorksSection = ({ canonicalMangaId, limit = 6 }: SimilarWorksSectio
                 <p className="line-clamp-2 min-h-10 font-outfit text-sm font-semibold text-white">{work.title}</p>
                 {reason && <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-white/55">{reason}</p>}
                 {work.status && (
-                  <p className="mt-1 text-[10px] text-white/60">{discoveryStatusLabel(work.status)}</p>
+                  <p className="mt-1 text-xs text-white/60">{discoveryStatusLabel(work.status)}</p>
                 )}
               </div>
             </Link>

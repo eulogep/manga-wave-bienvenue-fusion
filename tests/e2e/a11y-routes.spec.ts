@@ -38,6 +38,10 @@ for (const viewport of VIEWPORTS) {
       await page.locator(route.ready).first().waitFor({ timeout: 30_000 });
       // Let lazy sections and images settle so the scan sees the real page.
       await page.waitForTimeout(800);
+      // A card caught halfway through its fade-in has no meaningful contrast.
+      await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'
+        || !Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))
+        || (animation as CSSAnimation).animationName === 'mw-dot-fill'));
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

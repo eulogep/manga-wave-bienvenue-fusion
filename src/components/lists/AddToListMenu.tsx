@@ -72,7 +72,7 @@ const ListItems = ({ lists, memberOf, toggle, canCreate, onCreate, isLoading }: 
   isLoading: boolean;
 }) => (
   <>
-    <DropdownMenuLabel className="text-xs uppercase tracking-wider text-white/50">Mes listes</DropdownMenuLabel>
+    <DropdownMenuLabel className="text-xs first-letter:uppercase text-white/60">Mes listes</DropdownMenuLabel>
     {isLoading && <DropdownMenuItem disabled>Chargement…</DropdownMenuItem>}
     {lists.map((list) => (
       <DropdownMenuCheckboxItem
@@ -122,7 +122,7 @@ const SignedInAddToListMenu = ({ canonicalMangaId, title, variant = 'button', on
         <DropdownMenuSubTrigger>
           <ListPlus className="mr-2 h-3.5 w-3.5" /> Listes{inLists > 0 ? ` (${inLists})` : ''}
         </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="min-w-52 border-white/15 bg-[#0f1520] text-white">{items}</DropdownMenuSubContent>
+        <DropdownMenuSubContent className="min-w-52 border-white/15 bg-[#1d1b21] text-white">{items}</DropdownMenuSubContent>
       </DropdownMenuSub>
     );
   }
@@ -134,14 +134,14 @@ const SignedInAddToListMenu = ({ canonicalMangaId, title, variant = 'button', on
           <Button
             type="button"
             variant={inLists > 0 ? 'secondary' : 'outline'}
-            className={inLists > 0 ? 'border border-manga-cyan/60 bg-manga-cyan/10 text-white hover:bg-manga-cyan/20' : 'border-white/20'}
+            className={inLists > 0 ? 'border border-manga-electric/60 bg-manga-electric/10 text-white hover:bg-manga-electric/20' : 'border-white/20'}
             aria-label={`Gérer les listes de ${title}`}
           >
             <ListPlus className="mr-2 h-4 w-4" aria-hidden="true" />
             {inLists > 0 ? `Dans ${inLists} liste${inLists > 1 ? 's' : ''}` : 'Ajouter à une liste'}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-56 border-white/15 bg-[#0f1520] text-white">{items}</DropdownMenuContent>
+        <DropdownMenuContent align="start" className="min-w-56 border-white/15 bg-[#1d1b21] text-white">{items}</DropdownMenuContent>
       </DropdownMenu>
       <ListNameDialog
         open={createOpen}

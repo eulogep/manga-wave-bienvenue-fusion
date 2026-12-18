@@ -59,7 +59,7 @@ export function NotificationCenter() {
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
             <span
-              className="absolute right-0.5 top-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[var(--mw-accent-coral)] px-1 text-[10px] font-bold leading-none text-[var(--mw-ink-on-coral)] ring-2 ring-[#06101a]"
+              className="absolute right-0.5 top-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[var(--mw-accent-coral)] px-1 text-xs font-bold leading-none text-[#131216] ring-2 ring-[#131216]"
               data-testid="notification-badge"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
@@ -87,7 +87,7 @@ export function NotificationCenter() {
               </Button>
             )}
           </div>
-          <SheetDescription className="text-white/45">
+          <SheetDescription className="text-white/60">
             Les nouveaux chapitres des mangas que vous suivez.
           </SheetDescription>
         </SheetHeader>
@@ -129,20 +129,20 @@ export function NotificationCenter() {
                       {notification.manga.coverImage ? (
                         <img src={notification.manga.coverImage} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <BookOpen className="m-auto h-5 w-5 text-white/30" aria-hidden="true" />
+                        <BookOpen className="m-auto h-5 w-5 text-white/60" aria-hidden="true" />
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="truncate text-sm font-semibold text-white">{notification.manga.title}</span>
                         {!notification.isRead && (
-                          <span className="rounded-full bg-[var(--mw-accent-coral)]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--mw-accent-coral)]">
+                          <span className="rounded-full bg-[var(--mw-accent-coral)]/15 px-2 py-0.5 text-xs font-bold first-letter:uppercase text-[var(--mw-accent-coral)]">
                             Non lue
                           </span>
                         )}
                       </span>
                       <span className="mt-1 block text-sm text-white/65">Nouveau chapitre {notification.chapterNumber}</span>
-                      <span className="mt-1 block text-xs text-white/40">
+                      <span className="mt-1 block text-xs text-white/60">
                         {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true, locale: fr })}
                       </span>
                       {openingId === notification.id && (

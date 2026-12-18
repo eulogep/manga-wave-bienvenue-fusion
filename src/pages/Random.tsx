@@ -3,6 +3,9 @@ import { Dices, RefreshCw, Search } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import type { CSSProperties } from 'react';
+import InkBackdrop from '@/components/InkBackdrop';
+import { moodForGenres } from '@/domain/mangaMood';
 import MangaCover from '@/components/MangaCover';
 import { Button } from '@/components/ui/button';
 import { discoveryStatusLabel } from '@/domain/discoveryPresentation';
@@ -24,6 +27,8 @@ const TYPE_LABELS: Record<string, string> = { manga: 'Manga', manhwa: 'Manhwa', 
 const STATUS_LABELS: Record<string, string> = {
   ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé',
 };
+
+const RESULT_FOCUS = { x: 0.2, y: 0.45 };
 
 const Random = () => {
   useDocumentMetadata(formatDocumentTitle('Manga surprise'));
@@ -57,14 +62,16 @@ const Random = () => {
     choose({ ...filters, [key]: value } as RandomFilters);
   };
 
+  const mood = moodForGenres(selected?.genre);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#080c14] text-white">
+    <div className="min-h-screen flex flex-col bg-[#131216] text-white">
       <Header />
       <main className="flex-1 section-padding py-10 md:py-14" data-testid="random-page">
         <div className="container mx-auto max-w-5xl">
           <header className="mb-8 max-w-2xl">
-            <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">DÉCOUVERTE</p>
-            <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-3">
+            <p className="text-manga-electric font-semibold text-sm mb-2">Découverte</p>
+            <h1 className="font-editorial text-3xl text-white md:text-5xl">
               <span className="glow-text">Surprends-moi</span>
             </h1>
             <p className="text-white/55 text-sm md:text-base">
@@ -74,25 +81,25 @@ const Random = () => {
           </header>
 
           <section aria-label="Filtres de découverte aléatoire" className="mb-8 grid gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <label className="grid gap-2 text-xs font-semibold uppercase tracking-wider text-white/55">
+            <label className="grid gap-2 text-xs font-semibold first-letter:uppercase text-white/55">
               Format
               <select
                 value={filters.type}
                 onChange={(event) => changeFilter('type', event.target.value)}
                 disabled={catalog.isPending}
-                className="min-h-11 rounded-lg border border-white/10 bg-[#101925] px-3 text-sm normal-case tracking-normal text-white focus:outline-none focus:ring-2 focus:ring-[var(--mw-accent-coral)]"
+                className="min-h-11 rounded-lg border border-white/10 bg-[#1d1b21] px-3 text-sm normal-case tracking-normal text-white focus:outline-none focus:ring-2 focus:ring-[var(--mw-accent-coral)]"
                 aria-label="Filtrer le tirage par format"
               >
                 {randomTypes.map((type) => <option key={type || 'all'} value={type}>{type ? TYPE_LABELS[type] : 'Tous les formats'}</option>)}
               </select>
             </label>
-            <label className="grid gap-2 text-xs font-semibold uppercase tracking-wider text-white/55">
+            <label className="grid gap-2 text-xs font-semibold first-letter:uppercase text-white/55">
               Statut
               <select
                 value={filters.status}
                 onChange={(event) => changeFilter('status', event.target.value)}
                 disabled={catalog.isPending}
-                className="min-h-11 rounded-lg border border-white/10 bg-[#101925] px-3 text-sm normal-case tracking-normal text-white focus:outline-none focus:ring-2 focus:ring-[var(--mw-accent-coral)]"
+                className="min-h-11 rounded-lg border border-white/10 bg-[#1d1b21] px-3 text-sm normal-case tracking-normal text-white focus:outline-none focus:ring-2 focus:ring-[var(--mw-accent-coral)]"
                 aria-label="Filtrer le tirage par statut"
               >
                 {randomStatuses.map((status) => <option key={status || 'all'} value={status}>{status ? STATUS_LABELS[status] : 'Tous les statuts'}</option>)}
@@ -102,7 +109,7 @@ const Random = () => {
               type="button"
               onClick={() => choose(filters)}
               disabled={catalog.isPending || eligible.length < 2}
-              className="min-h-11 gap-2 bg-[var(--mw-accent-coral)] text-[var(--mw-ink-on-coral)] hover:bg-[#ff6671]"
+              className="min-h-11 gap-2 bg-[var(--mw-accent-coral)] text-[#131216] hover:bg-[#ff6b55]"
               data-testid="random-reroll"
             >
               <Dices className="h-4 w-4" aria-hidden="true" /> Une autre
@@ -120,25 +127,26 @@ const Random = () => {
               <Button onClick={() => catalog.refetch()} disabled={catalog.isFetching}>Réessayer</Button>
             </div>
           ) : selected ? (
-            <article className="grid overflow-hidden rounded-3xl border border-white/[0.1] bg-[#0d1622] shadow-[0_28px_80px_-36px_rgba(0,0,0,0.9)] md:grid-cols-[minmax(260px,0.72fr)_1.28fr]" data-testid={`random-result-${selected.id}`}>
-              <div className="relative min-h-[420px] bg-[#101925]">
+            <article className="relative isolate grid overflow-hidden text-[#131216] md:grid-cols-[minmax(260px,0.72fr)_1.28fr]" style={{ '--pulp': mood.paper } as CSSProperties} data-testid={`random-result-${selected.id}`}>
+              <InkBackdrop mood={mood.key} focus={RESULT_FOCUS} layoutKey="result" />
+              <div className="relative min-h-[420px] border-[5px] border-[#131216] bg-[#131216]">
                 <MangaCover src={selected.cover_image} alt={`Couverture de ${selected.title}`} className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d1622] via-transparent to-black/10 md:bg-gradient-to-r md:from-transparent md:to-[#0d1622]/20" />
               </div>
-              <div className="flex flex-col justify-center p-7 md:p-10">
+              <div className="flex flex-col justify-center p-6 pb-16 md:p-12" data-quiet>
                 <div className="mb-5 flex flex-wrap gap-2">
-                  {selected.manga_type && TYPE_LABELS[selected.manga_type] ? <span className="rounded-full bg-manga-cyan/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-manga-cyan">{TYPE_LABELS[selected.manga_type]}</span> : null}
-                  <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/65">{discoveryStatusLabel(selected.status)}</span>
+                  {selected.manga_type && TYPE_LABELS[selected.manga_type] ? <span className="bg-[#131216] px-3 py-1 text-sm font-bold text-[#f7f5f2]">{TYPE_LABELS[selected.manga_type]}</span> : null}
+                  <span className="border-2 border-[#131216] px-3 py-0.5 text-sm font-bold">{discoveryStatusLabel(selected.status)}</span>
                 </div>
-                <h2 className="font-japanese text-3xl font-bold leading-tight md:text-5xl">{selected.title}</h2>
-                <p className="mt-3 text-sm text-white/50">{selected.author || 'Auteur non renseigné'}</p>
-                {selected.genre?.length ? <p className="mt-5 text-sm leading-7 text-white/65">{selected.genre.slice(0, 6).map(genreLabel).join(' · ')}</p> : null}
-                <p className="mt-8 text-xs uppercase tracking-widest text-white/60">1 œuvre parmi {eligible.length}</p>
+                <h2 className={`font-editorial ${selected.title.length > 30 ? 'text-2xl md:text-3xl' : 'text-3xl md:text-5xl'}`}>{selected.title}</h2>
+                <p className="mt-3 text-base">{selected.author || 'Auteur non renseigné'}</p>
+                {selected.genre?.length ? <p className="mt-5 text-base font-medium leading-7">{selected.genre.slice(0, 6).map(genreLabel).join(' · ')}</p> : null}
+                <p className="mt-5 text-base font-bold"><span lang="ja" aria-hidden="true">{mood.kana}</span> {mood.romaji} : {mood.gloss}</p>
+                <p className="mt-6 text-sm">1 œuvre parmi {eligible.length}</p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <Button asChild className="min-h-11 bg-white text-[#08111b] hover:bg-white/90">
+                  <Button asChild className="min-h-11 bg-[#131216] font-bold text-[#f7f5f2] hover:bg-[#ff4b33] hover:text-[#131216]">
                     <Link to={`/manga/${selected.id}`}>Découvrir cette œuvre</Link>
                   </Button>
-                  <Button variant="outline" onClick={() => choose(filters)} disabled={eligible.length < 2} className="min-h-11 gap-2 border-white/15 bg-transparent text-white hover:bg-white/[0.06] hover:text-white">
+                  <Button variant="outline" onClick={() => choose(filters)} disabled={eligible.length < 2} className="min-h-11 gap-2 border-[3px] border-[#131216] bg-[var(--pulp)] font-bold text-[#131216] hover:bg-[#131216] hover:text-[#f7f5f2]">
                     <Dices className="h-4 w-4" aria-hidden="true" /> Relancer la vague
                   </Button>
                 </div>
@@ -146,9 +154,9 @@ const Random = () => {
             </article>
           ) : (
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-10 text-center">
-              <Search className="mx-auto mb-3 h-8 w-8 text-white/30" aria-hidden="true" />
+              <Search className="mx-auto mb-3 h-8 w-8 text-white/60" aria-hidden="true" />
               <h2 className="text-xl font-bold">Aucune œuvre pour ces filtres</h2>
-              <p className="mt-2 text-sm text-white/50">Élargissez le format ou le statut pour reprendre le tirage.</p>
+              <p className="mt-2 text-sm text-white/60">Élargissez le format ou le statut pour reprendre le tirage.</p>
               <Button variant="outline" onClick={() => choose({ type: '', status: '' })} className="mt-5 min-h-11 border-white/15 bg-transparent text-white hover:bg-white/[0.06] hover:text-white">Réinitialiser les filtres</Button>
             </div>
           )}

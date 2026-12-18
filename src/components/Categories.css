@@ -1,0 +1,5 @@
+.mw-genre-tone{position:absolute;inset:-14px;z-index:-1;overflow:hidden;-webkit-mask-image:linear-gradient(215deg,#000,transparent 60%);mask-image:linear-gradient(215deg,#000,transparent 60%);opacity:.5}
+.mw-genre-tone:before{content:'';position:absolute;inset:-28px;background:radial-gradient(circle,var(--mw-ink) 2px,transparent 2.5px) 0 0/10px 10px}
+.mw-genre-kana{position:absolute;z-index:-1;top:10px;right:12px;font:400 clamp(34px,3.7vw,54px)/1 'Dela Gothic One',sans-serif;color:var(--mw-text-primary);-webkit-text-stroke:7px var(--mw-ink);paint-order:stroke fill;transform:rotate(-7deg);transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+@media(hover:hover){.group:hover>.mw-genre-kana{transform:rotate(-11deg) scale(1.18) translateX(-12px)}.group:hover>.mw-genre-tone:before{animation:mw-tone-drift 1.2s linear infinite}}
+@keyframes mw-tone-drift{to{transform:translate(-10px,10px)}}

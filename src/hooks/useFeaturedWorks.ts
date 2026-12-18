@@ -5,11 +5,13 @@ import { useTrendingRows, toTrendingResults } from '@/hooks/useTrending';
 import type { SearchWork } from '@/domain/canonicalSearch';
 import { FEATURED_LIMIT, selectFeaturedWorks } from '@/domain/featuredManga';
 import { normalizeWorkMetadata } from '@/domain/genres';
+import { pickVariedMoods } from '@/domain/mangaMood';
 import { assessTrendingConfidence } from '@/domain/trending';
 
 const COLUMNS = 'id,title,aliases,author,genre,manga_type,status,cover_image,rating,views,created_at,content_rating';
-/** Spare rows so works that fail selectFeaturedWorks' checks never leave the hero short. */
-const RECENT_CANDIDATES = FEATURED_LIMIT + 5;
+/** Wide enough to find seven different moods, small enough to keep the hero's first paint fast. */
+const POOL = 40;
+const RECENT_CANDIDATES = POOL + 8;
 
 /**
  * Hero selection without the full canonical catalogue: it reads only trending ids and the most
@@ -31,7 +33,7 @@ export function useFeaturedWorks() {
     queryFn: async (): Promise<SearchWork[]> => {
       const recent = supabase.from('mangas').select(COLUMNS)
         .not('cover_image', 'is', null)
-        .or('content_rating.is.null,content_rating.neq.erotica')
+        .or('content_rating.is.null,content_rating.not.in.(erotica,suggestive)')
         .order('created_at', { ascending: false })
         .order('id', { ascending: true })
         .limit(RECENT_CANDIDATES);
@@ -45,7 +47,11 @@ export function useFeaturedWorks() {
     },
   });
 
-  const items = useMemo(() => selectFeaturedWorks(candidates.data || [], trendingIds), [candidates.data, trendingIds]);
+  const items = useMemo(() => pickVariedMoods(
+    // The shop window stays suitable for anyone, then shows one mood after another.
+    selectFeaturedWorks((candidates.data || []).filter((work) => work.content_rating !== 'suggestive'), trendingIds, POOL),
+    FEATURED_LIMIT,
+  ), [candidates.data, trendingIds]);
 
   return {
     items,

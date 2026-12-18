@@ -1,0 +1,7 @@
+node_modules
+dist
+.playwright_user_data
+*.log
+.env
+.env.*
+scantrad-cookies.json

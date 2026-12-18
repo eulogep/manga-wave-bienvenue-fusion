@@ -36,7 +36,7 @@ const HorizontalRail = ({ label, children }: Props) => {
     node.scrollBy({ left: direction * node.clientWidth * 0.9, behavior: reduce ? 'auto' : 'smooth' });
   };
 
-  const button = 'mw-rail-arrow absolute top-[38%] z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0b1722]/90 text-white shadow-lg backdrop-blur md:flex';
+  const button = 'mw-rail-arrow absolute top-[38%] z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-sm border border-white/15 bg-[#131216]/90 text-white shadow-lg backdrop-blur md:flex';
 
   return (
     <div className="group/rail relative">

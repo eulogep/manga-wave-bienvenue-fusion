@@ -28,7 +28,8 @@ export function formatDocumentDescription(value: string | null | undefined): str
 
 export function formatChapterLabel(chapterNumber: string | null | undefined): string | null {
   const number = collapseWhitespace(chapterNumber || '');
-  return number ? `Chapitre ${number}` : null;
+  if (!number) return null;
+  return /^\p{L}/u.test(number) ? number : `Chapitre ${number}`;
 }
 
 /** Resolves only public HTTP(S) URLs so metadata never accepts executable schemes. */

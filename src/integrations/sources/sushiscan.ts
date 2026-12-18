@@ -11,7 +11,7 @@ export class SushiScanSource implements MangaSource {
   public readonly id = 'sushiscan' as const;
   public readonly name = 'Sushi-Scan';
   public readonly displayName = 'Sushi-Scan (FR)';
-  public readonly baseUrl = 'https://sushiscan.fr';
+  public readonly baseUrl = 'https://sushiscan.net';
   public readonly lang = 'fr';
   public readonly hasDirectPages = true;
   public readonly supportsSearch = true;

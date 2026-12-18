@@ -7,6 +7,19 @@ import { sentryVitePlugin } from '@sentry/bundler-plugins/vite';
 const mangaDexUserAgent =
   'MangaWave/0.1 (development contact: github.com/eulogep/manga-wave-bienvenue-fusion)';
 
+function manualChunks(id: string): string | undefined {
+  if (!id.includes('node_modules')) return undefined;
+  if (id.includes('/recharts/') || id.includes('/d3-')) return 'vendor-charts';
+  if (id.includes('/@supabase/')) return 'vendor-supabase';
+  if (id.includes('/@radix-ui/')) return 'vendor-radix';
+  if (id.includes('/@tanstack/')) return 'vendor-query';
+  if (id.includes('/lucide-react/')) return 'vendor-icons';
+  if (id.includes('/react-router') || id.includes('/react-dom/') || id.includes('/react/')) {
+    return 'vendor-react';
+  }
+  return undefined;
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
@@ -22,7 +35,11 @@ export default defineConfig(({ mode }) => {
     'import.meta.env.VITE_SENTRY_RELEASE': JSON.stringify(sentryRelease),
     'import.meta.env.VITE_SENTRY_ENVIRONMENT': JSON.stringify(sentryEnvironment),
   },
-  build: { modulePreload: false, sourcemap: uploadSourceMaps ? 'hidden' : false },
+  build: {
+    modulePreload: false,
+    sourcemap: uploadSourceMaps ? 'hidden' : false,
+    rollupOptions: { output: { manualChunks } },
+  },
   server: {
     host: '::',
     port: 8080,

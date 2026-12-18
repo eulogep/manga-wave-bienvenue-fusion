@@ -16,9 +16,9 @@ export function discoveryStatusLabel(status: string | null | undefined): string 
   return DISCOVERY_STATUS_LABELS[status] || status;
 }
 
-/** manga (purple) / manhwa (sky) / manhua (amber) — the T-3020/T-3021 convention. */
+/** manga (rose) / manhwa (bleu) / manhua (vert) pulp papers, ink text: readable over any cover. */
 export function discoveryTypeBadgeClass(type: string | null | undefined): string {
-  if (type === 'manhwa') return 'bg-sky-500/20 text-sky-300';
-  if (type === 'manhua') return 'bg-amber-500/20 text-amber-300';
-  return 'bg-purple-500/20 text-purple-300';
+  if (type === 'manhwa') return 'bg-[#a5d3f2] text-[#131216]';
+  if (type === 'manhua') return 'bg-[#a9dfb8] text-[#131216]';
+  return 'bg-[#ffb7c5] text-[#131216]';
 }

@@ -18,14 +18,14 @@ const HomeCollectionsSection = () => {
   if (collections.length === 0) return null;
 
   return (
-    <section className="bg-[#06101a] py-14 section-padding" aria-labelledby="home-collections-title">
+    <section className="bg-[#131216] py-14 section-padding" aria-labelledby="home-collections-title">
       <div className="container mx-auto">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-coral)]">Sélections</p>
-            <h2 id="home-collections-title" className="font-editorial text-3xl uppercase text-white md:text-4xl">Collections du moment</h2>
+            <p className="mb-2 text-sm font-bold text-[var(--mw-accent-coral)]">Sélections</p>
+            <h2 id="home-collections-title" className="font-editorial text-3xl text-white md:text-4xl">Collections du moment</h2>
           </div>
-          <Link to="/collections" className="text-xs font-semibold uppercase tracking-wider text-manga-cyan hover:underline">
+          <Link to="/collections" className="text-xs font-semibold first-letter:uppercase text-manga-electric hover:underline">
             Toutes les collections →
           </Link>
         </div>

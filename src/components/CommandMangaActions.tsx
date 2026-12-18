@@ -47,7 +47,7 @@ const SignedInActions = ({ mangaId, title, onDone }: { mangaId: number; title: s
           className={itemClass}
           data-testid="command-manga-to-read"
         >
-          {inToRead ? <ListMinus className="h-4 w-4 text-white/60 shrink-0" /> : <ListPlus className="h-4 w-4 text-manga-cyan shrink-0" />}
+          {inToRead ? <ListMinus className="h-4 w-4 text-white/60 shrink-0" /> : <ListPlus className="h-4 w-4 text-manga-electric shrink-0" />}
           <span className="text-sm font-medium">{inToRead ? `Retirer de « ${toRead.name} »` : `Ajouter à « ${toRead.name} »`}</span>
         </CommandItem>
       )}
@@ -73,7 +73,7 @@ export const CommandMangaActions = ({ mangaId, title, onDone }: { mangaId: numbe
 
   return (
     <>
-      <CommandGroup heading={`Ce manga · ${title}`} className="text-white/40">
+      <CommandGroup heading={`Ce manga · ${title}`} className="text-white/60">
         {user && <SignedInActions mangaId={mangaId} title={title} onDone={onDone} />}
         <CommandItem value="manga-copy-link" onSelect={() => void copyLink()} className={itemClass} data-testid="command-manga-copy-link">
           <Link2 className="h-4 w-4 text-white/60 shrink-0" />

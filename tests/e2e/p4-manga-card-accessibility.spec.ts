@@ -10,7 +10,7 @@ test('manga cards keep the full-card link without nested interactive content', a
 
   const firstCard = cards.first();
   await expect(firstCard.getByRole('link', { name: /^Ouvrir la fiche de / })).toHaveCount(1);
-  await expect(firstCard.getByRole('link', { name: /^Découvrir / })).toHaveCount(1);
+  await expect(firstCard.getByRole('link', { name: /^Lire .* maintenant$/ })).toHaveCount(1);
   await expect(firstCard.getByRole('button', { name: /favoris$/ })).toHaveCount(1);
 });
 

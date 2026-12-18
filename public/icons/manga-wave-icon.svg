@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Manga Wave">
-  <rect width="512" height="512" fill="#06101a"/>
-  <circle cx="256" cy="256" r="174" fill="none" stroke="#ff4d5a" stroke-width="20"/>
-  <path d="M142 304c52-111 105-111 157-43 27 36 55 37 82-17-18 94-104 137-174 94-28-17-46-27-65-34Z" fill="#ff4d5a"/>
-  <path d="M158 236c62-69 124-60 180 0" fill="none" stroke="#ff818a" stroke-linecap="round" stroke-width="18"/>
+  <rect width="512" height="512" fill="#ffb7c5"/>
+  <g transform="translate(96 96) scale(8)">
+    <path d="M0 0h40v31L31 40H0Z" fill="#ff4b33"/>
+    <path d="M0 29C5 13 17 5 27 10c6 3 7 10 2 12-4 1-7-2-5-5-6-1-9 8-3 12 5 4 13 2 19-3v5l-9 9H0Z" fill="#131216"/>
+    <path d="M4 33c5 3 10 3 14 1" stroke="#f7f5f2" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>
 </svg>

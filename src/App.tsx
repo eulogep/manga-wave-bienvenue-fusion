@@ -9,6 +9,7 @@ import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CommandSearchProvider, useCommandSearch } from "@/hooks/useCommandSearch";
 import Index from "./pages/Index";
+import ReadingDock from "@/components/ReadingDock";
 
 const CommandSearchDialog = lazy(() => import("@/components/CommandSearchDialog").then((module) => ({ default: module.CommandSearchDialog })));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -23,6 +24,9 @@ const Collections = lazy(() => import("./pages/Collections"));
 const Collection = lazy(() => import("./pages/Collection"));
 const Stats = lazy(() => import("./pages/Stats"));
 const ForYou = lazy(() => import("./pages/ForYou"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const Clubs = lazy(() => import("./pages/Clubs"));
+const Quests = lazy(() => import("./pages/Quests"));
 const Reader = lazy(() => import("./pages/Reader"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -81,6 +85,9 @@ const App = () => (
                 <Route path="/history" element={<History />} />
                 <Route path="/stats" element={<Stats />} />
                 <Route path="/pour-toi" element={<ForYou />} />
+                <Route path="/calendar" element={<Calendar />} />
+                <Route path="/clubs" element={<Clubs />} />
+                <Route path="/quests" element={<Quests />} />
                 <Route path="/library" element={<Library />} />
                 <Route path="/trending" element={<Trending />} />
                 <Route path="/ranking" element={<Ranking />} />
@@ -92,6 +99,7 @@ const App = () => (
               </Routes>
               </RouteFade>
             </Suspense>
+            <ReadingDock />
           </CommandSearchProvider>
         </BrowserRouter>
       </TooltipProvider>

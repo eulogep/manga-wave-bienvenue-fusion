@@ -26,13 +26,13 @@ const JikanTopSection = ({ limit = 24 }: { limit?: number }) => {
     <section aria-labelledby="jikan-top-heading" className="mt-14">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 id="jikan-top-heading" className="flex items-center gap-2 text-xl md:text-2xl font-bold font-outfit text-white">
+          <h2 id="jikan-top-heading" className="flex items-center gap-2 font-editorial text-2xl md:text-2xl text-white">
             <Globe2 className="h-5 w-5 text-manga-cyan" aria-hidden="true" />
             Top MyAnimeList
           </h2>
-          <p className="mt-1 text-xs text-white/50">Classement mondial de MyAnimeList, fourni par l’API Jikan.</p>
+          <p className="mt-1 text-xs text-white/65">Classement mondial de MyAnimeList, fourni par l’API Jikan.</p>
         </div>
-        <div role="tablist" aria-label="Classement MyAnimeList" className="flex flex-wrap items-center gap-1 self-start rounded-lg border border-white/[0.08] bg-white/[0.05] p-1">
+        <div role="tablist" aria-label="Classement MyAnimeList" className="flex flex-wrap items-center gap-1 self-start rounded-sm border border-white/[0.08] bg-white/[0.05] p-1">
           {jikanTopFilters.map((option) => (
             <button
               key={option}
@@ -40,7 +40,7 @@ const JikanTopSection = ({ limit = 24 }: { limit?: number }) => {
               role="tab"
               aria-selected={filter === option}
               onClick={() => setFilter(option)}
-              className={`min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${filter === option ? 'bg-manga-purple text-[#061622]' : 'text-white/60 hover:text-white'}`}
+              className={`min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${filter === option ? 'bg-manga-purple text-[#131216]' : 'text-white/60 hover:text-white'}`}
             >
               {jikanTopFilterLabels[option]}
             </button>
@@ -50,7 +50,7 @@ const JikanTopSection = ({ limit = 24 }: { limit?: number }) => {
 
       {top.isLoading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" aria-busy="true">
-          {Array.from({ length: 12 }, (_, index) => <div key={index} className="aspect-[3/4] animate-pulse rounded-2xl bg-white/[0.05]" />)}
+          {Array.from({ length: 12 }, (_, index) => <div key={index} className="aspect-[3/4] animate-pulse rounded-sm bg-white/[0.05]" />)}
         </div>
       ) : top.isError ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
@@ -59,7 +59,7 @@ const JikanTopSection = ({ limit = 24 }: { limit?: number }) => {
             type="button"
             onClick={() => top.refetch()}
             disabled={top.isFetching}
-            className="rounded-lg bg-manga-purple px-4 py-2 text-sm font-semibold text-[#061622] disabled:opacity-50"
+            className="rounded-lg bg-manga-purple px-4 py-2 text-sm font-semibold text-[#131216] disabled:opacity-50"
           >
             Réessayer
           </button>

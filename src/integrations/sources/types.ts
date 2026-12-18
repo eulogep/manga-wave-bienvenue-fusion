@@ -8,6 +8,8 @@ export type SourceType =
   | 'sushiscan'
   | 'mangakatana'
   | 'comick'
+  | 'comicksource'
+  | 'stripstream'
   | 'shikimori'
   | 'kitsu'
   | 'anilist'

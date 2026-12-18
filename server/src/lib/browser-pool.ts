@@ -46,19 +46,35 @@ let closePromise: Promise<void> | null = null;
 const execFileAsync = promisify(execFile);
 
 function getLocalExecutable(): string | undefined {
-  const windowsCandidates = [
-    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  ].filter((value): value is string => Boolean(value));
+  const configured = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
+  if (configured && existsSync(configured)) {
+    return configured;
+  }
 
   if (process.platform === 'win32') {
+    const windowsCandidates = [
+      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+      'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+      'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    ];
     return windowsCandidates.find((candidate) => existsSync(candidate));
   }
   if (process.platform === 'darwin') {
-    return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || chromium.executablePath();
+    return chromium.executablePath();
+  }
+  const linuxCandidates = [
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+  ];
+  const systemLinux = linuxCandidates.find((candidate) => existsSync(candidate));
+  if (systemLinux) return systemLinux;
+  try {
+    const bundled = chromium.executablePath();
+    if (bundled && existsSync(bundled)) return bundled;
+  } catch {
+    // Fall back to @sparticuz/chromium in serverless environments.
   }
   return undefined;
 }

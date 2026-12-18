@@ -52,7 +52,7 @@ export function useFollows() {
   });
 }
 
-export function useCanonicalFollow(canonicalMangaId?: number) {
+export function useCanonicalFollow(canonicalMangaId?: number | null) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const followsQuery = useFollows();
@@ -130,9 +130,9 @@ export function useCanonicalMangaId(
   return useQuery({
     queryKey: ['canonical-follow-identity', canonicalMangaId, sourceId, sourceMangaId],
     enabled: canonicalMangaId === undefined && Boolean(sourceId && sourceMangaId),
-    queryFn: async (): Promise<number | undefined> => {
+    queryFn: async (): Promise<number | null> => {
       if (canonicalMangaId !== undefined) return canonicalMangaId;
-      if (!sourceId || !sourceMangaId) return undefined;
+      if (!sourceId || !sourceMangaId) return null;
       const { data, error } = await supabase
         .from('manga_source_mappings')
         .select('manga_id')
@@ -140,7 +140,7 @@ export function useCanonicalMangaId(
         .eq('source_manga_id', sourceMangaId)
         .maybeSingle();
       if (error) throw error;
-      return data?.manga_id;
+      return data?.manga_id ?? null;
     },
     initialData: canonicalMangaId,
     staleTime: 5 * 60_000,

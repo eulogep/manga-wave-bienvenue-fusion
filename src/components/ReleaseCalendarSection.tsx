@@ -36,12 +36,12 @@ const ReleaseCalendarSection = () => {
   const visible = selected.entries.slice(0, MAX_PER_DAY);
 
   return (
-    <section className="bg-[#06101a] py-12 section-padding" aria-labelledby="release-calendar-title">
+    <section className="bg-[#131216] py-12 section-padding" aria-labelledby="release-calendar-title">
       <Reveal className="container mx-auto">
         <div className="mb-6 border-b border-[var(--mw-border)] pb-5 md:flex md:items-end md:justify-between md:gap-8">
           <div>
-            <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--mw-accent-blue)]"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Cette semaine</p>
-            <h2 id="release-calendar-title" className="font-editorial text-3xl uppercase text-white md:text-4xl">Calendrier des sorties</h2>
+            <p className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--mw-accent-blue)]"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Cette semaine</p>
+            <h2 id="release-calendar-title" className="font-editorial text-3xl text-white md:text-4xl">Calendrier des sorties</h2>
           </div>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--mw-text-secondary)] md:mt-0 md:text-right">Les séries mises à jour jour par jour, des plus récentes aux plus anciennes.</p>
         </div>
@@ -60,8 +60,8 @@ const ReleaseCalendarSection = () => {
                 onClick={() => setSelectedKey(day.key)}
                 className={`flex min-h-11 shrink-0 flex-col items-start border px-4 py-2 text-left ${active ? 'border-[var(--mw-accent-coral)] text-white' : 'border-[var(--mw-border)] text-[var(--mw-text-secondary)] hover:text-white'}`}
               >
-                <span className="text-xs font-semibold uppercase">{calendarDayLabel(day)}</span>
-                <span className="text-[11px]">{day.entries.length} série{day.entries.length > 1 ? 's' : ''}</span>
+                <span className="text-xs font-semibold">{calendarDayLabel(day)}</span>
+                <span className="text-xs">{day.entries.length} série{day.entries.length > 1 ? 's' : ''}</span>
               </button>
             );
           })}
@@ -74,7 +74,7 @@ const ReleaseCalendarSection = () => {
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((manga) => (
-                <li key={manga.id}>
+                <li key={manga.id} className="min-w-0">
                   <Link to={`/manga/${manga.id}`} className="flex min-w-0 items-center gap-3 border border-[var(--mw-border)] bg-[var(--mw-surface)] p-2 transition-colors hover:bg-[var(--mw-elevated)]">
                     <span className="h-16 w-12 shrink-0 overflow-hidden">
                       <MangaCover src={manga.cover_image} alt="" className="h-full w-full object-cover" deferProxy />
@@ -92,7 +92,7 @@ const ReleaseCalendarSection = () => {
           )}
           {selected.entries.length > MAX_PER_DAY && (
             <p className="mt-4 text-right">
-              <Link to="/search?browse=1&sort=recent" className="text-xs font-semibold uppercase tracking-wider text-manga-cyan hover:underline">
+              <Link to="/search?browse=1&sort=recent" className="text-xs font-semibold text-manga-cyan hover:underline">
                 {selected.entries.length - MAX_PER_DAY} autres mises à jour · parcourir le catalogue →
               </Link>
             </p>

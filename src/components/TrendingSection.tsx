@@ -46,8 +46,8 @@ const TrendingSection = ({ limit, title = 'Tendances' }: TrendingSectionProps) =
         </div>
       ) : visible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-10 px-6 text-center">
-          <TrendingUp className="h-8 w-8 text-white/30 mx-auto mb-3" aria-hidden="true" />
-          <p className="text-sm text-white/50 max-w-sm mx-auto">{EMPTY_COPY}</p>
+          <TrendingUp className="h-8 w-8 text-white/60 mx-auto mb-3" aria-hidden="true" />
+          <p className="text-sm text-white/60 max-w-sm mx-auto">{EMPTY_COPY}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -55,7 +55,7 @@ const TrendingSection = ({ limit, title = 'Tendances' }: TrendingSectionProps) =
             <Link
               key={item.canonicalMangaId}
               to={`/manga/${item.canonicalMangaId}`}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1520]/80 shadow-card transition-all duration-300 hover:border-manga-purple/40 hover:shadow-card-hover"
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1d1b21]/80 shadow-card transition-all duration-300 hover:border-manga-coral/40 hover:shadow-card-hover"
               aria-label={`#${item.rank} ${item.work.title}, ${item.label}`}
             >
               <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
@@ -69,7 +69,7 @@ const TrendingSection = ({ limit, title = 'Tendances' }: TrendingSectionProps) =
                   #{item.rank}
                 </span>
                 {item.work.manga_type && (
-                  <span className={`absolute right-2 top-2 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${discoveryTypeBadgeClass(item.work.manga_type)}`}>
+                  <span className={`absolute right-2 top-2 rounded px-1.5 py-0.5 text-[11px] font-bold first-letter:uppercase ${discoveryTypeBadgeClass(item.work.manga_type)}`}>
                     {item.work.manga_type}
                   </span>
                 )}
@@ -77,9 +77,9 @@ const TrendingSection = ({ limit, title = 'Tendances' }: TrendingSectionProps) =
               <div className="p-3">
                 <p className="line-clamp-2 min-h-10 font-outfit text-sm font-semibold text-white">{item.work.title}</p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--mw-accent-coral)]">{item.label}</span>
+                  <span className="text-xs font-bold first-letter:uppercase text-[var(--mw-accent-coral)]">{item.label}</span>
                   {item.work.status && (
-                    <span className="text-[10px] text-white/70">{discoveryStatusLabel(item.work.status)}</span>
+                    <span className="text-xs text-white/70">{discoveryStatusLabel(item.work.status)}</span>
                   )}
                 </div>
               </div>

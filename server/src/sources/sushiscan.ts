@@ -1,6 +1,6 @@
 import type { Chapter, MangaDetail, SearchResult, SourceExtractor } from '../lib/extractor-types.js';
 import { providerHttp } from '../lib/provider-http.js';
-import { decodeSushiScanHtml, parseSushiScanCards } from '../lib/sushiscan-parser.js';
+import { decodeSushiScanHtml, parseSushiScanCards, parseSushiScanChapterRows, SUSHISCAN_BASE as BASE } from '../lib/sushiscan-parser.js';
 
 // Sushi-Scan: a French Madara/WordPress scan site (same underlying CMS as
 // the existing "crunchyscan" extractor, which actually targets LelManga —
@@ -16,8 +16,6 @@ import { decodeSushiScanHtml, parseSushiScanCards } from '../lib/sushiscan-parse
 // genre tags (see src/integrations/sources/sushiscan.ts) rather than left
 // unmarked. This extractor itself only extracts what the site publishes;
 // it does not filter.
-const BASE = 'https://sushiscan.fr';
-
 async function getHtml(path: string): Promise<string> {
   return providerHttp.getText(`${BASE}${path}`, {
     headers: {
@@ -26,32 +24,27 @@ async function getHtml(path: string): Promise<string> {
   });
 }
 
+// Covers and pages are only served to requests that name the site as origin.
+const viaProxy = (url: string): string =>
+  `/api/extract/image-proxy?url=${encodeURIComponent(url)}&referer=${encodeURIComponent(`${BASE}/`)}`;
+
+const parseCards = (html: string, limit?: number): SearchResult[] =>
+  parseSushiScanCards(html, limit).map((card) => ({ ...card, coverUrl: viaProxy(card.coverUrl) }));
+
 function firstMatch(html: string, pattern: RegExp): string | null {
   const value = html.match(pattern)?.[1];
   return value ? decodeSushiScanHtml(value) : null;
 }
 
 function parseChapters(html: string): Chapter[] {
-  const chapters: Chapter[] = [];
-  const seen = new Set<string>();
-  const pattern = /<li[^>]+data-num="([^"]+)"[^>]*>([\s\S]*?)<\/li>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(html))) {
-    const [, rawNumber, block] = match;
-    if (rawNumber === '{{number}}') continue; // Vue/Handlebars template row, not a real chapter.
-    const chapterSlug = block.match(/href="https?:\/\/(?:www\.)?sushiscan\.fr\/([^"/]+)\/"/i)?.[1];
-    if (!chapterSlug || seen.has(chapterSlug)) continue;
-    seen.add(chapterSlug);
-    chapters.push({
-      id: chapterSlug,
-      chapterNumber: decodeSushiScanHtml(rawNumber),
-      title: null,
-      date: firstMatch(block, /class="chapterdate"[^>]*>([\s\S]*?)<\/(?:span|i)>/i) || '',
-      language: 'fr',
-      url: `${BASE}/${chapterSlug}/`,
-    });
-  }
-  return chapters;
+  return parseSushiScanChapterRows(html).map(({ slug, number, block }) => ({
+    id: slug,
+    chapterNumber: number,
+    title: null,
+    date: firstMatch(block, /class="chapterdate"[^>]*>([\s\S]*?)<\/(?:span|i)>/i) || '',
+    language: 'fr',
+    url: `${BASE}/${slug}/`,
+  }));
 }
 
 function parseGenres(html: string): string[] {
@@ -82,11 +75,11 @@ export const sushiScanExtractor: SourceExtractor = {
   name: 'Sushi-Scan (VF)',
 
   async search(query: string): Promise<SearchResult[]> {
-    return parseSushiScanCards(await getHtml(`/?s=${encodeURIComponent(query)}&post_type=wp-manga`));
+    return parseCards(await getHtml(`/?s=${encodeURIComponent(query)}&post_type=wp-manga`));
   },
 
   async getPopular(): Promise<SearchResult[]> {
-    return parseSushiScanCards(await getHtml('/'), 24);
+    return parseCards(await getHtml('/'), 24);
   },
 
   async getDetail(idOrSlug: string): Promise<MangaDetail> {
@@ -99,8 +92,8 @@ export const sushiScanExtractor: SourceExtractor = {
     return {
       id,
       title,
-      coverUrl,
-      author: null,
+      coverUrl: coverUrl ? viaProxy(coverUrl) : null,
+      author: firstMatch(html, /<td>Auteur<\/td>\s*<td>([^<]+)<\/td>/i),
       status: status.toLowerCase().includes('cours') ? 'ongoing' : status.toLowerCase().includes('termin') ? 'completed' : status.toLowerCase(),
       genres: parseGenres(html),
       synopsis,
@@ -110,6 +103,6 @@ export const sushiScanExtractor: SourceExtractor = {
 
   async getPages(chapterId: string): Promise<string[]> {
     const id = chapterId.replace(/^https?:\/\/[^/]+\//, '').replace(/^\//, '').replace(/\/$/, '');
-    return parseReaderImages(await getHtml(`/${encodeURIComponent(id)}/`));
+    return parseReaderImages(await getHtml(`/${encodeURIComponent(id)}/`)).map(viaProxy);
   },
 };
