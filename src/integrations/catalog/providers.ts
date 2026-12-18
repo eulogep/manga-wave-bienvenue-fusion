@@ -1,3 +1,5 @@
+import { searchJikanManga } from '@/integrations/jikan/client';
+
 export type CatalogProvider = 'anilist' | 'jikan' | 'kitsu' | 'shikimori';
 export type CatalogMediaType = 'manga' | 'anime';
 
@@ -67,6 +69,16 @@ async function searchAniList({ query, mediaType = 'manga', limit = 12 }: Catalog
 }
 
 async function searchJikan({ query, mediaType = 'manga', limit = 12 }: CatalogSearchOptions): Promise<UnifiedCatalogItem[]> {
+  // Anime search stays a direct call; manga goes through the shared,
+  // rate-limited and cached Jikan client used by the rest of the site.
+  if (mediaType === 'manga') {
+    const { items } = await searchJikanManga(query, { limit });
+    return items.map((item) => ({
+      provider: 'jikan', sourceId: String(item.malId), mediaType, title: item.title,
+      altTitles: item.allTitles.filter((title) => title !== item.title), synopsis: item.synopsis, coverImageUrl: item.coverUrl,
+      status: item.status, year: item.year, genres: item.genres, score: item.score, officialUrl: item.url,
+    }));
+  }
   const response = await withTimeout((signal) => fetch(`${JIKAN_ENDPOINT}/${mediaType}?q=${encodeURIComponent(query)}&limit=${Math.min(limit, 25)}`, { signal, headers: { Accept: 'application/json' } }));
   if (!response.ok) throw new Error(`Jikan indisponible (${response.status})`);
   const payload = await response.json() as { data?: Array<Record<string, unknown>> };
