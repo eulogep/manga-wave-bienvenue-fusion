@@ -1,10 +1,11 @@
 import { type FormEvent, type MouseEvent, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, History, LayoutGrid, List, Search as SearchIcon, X } from 'lucide-react';
+import { ArrowRight, History, LayoutGrid, Link2, List, Search as SearchIcon, Sparkles, X } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { CatalogueHero, CatalogueDiscovery, MoodRail } from '@/components/CatalogueDiscovery';
 import EditorialMangaCard from '@/components/EditorialMangaCard';
+import { AddOnTheFlyDialog } from '@/components/AddOnTheFlyDialog';
 import { useTrendingRanking } from '@/hooks/useTrending';
 import { selectFeaturedWorks } from '@/domain/featuredManga';
 import '@/components/Catalogue.css';
@@ -14,6 +15,9 @@ import { normalizeQuery, parseSearchState, searchCanonicalWorks, serializeSearch
 import { useDocumentMetadata } from '@/hooks/useDocumentMetadata';
 import { formatDocumentTitle } from '@/domain/documentMetadata';
 import { useRecentSearches } from '@/hooks/useRecentSearches';
+import { useUserPreferences } from '@/hooks/useUserPreferences';
+import { isWorkHiddenByPreferences } from '@/domain/userPreferences';
+import { rankWorksByMood } from '@/domain/moodSearch';
 import { genreLabel } from '@/domain/genres';
 
 const control = 'min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-[#101e2c] px-3 py-2 text-base text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300';
@@ -25,7 +29,9 @@ const Search = () => {
   const state = useMemo(() => parseSearchState(new URLSearchParams(urlState)), [urlState]);
   useDocumentMetadata(formatDocumentTitle(state.q ? `Recherche « ${state.q} »` : 'Catalogue'));
   const [draft, setDraft] = useState(state.q);
+  const [onTheFlyOpen, setOnTheFlyOpen] = useState(false);
   const { recentSearches, recordSearch, removeSearch, clearSearches } = useRecentSearches();
+  const { preferences: userPrefs } = useUserPreferences();
   useEffect(() => { setDraft(state.q); }, [state.q]);
   useEffect(() => {
     if (draft.trim() === state.q) return;
@@ -37,7 +43,15 @@ const Search = () => {
   // eagerly lets genre categories render for browsing immediately, without
   // waiting for a first search or filter.
   const catalog = useCanonicalSearch(true);
-  const results = useMemo(() => searchCanonicalWorks(catalog.data || [], active ? state : { ...state, browse: true }), [catalog.data, state, active]);
+  const filteredCatalog = useMemo(
+    () => (catalog.data || []).filter((work) => !isWorkHiddenByPreferences(work.genre, userPrefs.hiddenGenres)),
+    [catalog.data, userPrefs.hiddenGenres],
+  );
+  const moodMatches = useMemo(
+    () => (state.q ? rankWorksByMood(filteredCatalog, state.q, 8) : []),
+    [filteredCatalog, state.q],
+  );
+  const results = useMemo(() => searchCanonicalWorks(filteredCatalog, active ? state : { ...state, browse: true }), [filteredCatalog, state, active]);
   const trending = useTrendingRanking();
   const discoveries = useMemo(() => selectFeaturedWorks(catalog.data || [], trending.confidence.confident ? trending.items.map(item => item.work.id) : []), [catalog.data, trending.items, trending.confidence.confident]);
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -67,10 +81,35 @@ const Search = () => {
           <div className="catalogue-search-row">
             <label htmlFor="manga-search" className="catalogue-input-wrap">
               <SearchIcon size={22} aria-hidden="true" /><span className="sr-only">Rechercher un manga</span>
-              <input id="manga-search" type="search" maxLength={160} placeholder="Titre, alias, auteur, genre…" value={draft} onChange={event => setDraft(event.target.value)} />
+              <input id="manga-search" type="search" maxLength={160} placeholder="Titre, alias, auteur, genre ou ambiance (« seinen sombre terminé »)…" value={draft} onChange={event => setDraft(event.target.value)} />
             </label>
             <button type="submit" className="catalogue-primary">Rechercher <ArrowRight size={18} /></button>
+            <button
+              type="button"
+              onClick={() => setOnTheFlyOpen(true)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 bg-white/5 px-3.5 text-xs font-semibold text-white/85 transition-colors hover:border-[var(--mw-accent-coral)]/50 hover:text-white"
+            >
+              <Link2 size={15} aria-hidden="true" /> URL / Live
+            </button>
           </div>
+          {moodMatches.length > 0 && (
+            <div className="mt-3 rounded-xl border border-[var(--mw-accent-blue)]/30 bg-[var(--mw-accent-blue)]/10 p-3">
+              <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--mw-accent-blue)]">
+                <Sparkles size={14} aria-hidden="true" /> Suggestions par ambiance ({moodMatches.length})
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {moodMatches.map(({ work }) => (
+                  <Link
+                    key={work.id}
+                    to={`/manga/${work.id}`}
+                    className="rounded-full border border-white/15 bg-black/30 px-3 py-1 text-xs text-white hover:border-[var(--mw-accent-coral)]/60"
+                  >
+                    {work.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
           {!draft.trim() && recentSearches.length > 0 && <div className="catalogue-recent" role="group" aria-label="Recherches récentes">
             <span className="catalogue-recent-label"><History size={14} aria-hidden="true" /> Récentes</span>
             {recentSearches.map(query => <span key={query} className="catalogue-recent-chip">
@@ -135,6 +174,7 @@ const Search = () => {
       </div>
     </main>
     <Footer />
+    <AddOnTheFlyDialog open={onTheFlyOpen} onOpenChange={setOnTheFlyOpen} />
   </div>;
 };
 export default Search;

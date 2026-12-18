@@ -38,6 +38,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useChapterBookmarks } from '@/hooks/useChapterBookmarks';
 import { buildSeriesReaderKey } from '@/domain/readerFormatPolicy';
 import { buildBookmarkReaderUrl } from '@/domain/chapterBookmarks';
+import { FriendsReviewsSection } from '@/components/FriendsReviewsSection';
+import { PreviouslyOnRecapCard } from '@/components/PreviouslyOnRecapCard';
 import {
   canonicalAliases,
   canonicalMetadataSourceLabel,
@@ -923,6 +925,19 @@ const MangaDetail = () => {
               </div>
             </section>
           )}
+
+          <PreviouslyOnRecapCard
+            mangaTitle={manga.title}
+            synopsis={manga.description}
+            lastReadChapter={Number.parseFloat(resumeEntry?.chapterNumber || '0') || 0}
+            lastReadAt={resumeEntry?.lastReadAt}
+            bookmarks={seriesBookmarks}
+          />
+
+          <FriendsReviewsSection
+            canonicalMangaId={canonicalFollowIdentity.data}
+            readerMaxChapter={Number.parseFloat(resumeEntry?.chapterNumber || '0') || 0}
+          />
 
           <SimilarWorksSection canonicalMangaId={canonicalFollowIdentity.data} />
 

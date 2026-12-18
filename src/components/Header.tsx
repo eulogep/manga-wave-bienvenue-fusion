@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket } from 'lucide-react';
+import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommandSearch } from '@/hooks/useCommandSearch';
@@ -14,6 +14,7 @@ import {
 import { NotificationCenter } from '@/components/NotificationCenter';
 import { SourceHealthDialog } from '@/components/SourceHealthDialog';
 import { InviteAdminDialog } from '@/components/InviteAdminDialog';
+import { UserPreferencesDialog } from '@/components/UserPreferencesDialog';
 
 const MangaWaveLogo = () => (
   <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -44,6 +45,7 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [sourceHealthOpen, setSourceHealthOpen] = useState(false);
   const [inviteAdminOpen, setInviteAdminOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const { user, memberRole, signOut } = useAuth();
   const { openWithQuery, shortcutLabel, isOpen } = useCommandSearch();
   const navigate = useNavigate();
@@ -188,6 +190,27 @@ const Header = () => {
                     >
                       <BarChart3 className="h-4 w-4" />
                       Mes statistiques
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => navigate('/calendar')}
+                      className="flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/[0.06] rounded-lg px-3 py-2 cursor-pointer transition-colors"
+                    >
+                      <CalendarDays className="h-4 w-4" />
+                      Calendrier sorties
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => navigate('/clubs')}
+                      className="flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/[0.06] rounded-lg px-3 py-2 cursor-pointer transition-colors"
+                    >
+                      <Users className="h-4 w-4" />
+                      Clubs de lecture
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setPrefsOpen(true)}
+                      className="flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/[0.06] rounded-lg px-3 py-2 cursor-pointer transition-colors"
+                    >
+                      <SlidersHorizontal className="h-4 w-4" />
+                      Mes préférences
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setSourceHealthOpen(true)}
@@ -356,6 +379,7 @@ const Header = () => {
       )}
 
       <SourceHealthDialog open={sourceHealthOpen} onOpenChange={setSourceHealthOpen} />
+      <UserPreferencesDialog open={prefsOpen} onOpenChange={setPrefsOpen} />
       {memberRole === 'admin' && (
         <InviteAdminDialog open={inviteAdminOpen} onOpenChange={setInviteAdminOpen} />
       )}

@@ -14,6 +14,7 @@ import {
   verifyWorkerSecret,
 } from './lib/worker-auth.js';
 import { extractors, getExtractor } from './sources/index.js';
+import { getComickApiHealth, listComickApiSources } from './sources/comick-source-api.js';
 
 const app = express();
 const PORT = process.env.PORT || process.argv[2] || 3001;
@@ -69,6 +70,25 @@ app.use('/api/extract', (req, res, next) => {
 // ─── Health check (authenticated) ────────────────────────────────────
 app.get('/api/extract/health', (_req, res) => {
   res.json({ status: 'ok', sources: sourceManager.snapshots() });
+});
+
+// ─── Comick Source API metadata proxies (GooglyBlox/comick-source-api) ─
+app.get('/api/extract/comick-api/sources', async (_req, res) => {
+  try {
+    const data = await listComickApiSources();
+    return res.json(data);
+  } catch (err: unknown) {
+    return res.status(502).json({ error: errorMessage(err) });
+  }
+});
+
+app.get('/api/extract/comick-api/health', async (_req, res) => {
+  try {
+    const data = await getComickApiHealth();
+    return res.json(data);
+  } catch (err: unknown) {
+    return res.status(502).json({ error: errorMessage(err) });
+  }
 });
 
 // ─── Search ──────────────────────────────────────────────────────────

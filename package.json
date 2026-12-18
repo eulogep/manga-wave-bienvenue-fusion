@@ -54,7 +54,7 @@
     "verify:t3014:db": "node --experimental-strip-types scripts/verify-t3014-db.mjs",
     "verify:t3013:db": "node scripts/verify-t3013-db.mjs",
     "verify:user-lists:db": "node scripts/verify-user-lists-db.mjs --allow-temporary-users",
-    "test:v4": "node --experimental-strip-types --test tests/inviteAccess.test.ts tests/sourceHealthAndFrPriority.test.ts tests/readerV4Features.test.ts tests/offlineChapters.test.ts && npm --prefix server test",
+    "test:v4": "node --experimental-strip-types --test tests/inviteAccess.test.ts tests/sourceHealthAndFrPriority.test.ts tests/readerV4Features.test.ts tests/offlineChapters.test.ts tests/v43Features.test.ts tests/v44FriendsCircle.test.ts tests/v45AiAndJev.test.ts && npm --prefix server test",
     "test:all": "node --experimental-strip-types --test tests/*.test.ts && npm --prefix server test",
     "preview": "vite preview"
   },

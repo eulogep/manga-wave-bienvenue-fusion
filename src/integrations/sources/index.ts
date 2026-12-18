@@ -9,6 +9,7 @@ import { sushiScanSource } from './sushiscan';
 import { mangaKatanaSource } from './mangakatana';
 import { mangasOriginesSource } from '../mangasorigines/source';
 import { scantradSource } from '../scantrad/source';
+import { comickSourceApiSource } from '../comicksource/source';
 import type { MangaSource, SourceSearchResult, SourceType } from './types';
 
 export * from './types';
@@ -16,6 +17,7 @@ export { originMangaSource } from './originmanga';
 export { mangaDexSource } from './mangadex';
 export { crunchyScanSource } from './crunchyscan';
 export { comickSource } from './comick';
+export { comickSourceApiSource } from '../comicksource/source';
 export { mangaFireSource } from './mangafire';
 export { asuraScansSource } from './asurascans';
 export { mangaPillSource } from './mangapill';
@@ -29,6 +31,7 @@ export const sources: Record<string, MangaSource> = {
   originmanga: originMangaSource,
   crunchyscan: crunchyScanSource,
   comick: comickSource,
+  comicksource: comickSourceApiSource,
   mangafire: mangaFireSource,
   asurascans: asuraScansSource,
   mangapill: mangaPillSource,
@@ -42,6 +45,7 @@ export const sourceList: MangaSource[] = [
   mangaDexSource,
   originMangaSource,
   comickSource,
+  comickSourceApiSource,
   crunchyScanSource,
   mangaFireSource,
   asuraScansSource,

@@ -31,6 +31,7 @@ const SOURCE_META: Record<string, { displayName: string; languageBadge: 'FR' | '
   crunchyscan: { displayName: 'CrunchyScan', languageBadge: 'FR' },
   mangadex: { displayName: 'MangaDex', languageBadge: 'MULTI' },
   comick: { displayName: 'Comick', languageBadge: 'MULTI' },
+  comicksource: { displayName: 'Comick Source API (70+)', languageBadge: 'MULTI' },
   mangafire: { displayName: 'MangaFire', languageBadge: 'MULTI' },
   asurascans: { displayName: 'AsuraScans', languageBadge: 'EN' },
   mangapill: { displayName: 'MangaPill', languageBadge: 'EN' },

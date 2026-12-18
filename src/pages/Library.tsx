@@ -5,6 +5,7 @@ import {
   Bookmark,
   BookOpen,
   Check,
+  FileUp,
   Filter,
   Heart,
   LibraryBig,
@@ -47,6 +48,7 @@ import { formatDocumentTitle } from '@/domain/documentMetadata';
 import { AddToListMenu, CreateListAndAddDialog } from '@/components/lists/AddToListMenu';
 import { UserListsPanel } from '@/components/lists/UserListsPanel';
 import { LibraryExportMenu } from '@/components/lists/LibraryExportMenu';
+import { LibraryImportDialog } from '@/components/lists/LibraryImportDialog';
 import { OfflineDownloadsPanel } from '@/components/OfflineDownloadsPanel';
 import { useOfflineChapters } from '@/hooks/useOfflineChapters';
 
@@ -237,6 +239,7 @@ const Library = () => {
   const [section, setSection] = useState<LibrarySectionId>('all');
   const [sort, setSort] = useState<LibrarySortOption>('activity');
   const [query, setQuery] = useState('');
+  const [importOpen, setImportOpen] = useState(false);
   const [params, setParams] = useSearchParams();
   const rawView = params.get('view');
   const view: 'collection' | 'lists' | 'offline' = rawView === 'lists'
@@ -298,13 +301,28 @@ const Library = () => {
             <div className="flex flex-wrap gap-x-5">
               <Link to="/history" className="inline-flex min-h-11 items-center text-cyan-300">Historique de lecture</Link>
               <Link to="/stats" className="inline-flex min-h-11 items-center text-cyan-300">Mes statistiques</Link>
+              <Link to="/calendar" className="inline-flex min-h-11 items-center text-cyan-300">Calendrier sorties</Link>
+              <Link to="/clubs" className="inline-flex min-h-11 items-center text-cyan-300">Clubs de lecture</Link>
             </div>
             <p className="text-manga-electric font-semibold tracking-widest text-xs mb-2">ESPACE PERSONNEL</p>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h1 className="text-4xl md:text-5xl font-bold font-japanese mb-2">
                 Ma <span className="glow-text">Bibliothèque</span>
               </h1>
-              {user && <LibraryExportMenu items={items} />}
+              {user && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-10 border-white/20 text-xs"
+                    onClick={() => setImportOpen(true)}
+                  >
+                    <FileUp className="mr-1.5 h-3.5 w-3.5" /> Importer
+                  </Button>
+                  <LibraryExportMenu items={items} />
+                </div>
+              )}
             </div>
             <p className="text-white/50 text-sm md:text-base">
               Un seul endroit pour retrouver, suivre et reprendre vos mangas — quelle que soit la source.
@@ -444,6 +462,7 @@ const Library = () => {
         </div>
       </main>
       <Footer />
+      {user && <LibraryImportDialog open={importOpen} onOpenChange={setImportOpen} />}
     </div>
   );
 };

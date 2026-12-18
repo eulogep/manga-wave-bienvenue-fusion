@@ -21,6 +21,8 @@ const Collections = lazy(() => import("./pages/Collections"));
 const Collection = lazy(() => import("./pages/Collection"));
 const Stats = lazy(() => import("./pages/Stats"));
 const ForYou = lazy(() => import("./pages/ForYou"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const Clubs = lazy(() => import("./pages/Clubs"));
 const Reader = lazy(() => import("./pages/Reader"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -57,6 +59,8 @@ const App = () => (
                 <Route path="/history" element={<History />} />
                 <Route path="/stats" element={<Stats />} />
                 <Route path="/pour-toi" element={<ForYou />} />
+                <Route path="/calendar" element={<Calendar />} />
+                <Route path="/clubs" element={<Clubs />} />
                 <Route path="/library" element={<Library />} />
                 <Route path="/trending" element={<Trending />} />
                 <Route path="/ranking" element={<Ranking />} />
