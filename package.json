@@ -11,6 +11,7 @@
     "dev:full": "npm-run-all --parallel dev server",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint .",
     "test:canonical": "node --experimental-strip-types --test tests/canonicalManga.test.ts",
     "test:sources": "node --experimental-strip-types --test tests/sourceResolution.test.ts",

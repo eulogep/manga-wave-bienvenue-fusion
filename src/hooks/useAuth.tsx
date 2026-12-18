@@ -94,9 +94,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       inviteCode: normalizedCode,
     });
     if (!gate.valid) {
+      const reason = 'reason' in gate ? gate.reason : null;
       return {
         error: new Error(
-          gate.reason === 'missing_code'
+          reason === 'missing_code'
             ? 'Un code d’invitation est requis pour rejoindre ce cercle Manga Wave.'
             : 'Le format du code d’invitation est invalide (ex. WAVE-ABCD-1234).',
         ),

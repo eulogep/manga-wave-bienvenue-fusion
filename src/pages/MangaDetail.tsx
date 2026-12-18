@@ -929,14 +929,14 @@ const MangaDetail = () => {
           <PreviouslyOnRecapCard
             mangaTitle={manga.title}
             synopsis={manga.description}
-            lastReadChapter={Number.parseFloat(resumeEntry?.chapterNumber || '0') || 0}
-            lastReadAt={resumeEntry?.lastReadAt}
+            lastReadChapter={Number.parseFloat(resumeProgress?.chapterNumber || '0') || 0}
+            lastReadAt={resumeProgress?.readAt}
             bookmarks={seriesBookmarks}
           />
 
           <FriendsReviewsSection
             canonicalMangaId={canonicalFollowIdentity.data}
-            readerMaxChapter={Number.parseFloat(resumeEntry?.chapterNumber || '0') || 0}
+            readerMaxChapter={Number.parseFloat(resumeProgress?.chapterNumber || '0') || 0}
           />
 
           <SimilarWorksSection canonicalMangaId={canonicalFollowIdentity.data} />

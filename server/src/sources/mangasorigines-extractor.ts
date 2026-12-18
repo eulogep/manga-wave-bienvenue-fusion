@@ -7,6 +7,9 @@ const BASE_URL = 'https://mangaskai.com';
 const CATALOG_PATH = '/catalogue/';
 const MANGA_PATH = (mangaId: string) => `/manga/${mangaId}/`;
 const READER_SELECTORS = [
+  'img[alt^="Planche "]',
+  'img[data-k]',
+  'img[src*="/i/w/"]',
   '[data-reader-page] img',
   '.chapter-reader img',
   '.reading-content img',
@@ -176,10 +179,14 @@ export const mangasoriginesExtractor: SourceExtractor = {
         const chapters: MangaDetail['chapters'] = [];
         const seen = new Set<string>();
         allLinks.forEach((link) => {
-          const number = link.innerText.trim().match(/(?:chapitre|ch\.?)\s*([\d.]+)/i)?.[1];
-          if (!number) return;
           const href = new URL(link.href, baseUrl);
-          if (href.hostname !== new URL(baseUrl).hostname || !href.pathname.startsWith(`/manga/${id}/chapitre-`)) return;
+          if (href.hostname !== new URL(baseUrl).hostname) return;
+          const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const pathMatch = href.pathname.match(new RegExp(`^/manga/${escapedId}/chapitre-([\\d]+(?:[.-][\\d]+)?)/?$`, 'i'));
+          if (!pathMatch) return;
+          const number = pathMatch[1].replace('-', '.')
+            || link.innerText.trim().match(/(?:chapitre|ch\.?)\s*(\d+(?:\.\d+)?)/i)?.[1];
+          if (!number) return;
           const absolute = href.toString();
           if (seen.has(absolute)) return;
           seen.add(absolute);
@@ -204,6 +211,7 @@ export const mangasoriginesExtractor: SourceExtractor = {
     const images = await withPage(async (browserPage) => {
       const response = await browserPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
       await assertUsablePage(browserPage, response, 'le chargement du chapitre');
+      await browserPage.waitForSelector(READER_SELECTORS.join(', '), { timeout: 6_000 }).catch(() => undefined);
       for (let step = 0; step < 5; step += 1) {
         await browserPage.evaluate(() => window.scrollBy(0, Math.max(window.innerHeight * 2, 1600)));
         await browserPage.waitForTimeout(250);
@@ -215,14 +223,16 @@ export const mangasoriginesExtractor: SourceExtractor = {
             .map((image) => image.dataset.src || image.dataset.lazySrc || image.getAttribute('data-original') || image.currentSrc || image.src)
             .filter((source): source is string => Boolean(source))
             .map((source) => new URL(source, document.baseURI).toString())
-            .filter((source) => !/(logo|avatar|banner|advert|favicon|icon|emoji)/i.test(source))
+            .filter((source) => !/(logo|avatar|banner|advert|favicon|icon|emoji|\/c\d+\.webp)/i.test(source))
             .filter((source) => !seen.has(source) && Boolean(seen.add(source)));
           if (urls.length > 0) return urls;
         }
         return [];
       }, READER_SELECTORS);
       if (result.length === 0) throw new Error('SOURCE_LAYOUT_ERROR: aucune page Mangas Origines reconnue.');
-      return result;
+      return result.map(
+        (imgUrl) => `/api/extract/image-proxy?url=${encodeURIComponent(imgUrl)}&referer=${encodeURIComponent(`${BASE_URL}/`)}`,
+      );
     });
     extractorCache.set(cacheKey, images);
     return images;

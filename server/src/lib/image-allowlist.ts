@@ -13,6 +13,7 @@ export const IMAGE_HOST_SUFFIXES = [
   'crunchyscan.st',
   'lelmanga.com',
   'manga-scantrad.io',
+  'mangadex.network',
   'mangadex.org',
   'mangafire.to',
   'mangakatana.com',

@@ -25,9 +25,9 @@ const Calendar = () => {
         .map((item) => ({
           canonicalMangaId: item.canonicalMangaId as number,
           title: item.title,
-          coverImage: item.coverUrl,
-          latestChapterNumber: item.unreadUpdate?.latestChapterNumber || item.currentChapterNumber || null,
-          lastUpdatedAt: item.lastActivityAt,
+          coverImage: item.cover,
+          latestChapterNumber: item.unreadUpdate?.chapterNumber || item.currentChapterNumber || null,
+          lastUpdatedAt: item.updatedAt,
           status: item.canonicalStatus,
         })),
     );

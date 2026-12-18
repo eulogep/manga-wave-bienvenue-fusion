@@ -28,7 +28,7 @@ jobs:
         run: npm --prefix server ci
 
       - name: TypeScript check (app + node)
-        run: npx tsc --noEmit
+        run: npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit
 
       - name: ESLint
         run: npm run lint
