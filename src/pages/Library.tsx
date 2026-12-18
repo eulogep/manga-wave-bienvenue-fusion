@@ -289,6 +289,7 @@ const Library = () => {
             <div className="flex flex-wrap gap-x-5">
               <Link to="/history" className="inline-flex min-h-11 items-center text-cyan-300">Historique de lecture</Link>
               <Link to="/stats" className="inline-flex min-h-11 items-center text-cyan-300">Mes statistiques</Link>
+              <Link to="/stripstream" className="inline-flex min-h-11 items-center text-cyan-300">Mes fichiers (Stripstream)</Link>
             </div>
             <p className="text-manga-cyan font-semibold tracking-widest text-xs mb-2">ESPACE PERSONNEL</p>
             <div className="flex flex-wrap items-end justify-between gap-4">
