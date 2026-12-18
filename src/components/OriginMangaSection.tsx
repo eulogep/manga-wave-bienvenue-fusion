@@ -18,9 +18,9 @@ const OriginMangaSection = () => {
           <Link to="/search?browse=1&sort=recent" className="hidden items-center gap-2 text-xs font-semibold first-letter:uppercase text-[var(--mw-text-secondary)] transition-colors hover:text-white sm:flex">Voir tout <ArrowRight className="h-4 w-4" /></Link>
         </div>
 
-        <div className="flex snap-x gap-3 overflow-x-auto pb-3 hide-scrollbar lg:grid lg:grid-cols-5 lg:overflow-visible">
+        <div role="group" aria-labelledby="trending-title" tabIndex={0} className="flex snap-x gap-3 overflow-x-auto pb-3 hide-scrollbar lg:grid lg:grid-cols-5 lg:overflow-visible">
           {(isLoading ? Array.from({ length: 5 }, () => null) : mangas.slice(0, 5)).map((manga, index) => (
-            <Link key={manga ? manga.id : index} to={manga ? `/manga/${manga.id}?source=${manga.source}` : '#'} className="group relative min-w-[190px] snap-start overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface)] transition-colors hover:border-[var(--mw-accent-coral)] lg:min-w-0">
+            <Link key={manga ? manga.id : index} to={manga ? `/manga/${manga.id}?source=${manga.source}` : '/search?browse=1'} aria-busy={manga ? undefined : true} tabIndex={manga ? undefined : -1} className="group relative min-w-[190px] snap-start overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface)] transition-colors hover:border-[var(--mw-accent-coral)] lg:min-w-0">
               <div className="relative aspect-[3/4] overflow-hidden">
                 {manga ? <MangaCover src={manga.coverUrl} alt={`Couverture de ${manga.title}`} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="h-full w-full animate-pulse bg-[var(--mw-elevated)]" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#131216] via-transparent to-transparent" />

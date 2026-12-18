@@ -39,6 +39,10 @@ export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
   autoScrollSpeed: 45,
 };
 
+// Phones start in vertical scrolling, as most reading apps do; larger screens keep single pages.
+const defaultMode = (): ReaderMode =>
+  typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches ? 'vertical' : DEFAULT_READER_PREFERENCES.mode;
+
 const MODES = new Set<ReaderMode>(['vertical', 'webtoon', 'single_page', 'double_page', 'manga_rtl', 'comic_ltr']);
 const FIT_MODES = new Set<ReaderFitMode>(['width', 'height', 'original']);
 const BACKGROUNDS = new Set<ReaderBackground>(['ink', 'night', 'paper']);
@@ -50,7 +54,7 @@ const clamp = (value: unknown, minimum: number, maximum: number, fallback: numbe
 
 function normalizePreferences(value: Partial<ReaderPreferences> | null | undefined): ReaderPreferences {
   return {
-    mode: value?.mode && MODES.has(value.mode) ? value.mode : DEFAULT_READER_PREFERENCES.mode,
+    mode: value?.mode && MODES.has(value.mode) ? value.mode : defaultMode(),
     fitMode: value?.fitMode && FIT_MODES.has(value.fitMode) ? value.fitMode : DEFAULT_READER_PREFERENCES.fitMode,
     zoom: clamp(value?.zoom, 0.5, 2, DEFAULT_READER_PREFERENCES.zoom),
     pageGap: Math.round(clamp(value?.pageGap, 0, 48, DEFAULT_READER_PREFERENCES.pageGap)),

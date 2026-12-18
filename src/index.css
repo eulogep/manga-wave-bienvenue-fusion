@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+/* Web fonts are linked from index.html (preconnect + parallel load, no CSS @import chain). */
 
 @tailwind base;
 @tailwind components;
@@ -21,6 +21,7 @@
     --mw-brand-primary: #ff4b33;
     --mw-brand-secondary: #ffb7c5;
     --mw-accent-coral: #ff4b33;
+    --mw-ink-on-coral: var(--mw-ink);
     --mw-accent-coral-soft: rgba(255, 75, 51, 0.16);
     --mw-accent-blue: #ffb7c5;
     --mw-text-primary: #f7f5f2;
@@ -426,6 +427,59 @@
 
 .animate-float {
   animation: float 6s ease-in-out infinite;
+}
+
+/* Sections fade and lift in once, when they first scroll into view (Reveal). */
+.mw-reveal {
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease-out;
+}
+
+.mw-reveal[data-revealed='false'] {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(6px);
+}
+
+/* "Nouveau" badge: a light sheen sweeps across it, like a fresh print. */
+@keyframes mw-new-sheen {
+  from { background-position: 150% 0; }
+  to { background-position: -150% 0; }
+}
+
+.mw-new-badge {
+  color: var(--mw-ink);
+  background-color: var(--pulp-jaune);
+  background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: mw-new-sheen 2.5s linear infinite;
+}
+
+/* End-of-series suggestions rise in one after the other. */
+@keyframes mw-rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.mw-series-end-item {
+  animation: mw-rise-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Horizontal rails: arrows appear on hover on devices with a pointer. */
+@media (hover: hover) {
+  .mw-rail-arrow {
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .group\/rail:hover .mw-rail-arrow,
+  .mw-rail-arrow:focus-visible {
+    opacity: 1;
+  }
+
+  .mw-rail-arrow:hover {
+    background-color: var(--mw-accent-coral);
+    border-color: var(--mw-accent-coral);
+    color: var(--mw-ink);
+  }
 }
 
 /* Staggered animation delays */

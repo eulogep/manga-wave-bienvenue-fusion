@@ -46,6 +46,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import InkBackdrop from '@/components/InkBackdrop';
+import SeriesEndRecommendations from '@/components/reader/SeriesEndRecommendations';
 import { getSource, type SourceChapter, type SourceType } from '@/integrations/sources';
 import { formatChapterLabel } from '@/domain/documentMetadata';
 
@@ -115,6 +116,11 @@ const UniversalReader = ({
 }: Props) => {
   const { data: pages, isLoading, isError, error, refetch } = useUniversalChapterPages(source, chapterId);
   const [currentPage, setCurrentPage] = useState(initialPage);
+  // Pages whose image has arrived, so a slow page shows a spinner instead of an empty frame.
+  const [loadedPageKeys, setLoadedPageKeys] = useState<Set<string>>(() => new Set());
+  const markPageLoaded = useCallback((key: string) => {
+    setLoadedPageKeys((current) => (current.has(key) ? current : new Set(current).add(key)));
+  }, []);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
@@ -224,6 +230,8 @@ const UniversalReader = ({
   const hasNextChapter = currentChapterIndex > 0; // usually descending order
   const hasPrevChapter = currentChapterIndex >= 0 && currentChapterIndex < chapters.length - 1;
   const nextChapterId = hasNextChapter ? chapters[currentChapterIndex - 1].id : undefined;
+  // Last chapter of a known chapter list: nothing comes next, so suggest other works.
+  const isLastKnownChapter = chapters.length > 0 && currentChapterIndex === 0;
 
   useReaderPreloading({
     pages,
@@ -927,6 +935,7 @@ const UniversalReader = ({
                   }}
                   loading="eager"
                   onLoad={(event) => {
+                    markPageLoaded(`${chapterId}-${pageIndex}`);
                     const image = event.currentTarget;
                     const rect = image.getBoundingClientRect();
                     const measurement = {
@@ -955,6 +964,13 @@ const UniversalReader = ({
                 />
               ))}
 
+              {visiblePageIndices.some((pageIndex) => !loadedPageKeys.has(`${chapterId}-${pageIndex}`)) && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center" role="status" aria-live="polite">
+                  <span className="flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-xs text-white/80 backdrop-blur-sm">
+                    <LoaderCircle className="h-4 w-4 animate-spin text-[var(--mw-accent-blue)]" aria-hidden="true" /> Chargement de la page…
+                  </span>
+                </div>
+              )}
               {/* Hover Navigation Indicators */}
               <div className="absolute inset-y-0 left-0 w-1/4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-start pl-4 pointer-events-none">
                 <span className="p-2 rounded-full bg-black/70 text-white backdrop-blur-sm shadow">
@@ -967,6 +983,8 @@ const UniversalReader = ({
                 </span>
               </div>
             </div>
+
+            {isLastKnownChapter && currentPage + pageStep >= pages.length && <SeriesEndRecommendations mangaTitle={mangaTitle} />}
 
             {/* Bottom Controls */}
             <div
@@ -1135,6 +1153,7 @@ const UniversalReader = ({
                 )}
               </div>
             </div>
+            {isLastKnownChapter && continuousPageCount >= pages.length && <SeriesEndRecommendations mangaTitle={mangaTitle} />}
           </div>
         )}
       </div>

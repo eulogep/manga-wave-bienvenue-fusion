@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Check, ChevronLeft, ChevronRight, Dices, Plus, Star } from 'lucide-react';
 import MangaCover from '@/components/MangaCover';
@@ -12,6 +12,7 @@ import { genreLabel } from '@/domain/genres';
 import InkBackdrop from '@/components/InkBackdrop';
 import { MOODS, moodForGenres, synopsisHook, typeGloss } from '@/domain/mangaMood';
 import { useSynopses } from '@/hooks/useSynopses';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 const VISIBLE_PANELS = 5;
 const HERO_FOCUS = { x: 0.6, y: 0.48 };
@@ -61,6 +62,22 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
     event.currentTarget.style.setProperty('--py', ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
   };
 
+  // Autoplay: the active mark fills, then the page turns. It waits while the
+  // visitor points at, focuses or leaves the carousel, and stops with the
+  // backdrop's own pause button or the system's reduced-motion setting.
+  const { moving } = useAmbientMotion();
+  const [held, setHeld] = useState({ hover: false, focus: false, away: false, hidden: document.hidden });
+  useEffect(() => {
+    const onVisibility = () => setHeld((value) => ({ ...value, hidden: document.hidden }));
+    document.addEventListener('visibilitychange', onVisibility);
+    const observer = typeof IntersectionObserver === 'undefined' ? null
+      : new IntersectionObserver(([entry]) => setHeld((value) => ({ ...value, away: !entry.isIntersecting })), { threshold: 0.25 });
+    if (section.current) observer?.observe(section.current);
+    return () => { document.removeEventListener('visibilitychange', onVisibility); observer?.disconnect(); };
+  }, []);
+  const autoplay = items.length > 1 && moving;
+  const paused = held.hover || held.focus || held.away || held.hidden;
+
   const handleToggleQuickList = async () => {
     if (!active) return;
     if (!user) {
@@ -78,7 +95,14 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
     }
   };
 
-  return <section ref={section} className="mw-spotlight" data-mood={mood.key} style={{ '--pulp': mood.paper } as CSSProperties} onPointerMove={tilt} aria-labelledby="spotlight-heading" aria-roledescription="carrousel"
+  return <section ref={section} className="mw-spotlight" data-mood={mood.key} style={{ '--pulp': mood.paper } as CSSProperties} onPointerMove={tilt}
+    data-autoplay={autoplay} data-paused={paused}
+    onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHeld((value) => ({ ...value, hover: true })); }}
+    onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHeld((value) => ({ ...value, hover: false })); }}
+    onFocus={(event) => { if (event.target.matches(':focus-visible')) setHeld((value) => ({ ...value, focus: true })); }}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setHeld((value) => ({ ...value, focus: false })); }}
+    onAnimationEnd={(event) => { if (autoplay && event.animationName === 'mw-dot-fill') move(1); }}
+    aria-labelledby="spotlight-heading" aria-roledescription="carrousel"
     onKeyDown={(event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -120,7 +144,7 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
               <Link to={`/manga/${work.id}`} tabIndex={current ? 0 : -1}
                 aria-label={current ? `Voir la fiche de ${work.title}` : `Afficher ${work.title}`} aria-current={current ? 'true' : undefined}
                 onClick={(event) => { if (!current) { event.preventDefault(); select(work.id, event.currentTarget); } }}>
-                <MangaCover src={work.cover_image} alt={current ? `Couverture de ${work.title}` : ''} loading={rank <= 2 ? 'eager' : 'lazy'} deferProxy className="mw-spotlight-cover" />
+                <MangaCover src={work.cover_image} alt={current ? `Couverture de ${work.title}` : ''} loading={rank <= 2 ? 'eager' : 'lazy'} priority={current} deferProxy className="mw-spotlight-cover" />
                 {current && <span className="mw-spotlight-badge">{badge}</span>}
               </Link>
             </div>;
@@ -131,7 +155,7 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
           </p>
         </div>
         <div className="mw-spotlight-details" data-quiet>
-          <div className="mw-spotlight-description" aria-live="polite" aria-atomic="true">
+          <div className="mw-spotlight-description" aria-live={autoplay && !paused ? 'off' : 'polite'} aria-atomic="true">
             <h2 data-long={active.work.title.length > 30}>{active.work.title}</h2>
             <p className="mw-spotlight-meta">{[typeGloss(active.work.manga_type), ...active.work.genre.slice(0, 2).map(genreLabel), discoveryStatusLabel(active.work.status)].filter(Boolean).join(' · ')}
               {active.work.rating !== null && active.work.rating > 0 && <span className="mw-spotlight-rating"><Star size={16} aria-hidden="true" /> <span aria-label={`Note : ${active.work.rating}`}>{active.work.rating.toFixed(1)}</span></span>}

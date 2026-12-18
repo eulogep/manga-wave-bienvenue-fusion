@@ -215,7 +215,7 @@ export const UserListsPanel = ({ selectedListId, onSelectList }: UserListsPanelP
             aria-current={selected?.id === list.id ? 'true' : undefined}
             className={`flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-lg px-4 py-2 text-left text-sm font-semibold transition-all ${
               selected?.id === list.id
-                ? 'bg-manga-coral text-white shadow-glow-purple'
+                ? 'bg-manga-coral text-[var(--mw-ink-on-coral)] shadow-glow-purple'
                 : 'border border-white/[0.08] bg-white/[0.05] text-white/60 hover:text-white'
             }`}
           >

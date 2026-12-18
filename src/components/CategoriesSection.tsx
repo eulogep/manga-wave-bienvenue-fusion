@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Reveal from '@/components/motion/Reveal';
 import { MOODS, type MoodKey } from '@/domain/mangaMood';
 import './Categories.css';
 
@@ -25,7 +26,7 @@ const CATEGORIES = [
 
 const CategoriesSection = () => (
   <section className="bg-[#131216] py-14 section-padding" aria-labelledby="genres-title">
-    <div className="container mx-auto">
+    <Reveal className="container mx-auto">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h2 id="genres-title" className="font-editorial text-2xl text-white md:text-3xl">Choisis ton ambiance</h2>
         <Link to="/search" className="inline-flex min-h-11 items-center text-sm font-bold text-white underline underline-offset-4">Tous les genres</Link>
@@ -46,7 +47,7 @@ const CategoriesSection = () => (
           </Link>
         ))}
       </div>
-    </div>
+    </Reveal>
   </section>
 );
 

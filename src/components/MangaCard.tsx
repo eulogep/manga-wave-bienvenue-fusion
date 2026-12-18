@@ -7,6 +7,7 @@ import { useFavorites } from '@/hooks/useManga';
 import { useToast } from '@/hooks/use-toast';
 import { isAdultContentRating, useAdultConfirmation } from '@/hooks/useAdultConfirmation';
 import { genreLabel } from '@/domain/genres';
+import { isRecentRelease } from '@/domain/releaseCalendar';
 import { formatRelativeFrenchDate } from '@/domain/relativeTime';
 
 interface MangaCardProps {
@@ -19,6 +20,8 @@ interface MangaCardProps {
   genre: string[];
   imageUrl: string | null;
   lastUpdate: string;
+  /** Date of the series' last new chapter at its source; the "Nouveau" badge uses only this. */
+  releasedAt?: string | null;
   isFavorite?: boolean;
   favoriteId?: number;
   externalUrl?: string;
@@ -43,6 +46,7 @@ const MangaCard = ({
   status,
   genre,
   imageUrl,
+  releasedAt = null,
   lastUpdate,
   isFavorite,
   favoriteId,
@@ -59,6 +63,7 @@ const MangaCard = ({
   const persistedFavoriteId = favoriteId ?? (typeof id === 'number' ? id : undefined);
   const statusConfig = STATUS_CONFIG[status] ?? STATUS_CONFIG.ongoing;
   const isGated = isAdultContentRating(contentRating) && !adultConfirmed;
+  const isFresh = newChapterCount === 0 && isRecentRelease(releasedAt, new Date());
   const relativeUpdated = formatRelativeFrenchDate(lastUpdate);
   const quickReadUrl = detailUrl ? `${detailUrl}${detailUrl.includes('?') ? '&' : '?'}read=1` : undefined;
 
@@ -105,6 +110,9 @@ const MangaCard = ({
           </div>
         )}
         <span className={`absolute left-2 top-2 px-2 py-1 text-xs font-bold leading-none ${statusConfig.cls}`}>{statusConfig.label}</span>
+        {isFresh && (
+          <span className="mw-new-badge absolute left-2 top-10 px-2 py-1 text-xs font-bold">Nouveau</span>
+        )}
         {newChapterCount > 0 && (
           <span className="absolute left-2 top-10 bg-[var(--mw-accent-coral)] px-2 py-1 text-xs font-bold leading-none text-[#131216]">
             {newChapterCount} nouveau{newChapterCount > 1 ? 'x' : ''}

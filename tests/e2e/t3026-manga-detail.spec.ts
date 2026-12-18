@@ -83,7 +83,7 @@ test('canonical metadata remains complete when every reading provider is unavail
   await expect(detail.getByTestId('canonical-aliases')).toContainText('Na Honjaman Level Up');
   await expect(detail.getByText('8.7 / 10', { exact: true })).toBeVisible();
   await expect(detail.getByTestId('canonical-source-count')).toHaveText('1');
-  await expect(detail.getByTestId('canonical-provenance')).toContainText('MyAnimeList / Jikan · confiance EXACT');
+  await expect(detail.getByTestId('canonical-provenance')).toContainText('Fiche vérifiée via MyAnimeList / Jikan');
   await expect(detail.getByText(/aucun chapitre ne peut être chargé/i)).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/manga\/42$/);
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');

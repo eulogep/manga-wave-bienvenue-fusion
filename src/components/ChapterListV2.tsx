@@ -42,10 +42,11 @@ type ChapterListV2Props = {
   onPreviousPage?: () => void;
   onNextPage?: () => void;
 };
+import { parseSourceDate } from '@/domain/detailPresentation';
 
 const chapterDate = (value: string) => {
-  const timestamp = Date.parse(value);
-  return timestamp ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(timestamp) : value;
+  const date = parseSourceDate(value);
+  return date ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : value;
 };
 
 const ChapterListV2 = ({

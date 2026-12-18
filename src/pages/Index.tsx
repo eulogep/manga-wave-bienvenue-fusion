@@ -7,6 +7,7 @@ import CategoriesSection from '@/components/CategoriesSection';
 import Footer from '@/components/Footer';
 import HomeCatalogSections from '@/components/HomeCatalogSections';
 import HomeCollectionsSection from '@/components/HomeCollectionsSection';
+import ReleaseCalendarSection from '@/components/ReleaseCalendarSection';
 import { useAuth } from '@/hooks/useAuth';
 
 const Index = () => {
@@ -17,7 +18,7 @@ const Index = () => {
       <Header />
       <main>
         {loading ? (
-          <section className="flex min-h-[55vh] items-center justify-center bg-[#131216] text-sm text-[var(--mw-text-secondary)]" aria-live="polite">
+          <section className="flex min-h-[100dvh] items-center justify-center bg-[#131216] text-sm text-[var(--mw-text-secondary)]" aria-live="polite">
             Préparation de Manga Wave…
           </section>
         ) : user ? (
@@ -25,6 +26,7 @@ const Index = () => {
             <ContinueReadingSection />
             <HeroSection />
             <HomeCatalogSections mode="personalized" />
+            <ReleaseCalendarSection />
             <HomeCollectionsSection />
           </>
         ) : (
@@ -33,6 +35,7 @@ const Index = () => {
             <HeroSection />
             <OriginMangaSection />
             <HomeCatalogSections mode="anonymous" />
+            <ReleaseCalendarSection />
             <FeaturedSection />
             <HomeCollectionsSection />
             <CategoriesSection />

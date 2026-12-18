@@ -32,6 +32,7 @@
     "test:e2e:t3020": "playwright test tests/e2e/t3020-search.spec.ts",
     "test:t3021": "node --experimental-strip-types --test tests/commandSearch.test.ts",
     "test:e2e:t3021": "playwright test tests/e2e/t3021-command-search.spec.ts",
+    "test:jikan": "node --experimental-strip-types --test tests/jikan.test.ts",
     "test:t3022": "node --experimental-strip-types --test tests/trending.test.ts",
     "test:e2e:t3022": "playwright test tests/e2e/t3022-trending.spec.ts",
     "test:t3023": "node --experimental-strip-types --test tests/ranking.test.ts",
@@ -57,10 +58,13 @@
     "verify:user-lists:db": "node scripts/verify-user-lists-db.mjs --allow-temporary-users",
     "test:v4": "node --experimental-strip-types --test tests/inviteAccess.test.ts tests/sourceHealthAndFrPriority.test.ts tests/readerV4Features.test.ts tests/offlineChapters.test.ts tests/v43Features.test.ts tests/v44FriendsCircle.test.ts tests/v45AiAndJev.test.ts && npm --prefix server test",
     "test:all": "node --experimental-strip-types --test tests/*.test.ts && npm --prefix server test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "perf:lighthouse": "node scripts/perf/lighthouse-median.mjs",
+    "test:e2e:a11y": "playwright test tests/e2e/a11y-routes.spec.ts",
+    "test:release-calendar": "node --experimental-strip-types --test tests/releaseCalendar.test.ts",
+    "test:detail-presentation": "node --experimental-strip-types --test tests/detailPresentation.test.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
@@ -88,6 +92,7 @@
     "@radix-ui/react-toggle": "^1.1.0",
     "@radix-ui/react-toggle-group": "^1.1.0",
     "@radix-ui/react-tooltip": "^1.1.4",
+    "@sentry/react": "^11.16.0",
     "@sparticuz/chromium": "^149.0.0",
     "@supabase/supabase-js": "^2.50.2",
     "@tanstack/react-query": "^5.56.2",
@@ -110,12 +115,13 @@
     "sonner": "^1.5.0",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
-    "vaul": "^0.9.3",
-    "zod": "^3.23.8"
+    "vaul": "^0.9.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
     "@eslint/js": "^9.9.0",
     "@playwright/test": "^1.62.1",
+    "@sentry/bundler-plugins": "^11.16.0",
     "@tailwindcss/typography": "^0.5.15",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

@@ -1,9 +1,11 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CommandSearchProvider, useCommandSearch } from "@/hooks/useCommandSearch";
 import Index from "./pages/Index";
@@ -30,11 +32,31 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
+
 const RouteLoading = () => (
   <main className="flex min-h-[60vh] items-center justify-center bg-[var(--mw-background)] px-6 text-[var(--mw-text-primary)]">
     <p role="status" className="text-sm text-[var(--mw-text-secondary)]">Chargement de Manga Wave…</p>
   </main>
 );
+
+// Fades each page in on navigation. The wrapper is never re-keyed, so pages
+// keep their state (the reader stays mounted between chapters); the fade is
+// played with the Web Animations API, skipped between two reader pages, on
+// the first load and for visitors who ask for reduced motion.
+const RouteFade = ({ children }: { children: ReactNode }) => {
+  const { pathname } = useLocation();
+  const ref = useRef<HTMLDivElement>(null);
+  const previous = useRef(pathname);
+  useEffect(() => {
+    const from = previous.current;
+    previous.current = pathname;
+    if (from === pathname) return;
+    if (from.startsWith("/read/") && pathname.startsWith("/read/")) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    ref.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
+  }, [pathname]);
+  return <div ref={ref}>{children}</div>;
+};
 
 const DeferredCommandSearchDialog = () => {
   const { isOpen } = useCommandSearch();
@@ -43,6 +65,7 @@ const DeferredCommandSearchDialog = () => {
 };
 
 const App = () => (
+  <AppErrorBoundary>
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <TooltipProvider>
@@ -52,6 +75,7 @@ const App = () => (
           <CommandSearchProvider>
             <DeferredCommandSearchDialog />
             <Suspense fallback={<RouteLoading />}>
+              <RouteFade>
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
@@ -73,6 +97,7 @@ const App = () => (
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </RouteFade>
             </Suspense>
             <ReadingDock />
           </CommandSearchProvider>
@@ -80,6 +105,7 @@ const App = () => (
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
+  </AppErrorBoundary>
 );
 
 export default App;

@@ -46,6 +46,9 @@
 .mw-spotlight-arrow:hover{background:var(--mw-ink);color:var(--pulp)}
 .mw-spotlight-dots{display:flex}.mw-spotlight-dots button{width:44px;height:44px;display:grid;place-items:center;margin-inline:-6px}
 .mw-spotlight-dots span{display:block;width:9px;height:18px;border:2px solid var(--mw-ink);transform:skewX(-10deg);transition:width .25s}.mw-spotlight-dots [aria-current] span{background:var(--mw-ink);width:24px}
+.mw-spotlight[data-autoplay=true] .mw-spotlight-dots [aria-current] span{background:linear-gradient(var(--mw-ink),var(--mw-ink)) left/100% 100% no-repeat;animation:mw-dot-fill var(--mw-spotlight-interval,8s) linear forwards}
+.mw-spotlight[data-paused=true] .mw-spotlight-dots [aria-current] span{animation-play-state:paused}
+@keyframes mw-dot-fill{from{background-size:0% 100%}to{background-size:100% 100%}}
 .mw-spotlight a:focus-visible,.mw-spotlight button:focus-visible{outline:3px solid var(--mw-ink);outline-offset:3px}
 .mw-spotlight-card>a:focus-visible{outline:none}.mw-spotlight-card:focus-within:has(:focus-visible){outline:4px solid var(--mw-accent-coral);outline-offset:3px}
 .mw-spotlight-empty{grid-column:1/-1;min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-size:18px;font-weight:700}.mw-spotlight-empty button{min-height:48px;padding:8px 24px;border:3px solid var(--mw-ink)}

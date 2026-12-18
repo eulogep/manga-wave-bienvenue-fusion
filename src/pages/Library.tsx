@@ -388,7 +388,7 @@ const Library = () => {
                     onClick={() => setSection(id)}
                     className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
                       section === id
-                        ? 'bg-manga-coral text-white shadow-glow-purple'
+                        ? 'bg-manga-coral text-[var(--mw-ink-on-coral)] shadow-glow-purple'
                         : 'bg-white/[0.05] text-white/60 border border-white/[0.08] hover:text-white'
                     }`}
                   >
