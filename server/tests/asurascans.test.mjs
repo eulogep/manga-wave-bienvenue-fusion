@@ -36,3 +36,11 @@ test('chapters are found and keep their identity whatever code the saved address
     assert.ok(site.requested.every((url) => url === 'https://asurascans.com/comics/nano-machine'));
   } finally { site.restore(); }
 });
+
+test('a site is never given as the author: it would hide that two entries are the same work', async () => {
+  const site = serve(`<h1>Nano Machine</h1><a href="/comics/nano-machine-${THIS_WEEK}"><img src="/c.webp" alt="Nano Machine"></a>`);
+  try {
+    assert.equal((await asuraScansExtractor.getPopular())[0].author, null);
+    assert.equal((await asuraScansExtractor.getDetail('nano-machine')).author, null);
+  } finally { site.restore(); }
+});

@@ -109,7 +109,7 @@ function parseCards(html: string): SearchResult[] {
       status: 'ongoing',
       rating: 4.9,
       genres: ['Manga', 'Action', 'EN'],
-      author: 'FlameComics',
+      author: null,
       url: `${BASE}${href}`,
     });
   }
@@ -204,7 +204,7 @@ export const mangaFireExtractor: SourceExtractor = {
       id: slug,
       title,
       coverUrl,
-      author: 'FlameComics',
+      author: null,
       status: 'ongoing',
       genres: ['Manga', 'Action', 'Fantasy'],
       synopsis,
