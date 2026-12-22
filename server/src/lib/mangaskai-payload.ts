@@ -48,3 +48,34 @@ export function parseMangasKaiPayload(raw: string | null | undefined, slug: stri
   });
   return { chapters, genres: names(work.genres), author: names(work.auteurs).join(', ') || null };
 }
+
+/**
+ * The reader only draws the page being read (two at most), but its Nuxt payload
+ * lists them all. Returns null when the page isn't the requested chapter.
+ */
+export function parseMangasKaiPages(html: string, workSlug: string, chapterSlug: string): string[] | null {
+  const raw = html.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  if (!raw) return null;
+  let table: unknown;
+  try {
+    table = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(table)) return null;
+  const at = (index: unknown): unknown => (typeof index === 'number' && index >= 0 ? (table as unknown[])[index] : undefined);
+  const slugOf = (index: unknown): unknown => {
+    const entry = at(index);
+    return isRow(entry) ? at(entry.slug) : undefined;
+  };
+  const reader = table.find((entry): entry is Row => (
+    isRow(entry) && 'pages' in entry && slugOf(entry.serie) === workSlug && slugOf(entry.chapitre) === chapterSlug
+  ));
+  const pages = at(reader?.pages);
+  if (!Array.isArray(pages)) return null;
+  return pages.flatMap((index) => {
+    const page = at(index);
+    const url = isRow(page) ? at(page.u) : null;
+    return typeof url === 'string' && url ? [url] : [];
+  });
+}

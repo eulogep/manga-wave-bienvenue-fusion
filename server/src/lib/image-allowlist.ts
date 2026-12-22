@@ -18,12 +18,14 @@ export const IMAGE_HOST_SUFFIXES = [
   'mangadex.org',
   'mangafire.to',
   'mangakatana.com',
+  'mangaread.org',
   'mangaskai.com',
   'mangas-origines.fr',
   'mgeko.cc',
   'originmanga.com',
   // MangaPill's page CDN (enforces Referer-based hotlink protection).
   'readdetectiveconan.com',
+  'scan-vf.net',
   // Sushi-Scan self-hosted & CDN mirror.
   'sushiscan.fr',
   'sushiscan.net',

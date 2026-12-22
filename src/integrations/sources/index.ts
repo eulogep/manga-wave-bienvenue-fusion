@@ -7,6 +7,7 @@ import { asuraScansSource } from './asurascans';
 import { mangaPillSource } from './mangapill';
 import { sushiScanSource } from './sushiscan';
 import { mangaKatanaSource } from './mangakatana';
+import { mangaReadSource, scanVfSource } from './extractorSource';
 import { mangasOriginesSource } from '../mangasorigines/source';
 import { scantradSource } from '../scantrad/source';
 import { comickSourceApiSource } from '../comicksource/source';
@@ -25,6 +26,7 @@ export { asuraScansSource } from './asurascans';
 export { mangaPillSource } from './mangapill';
 export { sushiScanSource } from './sushiscan';
 export { mangaKatanaSource } from './mangakatana';
+export { mangaReadSource, scanVfSource } from './extractorSource';
 export { mangasOriginesSource } from '../mangasorigines/source';
 export { scantradSource } from '../scantrad/source';
 
@@ -40,6 +42,8 @@ export const sources: Record<string, MangaSource> = {
   mangapill: mangaPillSource,
   sushiscan: sushiScanSource,
   mangakatana: mangaKatanaSource,
+  mangaread: mangaReadSource,
+  scanvf: scanVfSource,
   mangasorigines: mangasOriginesSource,
   scantrad: scantradSource,
 };
@@ -56,6 +60,8 @@ export const sourceList: MangaSource[] = [
   mangaPillSource,
   sushiScanSource,
   mangaKatanaSource,
+  mangaReadSource,
+  scanVfSource,
   mangasOriginesSource,
   scantradSource,
 ];

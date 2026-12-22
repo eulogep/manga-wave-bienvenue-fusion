@@ -33,6 +33,7 @@ import { ReaderShortcutsModal } from '@/components/reader/ReaderShortcutsModal';
 import { shouldFallbackHeightToWidth, type PageFitMeasurement } from '@/components/reader/pageFit';
 import { isSameChapterId } from '@/domain/chapterMatching';
 import { selectAutomaticFallback } from '@/domain/automaticFallback';
+import { chapterNumberFromId, describeReaderFailure } from '@/domain/sourceFallback';
 import { createReaderPageTransition, shouldHydrateReaderPage } from '@/domain/readerNavigation';
 import { nextReaderSettingsState, shouldMountReaderSettings } from '@/domain/readerUiState';
 import { buildSeriesReaderKey, resolveEffectiveReaderMode } from '@/domain/readerFormatPolicy';
@@ -147,7 +148,6 @@ const UniversalReader = ({
   const resumedChapterRef = useRef<string>();
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seamlessTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const fallbackAttemptRef = useRef<string | null>(null);
   const readerIdentityRef = useRef(`${source}:${chapterId}`);
   const pinchStartDistanceRef = useRef<number | null>(null);
   const pinchStartZoomRef = useRef(1);
@@ -309,14 +309,21 @@ const UniversalReader = ({
 
   const alternativesQuery = useChapterSourceAlternatives(
     mangaTitle,
-    chapterNumber || undefined,
+    chapterNumber || chapterNumberFromId(chapterId) || undefined,
     source,
     language,
     isError || settingsOpen,
+    mangaId,
   );
+  const failure = describeReaderFailure({
+    sourceName: getSource(source)?.displayName || String(source),
+    chapterLabel: formatChapterLabel(chapterNumber || chapterNumberFromId(chapterId)),
+    searching: alternativesQuery.isLoading,
+    fallbackName: fallbackTargetSource,
+    alternativeCount: alternativesQuery.data?.filter((alternative) => alternative.chapter).length ?? 0,
+  });
 
   useEffect(() => {
-    fallbackAttemptRef.current = null;
     setFallbackTargetSource(null);
   }, [chapterId, source]);
 
@@ -330,9 +337,9 @@ const UniversalReader = ({
   useEffect(() => {
     if (!isError || !onAutomaticSourceFallback || !alternativesQuery.data) return;
     const target = selectAutomaticFallback(alternativesQuery.data, String(source), triedSources, undefined, language);
-    if (!target || fallbackAttemptRef.current) return;
+    if (!target) return;
 
-    fallbackAttemptRef.current = target.source;
+    // Anything finishing to load during this delay runs the effect again: it must reschedule, not give up.
     setFallbackTargetSource(target.sourceName);
     const timer = window.setTimeout(() => onAutomaticSourceFallback(target, currentPage), 700);
     return () => window.clearTimeout(timer);
@@ -814,16 +821,10 @@ const UniversalReader = ({
           <div className="max-w-md px-6 py-16 text-center" aria-live="polite">
             <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-3" />
             <h4 className="mb-2 text-lg font-bold">
-              {alternativesQuery.isLoading || fallbackTargetSource
-                ? 'Cette source répond lentement.'
-                : 'Ce chapitre n’est pas disponible sur les autres sources.'}
+              {failure.title}
             </h4>
             <p className="mb-6 text-sm text-muted-foreground">
-              {fallbackTargetSource
-                ? `Nous chargeons automatiquement ${fallbackTargetSource}…`
-                : alternativesQuery.isLoading
-                  ? 'Nous essayons une autre source…'
-                  : 'Réessayez ou choisissez une autre source disponible ci-dessous.'}
+              {failure.body}
             </p>
             {!alternativesQuery.isLoading && !fallbackTargetSource && error?.message && (
               <details className="mb-5 text-left text-xs text-white/60">

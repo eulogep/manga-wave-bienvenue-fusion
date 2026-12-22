@@ -10,6 +10,8 @@ import { getExtractorHealth } from '@/integrations/common/extractorClient';
 import type { ExtractorSourceHealth } from '@/integrations/common/extractorClient';
 import { rankSources, type SourceScoreBreakdown } from '@/domain/sourceResolution';
 import { findEquivalentChapter, normalizeLogicalChapterNumber } from '@/domain/chapterMatching';
+import { collectAnswers, shouldRetryPages, sourceTitleKey, titlesToSearch } from '@/domain/sourceFallback';
+import { supabase } from '@/integrations/supabase/client';
 import { loadOfflineChapterUrls } from '@/lib/offlineChapters';
 
 export type ChapterSourceAlternative = {
@@ -27,12 +29,33 @@ export type ChapterSourceAlternative = {
   matchReason: 'exact_number' | 'compatible_decimal' | 'no_match';
 };
 
-const normalizeTitle = (value: string) => value
-  .normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase()
-  .replace(/[^a-z0-9]+/g, ' ')
-  .trim();
+const ALTERNATIVE_TIME_LIMIT_MS = 12_000;
+const GRACE_SAME_LANGUAGE_MS = 1_000;
+const GRACE_OTHER_LANGUAGE_MS = 5_000;
+
+type KnownWork = { titles: string[]; idBySource: Map<string, string> };
+
+/** What our catalogue knows about the work being read: its other titles and its address on each source. */
+async function loadKnownWork(sourceId: string, mangaId: string | undefined): Promise<KnownWork> {
+  const unknown: KnownWork = { titles: [], idBySource: new Map() };
+  if (!mangaId) return unknown;
+  try {
+    const mapping = sourceId === 'mangadex'
+      ? await supabase.from('mangas').select('id').eq('mangadex_id', mangaId).limit(1)
+      : await supabase.from('manga_source_mappings').select('id:manga_id').eq('source_id', sourceId).eq('source_manga_id', mangaId).limit(1);
+    const canonicalId = mapping.data?.[0]?.id;
+    if (!canonicalId) return unknown;
+    const [work, mappings] = await Promise.all([
+      supabase.from('mangas').select('title, aliases, mangadex_id').eq('id', canonicalId).maybeSingle(),
+      supabase.from('manga_source_mappings').select('source_id, source_manga_id').eq('manga_id', canonicalId).eq('available', true),
+    ]);
+    const idBySource = new Map((mappings.data || []).map((row): [string, string] => [row.source_id, row.source_manga_id]));
+    if (work.data?.mangadex_id) idBySource.set('mangadex', work.data.mangadex_id);
+    return { titles: work.data ? [work.data.title, ...(work.data.aliases || [])] : [], idBySource };
+  } catch {
+    return unknown;
+  }
+}
 
 export function useUniversalChapterPages(sourceId: SourceType | string, chapterId: string | undefined) {
   return useQuery({
@@ -55,7 +78,7 @@ export function useUniversalChapterPages(sourceId: SourceType | string, chapterI
     // Downloaded chapters live in IndexedDB: the lookup must run without a connection.
     networkMode: 'always',
     staleTime: 60 * 60 * 1000,
-    retry: (failureCount) => failureCount < 2,
+    retry: (failureCount, error: Error) => shouldRetryPages(failureCount, error),
   });
 }
 
@@ -110,16 +133,20 @@ export function useChapterSourceAlternatives(
   currentSource: SourceType | string,
   preferredLanguage: string,
   enabled: boolean,
+  mangaId?: string,
 ) {
   return useQuery({
-    queryKey: ['reader', 'alternatives', mangaTitle, chapterNumber, currentSource],
+    queryKey: ['reader', 'alternatives', mangaTitle, chapterNumber, currentSource, mangaId],
     queryFn: async (): Promise<ChapterSourceAlternative[]> => {
       if (!mangaTitle) return [];
-      const wantedTitle = normalizeTitle(mangaTitle);
       const wantedChapter = normalizeLogicalChapterNumber(chapterNumber);
       if (!wantedChapter) return [];
-      const health: ExtractorSourceHealth[] = await getExtractorHealth()
-        .catch((): ExtractorSourceHealth[] => []);
+      const [health, known] = await Promise.all([
+        getExtractorHealth().catch((): ExtractorSourceHealth[] => []),
+        loadKnownWork(String(currentSource), mangaId),
+      ]);
+      const acceptedTitles = new Set([mangaTitle, ...known.titles].map(sourceTitleKey).filter(Boolean));
+      const searchTitles = titlesToSearch([known.titles[0], mangaTitle, ...known.titles.slice(1)]);
       const healthBySource = new Map<string, ExtractorSourceHealth>(
         health.map((item): [string, ExtractorSourceHealth] => [item.sourceId, item]),
       );
@@ -136,13 +163,16 @@ export function useChapterSourceAlternatives(
         return (rightHealth?.score ?? 100) - (leftHealth?.score ?? 100);
       });
 
-      const results = await Promise.allSettled(candidates.map(async (candidate) => {
-        const matches = await candidate.search(mangaTitle, 1);
-        if (matches.length === 0) return null;
+      const resolved = await collectAnswers(candidates.map(async (candidate) => {
+        const knownId = known.idBySource.get(candidate.id);
+        let manga = knownId ? { id: knownId, title: known.titles[0] || mangaTitle } : undefined;
 
         // Source switching is allowed only for a strong manga identity. A weak
         // contains/first-result match can silently cross into another work.
-        const manga = matches.find((item) => normalizeTitle(item.title) === wantedTitle);
+        for (const title of manga ? [] : searchTitles) {
+          manga = (await candidate.search(title, 1)).find((item) => acceptedTitles.has(sourceTitleKey(item.title)));
+          if (manga) break;
+        }
         if (!manga) return null;
         const chapters = await candidate.getChapters(manga.id, { language: preferredLanguage, limit: 500 });
         const chapterMatch = findEquivalentChapter(wantedChapter, chapters);
@@ -159,9 +189,11 @@ export function useChapterSourceAlternatives(
           matchConfidence: chapterMatch?.confidence ?? 0,
           matchReason: chapterMatch?.reason ?? 'no_match' as const,
         };
-      }));
-
-      const resolved = results.flatMap((result) => result.status === 'fulfilled' && result.value ? [result.value] : []);
+      }), ALTERNATIVE_TIME_LIMIT_MS, ({ chapter, sourceLanguage }) => {
+        if (!chapter) return null;
+        const sameLanguage = sourceLanguage.toLowerCase().split(/[-_]/)[0] === preferredLanguage.toLowerCase().split(/[-_]/)[0];
+        return sameLanguage ? GRACE_SAME_LANGUAGE_MS : GRACE_OTHER_LANGUAGE_MS;
+      });
       const maximumChapterCount = Math.max(0, ...resolved.map((item) => item.chapterCount));
       const ranked = rankSources(resolved.map((item) => {
         const sourceHealth = healthBySource.get(item.source);

@@ -7,6 +7,8 @@ export type SourceType =
   | 'mangapill'
   | 'sushiscan'
   | 'mangakatana'
+  | 'mangaread'
+  | 'scanvf'
   | 'comick'
   | 'comicksource'
   | 'stripstream'
