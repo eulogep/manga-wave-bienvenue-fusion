@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           : '',
       );
       if (pendingInvite) {
-        await supabaseUntyped.rpc('redeem_invite_code', { p_code: pendingInvite }).catch(() => undefined);
+        await supabaseUntyped.rpc('redeem_invite_code', { p_code: pendingInvite }).then(undefined, () => undefined);
       }
       try {
         const { data } = await supabaseUntyped
@@ -129,7 +129,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     });
 
     if (!error && normalizedCode && data.session) {
-      await supabaseUntyped.rpc('redeem_invite_code', { p_code: normalizedCode }).catch(() => undefined);
+      await supabaseUntyped.rpc('redeem_invite_code', { p_code: normalizedCode }).then(undefined, () => undefined);
     }
 
     return { error };

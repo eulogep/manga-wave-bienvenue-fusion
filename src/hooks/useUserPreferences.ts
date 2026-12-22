@@ -87,7 +87,7 @@ export function useUserPreferences() {
             discord_webhook_url: next.discordWebhookUrl,
             updated_at: new Date().toISOString(),
           })
-          .catch(() => undefined);
+          .then(undefined, () => undefined);
       }
       return next;
     });

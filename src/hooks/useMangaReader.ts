@@ -52,6 +52,8 @@ export function useUniversalChapterPages(sourceId: SourceType | string, chapterI
       return pages;
     },
     enabled: Boolean(sourceId && chapterId),
+    // Downloaded chapters live in IndexedDB: the lookup must run without a connection.
+    networkMode: 'always',
     staleTime: 60 * 60 * 1000,
     retry: (failureCount) => failureCount < 2,
   });

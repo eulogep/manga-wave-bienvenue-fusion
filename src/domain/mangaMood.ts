@@ -62,7 +62,7 @@ export function synopsisHook(description: string | null | undefined, max = 170):
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/\((?:Source|Fuente)\s*:[^)]*\)/gi, ' ')
-    .replace(/[*_]{1,3}/g, '')
+    .replace(/[*_]{1,3}|-{3,}/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (clean.length < 20) return null;

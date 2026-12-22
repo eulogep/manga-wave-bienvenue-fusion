@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy } from 'lucide-react';
+import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy, Newspaper, Images, Medal, ChevronDown } from 'lucide-react';
 import { BrandMark, BrandName } from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -19,12 +19,19 @@ import { UserPreferencesDialog } from '@/components/UserPreferencesDialog';
 
 const navLinks = [
   { label: 'Accueil', to: '/', icon: Home },
-  { label: 'Pour toi', to: '/pour-toi', icon: Sparkles },
+  { label: 'Kiosque', to: '/kiosque', icon: Newspaper },
+  { label: 'Mon mur', to: '/mur', icon: Images },
   { label: 'Mangas', to: '/search', icon: Compass },
-  { label: 'Collections', to: '/collections', icon: Layers },
-  { label: 'Calendrier', to: '/calendar', icon: CalendarDays },
+  { label: 'Pour toi', to: '/pour-toi', icon: Sparkles },
   { label: 'Clubs', to: '/clubs', icon: Users },
+];
+/** Other ways into the catalogue: behind "Explorer" on wide screens, listed in full in the mobile menu. */
+const exploreLinks = [
+  { label: 'Calendrier', to: '/calendar', icon: CalendarDays },
+  { label: 'Collections', to: '/collections', icon: Layers },
   { label: 'Tendances', to: '/trending', icon: TrendingUp },
+  { label: 'Classement', to: '/ranking', icon: Medal },
+  { label: 'Page surprise', to: '/random', icon: Dices },
 ];
 
 const Header = () => {
@@ -102,6 +109,24 @@ const Header = () => {
                   {label}
                 </Link>
               ))}
+              <DropdownMenu>
+                <DropdownMenuTrigger className={`nav-link relative flex min-h-11 items-center gap-1 whitespace-nowrap px-2 py-2 text-[15px] font-bold transition-colors min-[1700px]:px-4 ${
+                  exploreLinks.some(({ to }) => isActive(to))
+                    ? 'text-white after:absolute after:inset-x-2 min-[1700px]:after:inset-x-4 after:bottom-0 after:h-[3px] after:bg-[var(--mw-accent-coral)]'
+                    : 'text-[var(--mw-text-secondary)] hover:text-white'
+                }`}>
+                  Explorer <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-52 rounded-sm border-[var(--mw-border)] bg-[var(--mw-surface)] p-1">
+                  {exploreLinks.map(({ label, to, icon: Icon }) => (
+                    <DropdownMenuItem key={to} asChild>
+                      <Link to={to} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm px-3 text-[15px] font-bold text-white/80 focus:bg-white/[0.08] focus:text-white">
+                        <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               {user && (
                 <Link
                   to="/library"
@@ -273,7 +298,7 @@ const Header = () => {
           />
           {/* Drawer */}
           <nav
-            className="absolute bottom-0 right-0 top-0 flex w-72 animate-slide-in-right flex-col gap-6 border-l border-[var(--mw-border)] bg-[var(--mw-surface)] p-6 shadow-2xl"
+            className="absolute bottom-0 right-0 top-0 flex w-72 animate-slide-in-right flex-col gap-6 overflow-y-auto border-l border-[var(--mw-border)] bg-[var(--mw-surface)] p-6 shadow-2xl"
             aria-label="Menu mobile"
           >
             <div className="flex items-center justify-between">
@@ -305,7 +330,7 @@ const Header = () => {
                   {shortcutLabel}
                 </kbd>
               </button>
-              {navLinks.map(({ label, to, icon: Icon }) => (
+              {[...navLinks, ...exploreLinks].map(({ label, to, icon: Icon }) => (
                 <Link
                   key={to}
                   to={to}

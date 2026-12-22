@@ -11,6 +11,7 @@ export const IMAGE_HOST_SUFFIXES = [
   'crunchyscan.fr',
   'crunchyscan.org',
   'crunchyscan.st',
+  'flamecomics.xyz',
   'lelmanga.com',
   'manga-scantrad.io',
   'mangadex.network',
@@ -19,6 +20,7 @@ export const IMAGE_HOST_SUFFIXES = [
   'mangakatana.com',
   'mangaskai.com',
   'mangas-origines.fr',
+  'mgeko.cc',
   'originmanga.com',
   // MangaPill's page CDN (enforces Referer-based hotlink protection).
   'readdetectiveconan.com',

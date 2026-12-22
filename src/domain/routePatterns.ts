@@ -15,6 +15,8 @@ export const ROUTE_PATTERNS = [
   '/calendar',
   '/clubs',
   '/quests',
+  '/kiosque',
+  '/mur',
   '/library',
   '/trending',
   '/ranking',

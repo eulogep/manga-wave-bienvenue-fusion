@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
 import ContinueReadingSection from '@/components/ContinueReadingSection';
@@ -9,6 +10,10 @@ import HomeCatalogSections from '@/components/HomeCatalogSections';
 import HomeCollectionsSection from '@/components/HomeCollectionsSection';
 import ReleaseCalendarSection from '@/components/ReleaseCalendarSection';
 import { useAuth } from '@/hooks/useAuth';
+
+// Below the hero: loaded apart so the first screen stays as light as before.
+const UniverseSection = lazy(() => import('@/components/universe/UniverseSection'));
+const Universe = () => <Suspense fallback={<div className="min-h-[444px]" />}><UniverseSection /></Suspense>;
 
 const Index = () => {
   const { user, loading } = useAuth();
@@ -25,6 +30,7 @@ const Index = () => {
           <>
             <ContinueReadingSection />
             <HeroSection />
+            <Universe />
             <HomeCatalogSections mode="personalized" />
             <ReleaseCalendarSection />
             <HomeCollectionsSection />
@@ -33,6 +39,7 @@ const Index = () => {
           <>
             <ContinueReadingSection hideWhenEmpty />
             <HeroSection />
+            <Universe />
             <OriginMangaSection />
             <HomeCatalogSections mode="anonymous" />
             <ReleaseCalendarSection />

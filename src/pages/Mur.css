@@ -1,0 +1,45 @@
+.mw-mur{max-width:1440px;margin:auto;padding:36px 32px 72px}
+.mw-mur-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px 32px;margin-bottom:24px}
+.mw-mur-head h1{font-size:clamp(36px,4.6vw,62px);line-height:1.05}
+.mw-mur-head p{color:var(--mw-text-secondary);font-size:17px;max-width:38em}
+.mw-mur-actions{display:flex;flex-wrap:wrap;gap:10px}
+.mw-mur-actions>*{min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 20px;border:2px solid var(--mw-text-primary);font-weight:700;transition:background-color .15s,color .15s}
+.mw-mur-actions>*:hover:not(:disabled){background:var(--mw-text-primary);color:var(--mw-ink)}
+.mw-mur-actions .is-main{background:var(--mw-accent-coral);border-color:var(--mw-accent-coral);color:var(--mw-ink);font-weight:900}
+.mw-mur-visit{margin-top:24px}
+.mw-mur button:disabled{opacity:.45;cursor:not-allowed}
+.mw-mur-room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.mw-mur-stage{min-width:0}
+.mw-mur-stage .mw-wall[data-format=portrait]{max-width:640px;margin-inline:auto}
+.mw-mur>.mw-wall[data-format=portrait]{max-width:640px;margin-inline:auto}
+.mw-mur-wait{aspect-ratio:3/2;display:grid;place-items:center;background:var(--mw-surface);color:var(--mw-text-secondary)}
+.mw-mur-wait button{min-height:44px;text-decoration:underline}
+.mw-mur-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:60px;margin-top:12px;padding:6px 8px;background:var(--mw-surface);border:1px solid var(--mw-border)}
+.mw-mur-tools p{padding-left:8px;color:var(--mw-text-secondary)}
+.mw-mur-tools button{width:46px;height:46px;display:grid;place-items:center}
+.mw-mur-tools svg{width:20px;height:20px}
+.mw-mur-tools button:hover:not(:disabled){background:var(--mw-elevated)}
+.mw-mur-tools a{min-height:46px;display:inline-flex;align-items:center;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.mw-mur-tools-end{margin-left:auto;display:flex}
+.mw-mur-box{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}
+.mw-mur-box h2{font-size:18px;font-weight:900;margin-bottom:10px}
+.mw-mur-search{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--mw-surface);border:2px solid var(--mw-border)}
+.mw-mur-search:focus-within{border-color:var(--mw-text-primary)}
+.mw-mur-search input{flex:1;min-width:0;background:none;outline:none;font-size:16px}.mw-mur-search input::placeholder{color:var(--mw-text-secondary)}
+.mw-mur-note{margin-top:12px;font-size:15px;color:var(--mw-text-secondary)}
+.mw-mur-covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:372px;overflow-y:auto;padding:3px}
+.mw-mur-covers button{display:block;width:100%;aspect-ratio:2/3;overflow:hidden;background:var(--mw-surface);outline:2px solid transparent;transition:outline-color .15s}
+.mw-mur-covers img{width:100%;height:100%;object-fit:cover}
+.mw-mur-covers button:hover:not(:disabled){outline-color:var(--mw-accent-coral)}
+.mw-mur-sounds{display:flex;flex-wrap:wrap;gap:7px}
+.mw-mur-sounds button{min-height:44px;padding:0 11px;background:var(--mw-text-primary);color:var(--mw-ink);font:400 16px/1 'Dela Gothic One',sans-serif}
+.mw-mur-sounds button:hover:not(:disabled){background:var(--mw-accent-coral)}
+.mw-mur-papers{display:flex;gap:4px}
+.mw-mur-papers button{flex:1;height:44px;border:2px solid var(--mw-border)}
+.mw-mur-papers [aria-pressed=true]{border-color:var(--mw-accent-coral);box-shadow:inset 0 0 0 4px var(--mw-ink)}
+.mw-mur-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mw-mur-options button{min-height:46px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:2px solid var(--mw-border);font-weight:700}
+.mw-mur-options [aria-pressed=true]{background:var(--mw-text-primary);border-color:var(--mw-text-primary);color:var(--mw-ink)}
+.mw-mur :is(button,a,ul):not(.mw-wall-item):focus-visible{outline:3px solid var(--pulp-jaune);outline-offset:2px}
+@media(max-width:1023px){.mw-mur-room{grid-template-columns:minmax(0,1fr)}.mw-mur-covers{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;overflow-x:auto;max-height:none}}
+@media(max-width:767px){.mw-mur{padding:22px 16px 56px}.mw-mur-actions{width:100%}.mw-mur-actions>*{flex:1 1 auto;padding-inline:12px;font-size:15px;white-space:nowrap}.mw-mur-tools{position:sticky;bottom:80px;z-index:5}.mw-mur-tools button{width:44px;height:44px}}
