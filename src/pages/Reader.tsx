@@ -8,6 +8,7 @@ import {
 } from '@/hooks/useMangaReader';
 import { getSource, type SourceType } from '@/integrations/sources';
 import { appendTriedSource, buildFallbackNotice, parseTriedSources } from '@/domain/automaticFallback';
+import { isSameChapterId } from '@/domain/chapterMatching';
 import { buildReaderLocation, withReaderPage } from '@/domain/readerNavigation';
 import { useDocumentMetadata } from '@/hooks/useDocumentMetadata';
 import { formatChapterLabel, formatDocumentTitle } from '@/domain/documentMetadata';
@@ -35,7 +36,7 @@ const Reader = () => {
   const readerMangaTitle = manga?.title || searchParams.get('title') || undefined;
   const readerMangaAuthor = manga?.author || searchParams.get('author') || undefined;
   const readerMangaType = searchParams.get('type') || undefined;
-  const currentChapter = chapters.find((chapter) => chapter.id === chapterId);
+  const currentChapter = chapters.find((chapter) => isSameChapterId(chapter.id, chapterId));
   useDocumentMetadata(formatDocumentTitle(readerMangaTitle, formatChapterLabel(currentChapter?.chapterNumber)));
 
   const handleSelectChapter = (nextChapterId: string) => {

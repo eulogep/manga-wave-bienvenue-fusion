@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  isSameChapterId,
   findEquivalentChapter,
   getHighestLogicalChapterNumber,
   normalizeLogicalChapterNumber,
@@ -29,4 +30,15 @@ test('rejects mismatched provider numbering and an empty chapter list', () => {
 
 test('derives latest chapter from the highest valid parsed number', () => {
   assert.equal(getHighestLogicalChapterNumber([chapter('bad', '0'), chapter('c199', '199'), chapter('c200', '200')]), '200');
+});
+
+test('a chapter saved under an old AsuraScans address is still the same chapter', () => {
+  const current = '/comics/nano-machine/chapter/5';
+  assert.equal(isSameChapterId('/comics/nano-machine-6e0e08db/chapter/5', current), true);
+  assert.equal(isSameChapterId('/comics/nano-machine-a2cee785/chapter/5', '/comics/nano-machine-6e0e08db/chapter/5'), true);
+  assert.equal(isSameChapterId(current, current), true);
+  assert.equal(isSameChapterId('/comics/nano-machine-6e0e08db/chapter/5', '/comics/nano-machine/chapter/55'), false);
+  assert.equal(isSameChapterId('/comics/nano-machine-6e0e08db/chapter/5', '/comics/nano/chapter/5'), false);
+  // Other sources keep strict identities.
+  assert.equal(isSameChapterId('one-piece-6e0e08db', 'one-piece'), false);
 });

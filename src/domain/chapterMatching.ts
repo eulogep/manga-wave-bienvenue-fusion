@@ -11,6 +11,16 @@ export type ChapterMatch<TChapter extends ChapterIdentity> = {
   reason: 'exact_number' | 'compatible_decimal';
 };
 
+const withoutWeeklyCode = (id: string): string => id.replace(/^(\/comics\/[^/]+)-[0-9a-f]{8}(?=\/chapter\/)/i, '$1');
+
+/**
+ * AsuraScans used to put a weekly code in its addresses (/comics/nano-machine-6e0e08db/chapter/5).
+ * Links, bookmarks and downloads saved with one must still match the chapter listed today.
+ */
+export function isSameChapterId(left: string, right: string): boolean {
+  return left === right || withoutWeeklyCode(left) === withoutWeeklyCode(right);
+}
+
 /**
  * Accept only an explicit numeric chapter identity. Provider ordering, the first
  * result and generic defaults are intentionally never considered evidence.

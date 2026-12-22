@@ -7,6 +7,14 @@ import type { SearchResult, Chapter, MangaDetail, SourceExtractor } from '../lib
 const BASE = 'https://asurascans.com';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
+/**
+ * Every address ends with a code shared by all series and replaced each week (nano-machine-6e0e08db).
+ * The site also answers without it, so the code must never be part of an identity.
+ */
+const withoutWeeklyCode = (path: string): string => path.replace(/-[0-9a-f]{8}(?=\/|$)/i, '');
+
+const seriesSlug = (path: string): string => withoutWeeklyCode(path.replace(/^\/?comics\//, '').replace(/^\/+|\/+$/g, ''));
+
 async function fetchHtml(url: string): Promise<string> {
   const res = await fetch(url, {
     headers: {
@@ -31,7 +39,7 @@ function parseCards(html: string): SearchResult[] {
   while ((match = cardRegex.exec(html)) !== null) {
     const href = match[1];
     if (href.includes('/chapter/')) continue;
-    const slug = href.replace('/comics/', '').replace(/^\/+|\/+$/g, '');
+    const slug = seriesSlug(href);
     if (!slug || seen.has(slug)) continue;
     seen.add(slug);
 
@@ -48,7 +56,7 @@ function parseCards(html: string): SearchResult[] {
       ? h3Match[1].replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/<[^>]+>/g, '').trim()
       : altMatch
       ? altMatch[1].replace(/&#x27;/g, "'").replace(/&amp;/g, '&').trim()
-      : slug.replace(/-b57aa235$/i, '').replace(/[-_]/g, ' ');
+      : slug.replace(/[-_]/g, ' ');
 
     // Extract rating
     const ratingMatch = inner.match(/<span[^>]*class="[^"]*text-white[^"]*"[^>]*>([\d.]+)<\/span>/i);
@@ -62,7 +70,7 @@ function parseCards(html: string): SearchResult[] {
       rating: isNaN(rating) ? 4.8 : Math.min(5, Math.max(1, rating)),
       genres: ['Manhwa', 'Action', 'EN'],
       author: 'AsuraScans',
-      url: `${BASE}${href}`,
+      url: `${BASE}/comics/${slug}`,
     });
   }
 
@@ -100,7 +108,7 @@ export const asuraScansExtractor: SourceExtractor = {
   },
 
   async getDetail(mangaId: string): Promise<MangaDetail> {
-    const slug = mangaId.replace(/^\/comics\//, '').replace(/^\/+|\/+$/g, '');
+    const slug = seriesSlug(mangaId);
     const url = `${BASE}/comics/${slug}`;
     const html = await fetchHtml(url);
 
@@ -122,15 +130,14 @@ export const asuraScansExtractor: SourceExtractor = {
     // Extract chapters belonging to this manga
     const chapters: Chapter[] = [];
     const seen = new Set<string>();
-    const cleanSlug = slug.replace(/-b57aa235$/i, '');
     const chRegex = /href="(\/comics\/[^"]*chapter\/[^"]*)"/gi;
     let chMatch: RegExpExecArray | null;
 
     while ((chMatch = chRegex.exec(html)) !== null) {
-      const chHref = chMatch[1];
+      const chHref = withoutWeeklyCode(chMatch[1]);
       if (seen.has(chHref)) continue;
       // Only include chapters that belong to this series
-      if (!chHref.includes(cleanSlug) && !chHref.includes(slug)) continue;
+      if (!chHref.startsWith(`/comics/${slug}/`)) continue;
       seen.add(chHref);
 
       const numMatch = chHref.match(/chapter\/([\d.]+)/i);

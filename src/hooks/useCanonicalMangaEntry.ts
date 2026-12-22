@@ -150,16 +150,32 @@ async function resolveViaLiveSearchFallback(
   return null;
 }
 
+/** Duplicate entries were merged: an old link leads to the entry that was kept. */
+async function findMergedManga(oldId: number): Promise<number | null> {
+  // Not in the generated types yet. Any error, such as a missing table, means "no redirect".
+  const { data } = await (supabase as unknown as {
+    from: (table: string) => { select: (columns: string) => { eq: (column: string, value: number) => {
+      maybeSingle: () => PromiseLike<{ data: { manga_id: number } | null }>;
+    } } };
+  }).from('manga_redirects').select('manga_id').eq('old_id', oldId).maybeSingle();
+  return data?.manga_id ?? null;
+}
+
 export function useCanonicalMangaEntry(canonicalRouteId: string | undefined, preferredLanguage = 'fr') {
   const numericId = canonicalRouteId && /^\d+$/.test(canonicalRouteId) ? Number(canonicalRouteId) : undefined;
   const catalogQuery = useQuery({
     queryKey: ['canonical-manga-detail', numericId],
     queryFn: async (): Promise<CanonicalDetailCatalog | null> => {
       if (numericId === undefined) return null;
-      const [mangaResult, mappingsResult] = await Promise.all([
-        supabase.from('mangas').select('*').eq('id', numericId).maybeSingle(),
-        supabase.from('manga_source_mappings').select('*').eq('manga_id', numericId).order('source_id'),
+      const load = (id: number) => Promise.all([
+        supabase.from('mangas').select('*').eq('id', id).maybeSingle(),
+        supabase.from('manga_source_mappings').select('*').eq('manga_id', id).order('source_id'),
       ]);
+      let [mangaResult, mappingsResult] = await load(numericId);
+      if (!mangaResult.error && !mangaResult.data) {
+        const mergedInto = await findMergedManga(numericId);
+        if (mergedInto) [mangaResult, mappingsResult] = await load(mergedInto);
+      }
       if (mangaResult.error) throw mangaResult.error;
       if (mappingsResult.error) throw mappingsResult.error;
       const manga = mangaResult.data as CanonicalMangaRow | null;
@@ -205,7 +221,9 @@ export function useCanonicalMangaEntry(canonicalRouteId: string | undefined, pre
     enabled: numericId !== undefined,
     staleTime: 5 * 60_000,
   });
-  const rankingQuery = useCanonicalSourceRanking(numericId, preferredLanguage);
+  // An old link may have been redirected: everything below concerns the entry that was kept.
+  const canonicalId = catalogQuery.data?.canonical_id ?? numericId;
+  const rankingQuery = useCanonicalSourceRanking(canonicalId, preferredLanguage);
   const rankedCandidates = useMemo<CanonicalDetailCandidate[]>(() => {
     const base: CanonicalDetailCandidate[] = rankingQuery.data?.length
       ? rankingQuery.data.flatMap((mapping) => (
@@ -232,7 +250,7 @@ export function useCanonicalMangaEntry(canonicalRouteId: string | undefined, pre
   }, [catalogQuery.data, rankingQuery.data]);
 
   const resolutionQuery = useQuery({
-    queryKey: ['canonical-manga-resolution', numericId, preferredLanguage, rankedCandidates],
+    queryKey: ['canonical-manga-resolution', canonicalId, preferredLanguage, rankedCandidates],
     queryFn: async (): Promise<CanonicalEntryResolution> => {
       const attemptedSources: string[] = [];
       let fallbackEmptyResult: CanonicalEntryResolution | null = null;
@@ -292,7 +310,7 @@ export function useCanonicalMangaEntry(canonicalRouteId: string | undefined, pre
 
       throw new Error('Aucune édition compatible ne peut être chargée pour le moment.');
     },
-    enabled: numericId !== undefined
+    enabled: canonicalId !== undefined
       && !catalogQuery.isLoading
       && !rankingQuery.isLoading
       && Boolean(catalogQuery.data),
@@ -300,5 +318,5 @@ export function useCanonicalMangaEntry(canonicalRouteId: string | undefined, pre
     retry: false,
   });
 
-  return { numericId, catalogQuery, rankingQuery, resolutionQuery };
+  return { numericId: canonicalId, catalogQuery, rankingQuery, resolutionQuery };
 }
