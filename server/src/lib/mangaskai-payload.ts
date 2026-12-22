@@ -1,12 +1,20 @@
 export type KaiChapter = { slug: string; number: string; title: string | null; date: string };
-export type KaiWork = { chapters: KaiChapter[]; genres: string[]; author: string | null };
+export type KaiWork = {
+  title: string | null;
+  cover: string | null;
+  status: string;
+  synopsis: string | null;
+  chapters: KaiChapter[];
+  genres: string[];
+  author: string | null;
+};
 
 type Row = Record<string, unknown>;
 const isRow = (value: unknown): value is Row => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /**
  * Mangas Kaï shows only the latest chapters in its HTML, behind a "Voir N
- * chapitres de plus" button, but ships the whole list in its Nuxt payload: a
+ * chapitres de plus" button, but ships the whole work in its Nuxt payload: a
  * flat array where every object field and list entry is an index into it.
  */
 export function parseMangasKaiPayload(raw: string | null | undefined, slug: string): KaiWork | null {
@@ -46,7 +54,19 @@ export function parseMangasKaiPayload(raw: string | null | undefined, slug: stri
       date: typeof seconds === 'number' && seconds > 0 ? new Date(seconds * 1000).toISOString() : '',
     }];
   });
-  return { chapters, genres: names(work.genres), author: names(work.auteurs).join(', ') || null };
+  const text = (index: unknown): string | null => {
+    const value = at(index);
+    return typeof value === 'string' && value.trim() ? value.trim() : null;
+  };
+  return {
+    title: text(work.t),
+    cover: text(work.couv),
+    status: text(work.statut) || '',
+    synopsis: text(work.synopsis),
+    chapters,
+    genres: names(work.genres),
+    author: names(work.auteurs).join(', ') || null,
+  };
 }
 
 /**

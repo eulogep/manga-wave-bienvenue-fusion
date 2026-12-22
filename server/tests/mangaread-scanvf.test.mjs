@@ -11,7 +11,7 @@ globalThis.fetch = async (url) => {
 const { allowedImageUrl } = await import('../dist/lib/image-allowlist.js');
 const { htmlText } = await import('../dist/lib/html-text.js');
 const { mangaReadExtractor } = await import('../dist/sources/mangaread.js');
-const { mangasoriginesExtractor } = await import('../dist/sources/mangasorigines-extractor.js');
+const { mangasoriginesExtractor, normalizeMangasOriginesStatus } = await import('../dist/sources/mangasorigines-extractor.js');
 const { scanVfExtractor } = await import('../dist/sources/scanvf.js');
 
 async function withSite(pages, run) {
@@ -64,4 +64,26 @@ test('Mangas Kaï: every page of the chapter is returned, not only the ones draw
 
 test('entities are decoded once', () => {
   assert.equal(htmlText('<b>A</b> &amp;lt; &#039;b&#039; &#x2019; &inconnue;'), "A &lt; 'b' ’ &inconnue;");
+});
+
+test('Mangas Kaï: a series is read from its page, without a browser', () => {
+  const url = 'https://mangaskai.com/manga/solo/';
+  const data = JSON.stringify([
+    { t: 1, slug: 2, couv: 3, statut: 4, synopsis: 5, genres: 6, auteurs: 8, chapitres: 11 },
+    'Solo', 'solo', '/i/c.webp', 'on-going', 'Un résumé.', [7], 'Action', [9], { nom: 10 }, 'Chugong',
+    [12, 16], { slug: 13, ext: 14, date: 15 }, 'chapitre-1', '', 1797395047, { slug: 17, ext: 14, date: 15 }, 'chapitre-2',
+  ]);
+  return withSite({ [url]: `<h1>Solo</h1><script id="__NUXT_DATA__">${data}</script>` }, async () => {
+    const detail = await mangasoriginesExtractor.getDetail('solo');
+    assert.deepEqual(
+      [detail.title, detail.coverUrl, detail.status, detail.synopsis, detail.genres, detail.author],
+      ['Solo', 'https://mangaskai.com/i/c.webp', 'ongoing', 'Un résumé.', ['Action'], 'Chugong'],
+    );
+    assert.deepEqual(detail.chapters.map(({ id, chapterNumber }) => [id, chapterNumber]), [[`${url}chapitre-2/`, '2'], [`${url}chapitre-1/`, '1']]);
+  });
+});
+
+test('Mangas Kaï: statuses written in English are understood', () => {
+  assert.deepEqual(['on-going', 'completed', 'end', 'on-hold', 'canceled', 'dropped'].map(normalizeMangasOriginesStatus),
+    ['ongoing', 'completed', 'completed', 'hiatus', 'cancelled', 'cancelled']);
 });
