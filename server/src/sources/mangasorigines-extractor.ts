@@ -1,21 +1,14 @@
 import type { Page, Response } from 'playwright-core';
 import { createBrowserContext } from '../lib/browser-pool.js';
 import { extractorCache } from '../lib/extractor-cache.js';
-import { parseMangasKaiPayload } from '../lib/mangaskai-payload.js';
+import { proxiedImage } from '../lib/html-text.js';
+import { parseMangasKaiPages, parseMangasKaiPayload } from '../lib/mangaskai-payload.js';
+import { providerHttp } from '../lib/provider-http.js';
 import type { MangaDetail, SearchResult, SourceExtractor } from '../lib/extractor-types.js';
 
 const BASE_URL = 'https://mangaskai.com';
 const CATALOG_PATH = '/catalogue/';
 const MANGA_PATH = (mangaId: string) => `/manga/${mangaId}/`;
-const READER_SELECTORS = [
-  'img[alt^="Planche "]',
-  'img[data-k]',
-  'img[src*="/i/w/"]',
-  '[data-reader-page] img',
-  '.chapter-reader img',
-  '.reading-content img',
-  '.reader img',
-];
 
 async function withPage<T>(fn: (page: Page) => Promise<T>): Promise<T> {
   const context = await createBrowserContext();
@@ -226,32 +219,12 @@ export const mangasoriginesExtractor: SourceExtractor = {
     const cacheKey = `mangasorigines|pages|${url}`;
     const cached = extractorCache.get<string[]>(cacheKey);
     if (cached) return cached;
-    const images = await withPage(async (browserPage) => {
-      const response = await browserPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
-      await assertUsablePage(browserPage, response, 'le chargement du chapitre');
-      await browserPage.waitForSelector(READER_SELECTORS.join(', '), { timeout: 6_000 }).catch(() => undefined);
-      for (let step = 0; step < 5; step += 1) {
-        await browserPage.evaluate(() => window.scrollBy(0, Math.max(window.innerHeight * 2, 1600)));
-        await browserPage.waitForTimeout(250);
-      }
-      const result = await browserPage.evaluate((selectors) => {
-        for (const selector of selectors) {
-          const seen = new Set<string>();
-          const urls = Array.from(document.querySelectorAll<HTMLImageElement>(selector))
-            .map((image) => image.dataset.src || image.dataset.lazySrc || image.getAttribute('data-original') || image.currentSrc || image.src)
-            .filter((source): source is string => Boolean(source))
-            .map((source) => new URL(source, document.baseURI).toString())
-            .filter((source) => !/(logo|avatar|banner|advert|favicon|icon|emoji|\/c\d+\.webp)/i.test(source))
-            .filter((source) => !seen.has(source) && Boolean(seen.add(source)));
-          if (urls.length > 0) return urls;
-        }
-        return [];
-      }, READER_SELECTORS);
-      if (result.length === 0) throw new Error('SOURCE_LAYOUT_ERROR: aucune page Mangas Origines reconnue.');
-      return result.map(
-        (imgUrl) => `/api/extract/image-proxy?url=${encodeURIComponent(imgUrl)}&referer=${encodeURIComponent(`${BASE_URL}/`)}`,
-      );
-    });
+    const [, workSlug, chapterSlug] = new URL(url).pathname.match(/^\/manga\/([^/]+)\/([^/]+)\/?$/) || [];
+    if (!workSlug || !chapterSlug) throw new Error('Identifiant de chapitre Mangas Origines invalide.');
+    const html = await providerHttp.getText(url, { minIntervalMs: 500, maxRetries: 1 });
+    const pages = parseMangasKaiPages(html, workSlug, chapterSlug);
+    if (!pages?.length) throw new Error('SOURCE_LAYOUT_ERROR: aucune page Mangas Origines reconnue.');
+    const images = [...new Set(pages)].map((page) => proxiedImage(new URL(page, BASE_URL).toString(), `${BASE_URL}/`));
     extractorCache.set(cacheKey, images);
     return images;
   },

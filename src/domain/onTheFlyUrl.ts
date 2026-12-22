@@ -52,6 +52,14 @@ export function resolveMangaUrlToSource(rawUrl: string): ResolvedSourceUrl | nul
     const match = path.match(/^\/manga\/([^/]+)/i);
     if (match) return { source: 'mangakatana', mangaId: match[1], label: 'MangaKatana (EN)', originalUrl: trimmed };
   }
+  if (host === 'mangaread.org' || host === 'www.mangaread.org') {
+    const match = path.match(/^\/manga\/([^/]+)/i);
+    if (match) return { source: 'mangaread', mangaId: match[1], label: 'MangaRead (EN)', originalUrl: trimmed };
+  }
+  if (host === 'scan-vf.net' || host === 'www.scan-vf.net') {
+    const match = path.match(/^\/(?!manga-list|latest-release)([^/]+)/i);
+    if (match) return { source: 'scanvf', mangaId: match[1], label: 'Scan-VF (FR)', originalUrl: trimmed };
+  }
   if (host.includes('comick.io') || host.includes('comick.fun')) {
     const match = path.match(/^\/comic\/([^/]+)/i);
     if (match) return { source: 'comick', mangaId: match[1], label: 'Comick', originalUrl: trimmed };

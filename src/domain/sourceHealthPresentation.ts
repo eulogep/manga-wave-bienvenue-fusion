@@ -27,6 +27,7 @@ const SOURCE_META: Record<string, { displayName: string; languageBadge: 'FR' | '
   mangasorigines: { displayName: 'Mangas Origines', languageBadge: 'FR' },
   scantrad: { displayName: 'Manga Scantrad', languageBadge: 'FR' },
   stripstream: { displayName: 'Stripstream Librarian (CBZ/CBR)', languageBadge: 'FR' },
+  scanvf: { displayName: 'Scan-VF', languageBadge: 'FR' },
   sushiscan: { displayName: 'Sushi-Scan', languageBadge: 'FR' },
   originmanga: { displayName: 'OriginManga', languageBadge: 'FR' },
   crunchyscan: { displayName: 'CrunchyScan', languageBadge: 'FR' },
@@ -37,6 +38,7 @@ const SOURCE_META: Record<string, { displayName: string; languageBadge: 'FR' | '
   asurascans: { displayName: 'AsuraScans', languageBadge: 'EN' },
   mangapill: { displayName: 'MangaPill', languageBadge: 'EN' },
   mangakatana: { displayName: 'MangaKatana', languageBadge: 'EN' },
+  mangaread: { displayName: 'MangaRead', languageBadge: 'EN' },
 };
 
 const LANGUAGE_ORDER: Record<'FR' | 'MULTI' | 'EN', number> = {

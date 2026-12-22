@@ -46,6 +46,13 @@ export type ExtractorSourceHealth = {
   retryAt: string | null;
 };
 
+export class ExtractorError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = 'ExtractorError';
+  }
+}
+
 export async function resolveAuthHeader(): Promise<string | null> {
   try {
     const { data } = await supabase.auth.getSession();
@@ -68,7 +75,7 @@ export async function extractorFetch<T>(path: string): Promise<T> {
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(body?.error || `Extracteur indisponible (${response.status}).`);
+    throw new ExtractorError(body?.error || `Extracteur indisponible (${response.status}).`, response.status);
   }
   return response.json() as Promise<T>;
 }

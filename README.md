@@ -96,7 +96,7 @@ Le catalogue combine découverte visuelle et recherche structurée :
 Le backend connaît actuellement neuf connecteurs :
 
 `MangaDex` · `Comick` · `OriginManga` · `CrunchyScan` · `MangaFire` ·
-`AsuraScans` · `MangaPill` · `Sushi-Scan` · `MangaKatana`
+`AsuraScans` · `MangaPill` · `Sushi-Scan` · `MangaKatana` · `MangaRead` · `Scan-VF`
 
 Leur présence dans le code ne garantit pas leur disponibilité permanente. Chaque
 requête passe par une politique commune : HTTPS obligatoire, timeout, cache borné,

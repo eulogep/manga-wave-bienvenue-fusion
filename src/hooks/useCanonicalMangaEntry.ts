@@ -48,7 +48,7 @@ export type CanonicalEntryResolution = {
   attemptedSources: string[];
 };
 
-const LIVE_FALLBACK_SOURCES: SourceType[] = ['mangasorigines', 'sushiscan', 'mangapill', 'mangakatana'];
+const LIVE_FALLBACK_SOURCES: SourceType[] = ['mangasorigines', 'sushiscan', 'scanvf', 'mangapill', 'mangakatana', 'mangaread'];
 
 const parseFallbackCandidates = (catalog: CanonicalDetailCatalog | null | undefined): CanonicalDetailCandidate[] => {
   if (!Array.isArray(catalog?.sources)) return [];
