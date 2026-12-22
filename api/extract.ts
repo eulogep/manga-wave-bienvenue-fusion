@@ -2,6 +2,7 @@ import { getExtractor, extractors } from '../server/src/sources/index.js';
 import { fetchStripstreamBinaryAsset } from '../server/src/sources/stripstream-librarian.js';
 import { allowedImageUrl, resolveImageReferer } from '../server/src/lib/image-allowlist.js';
 import { checkMemberAccess, type MemberAccess } from '../server/src/lib/member-access.js';
+import { resourceIdFromSegments } from '../server/src/lib/resource-id.js';
 import { sourceManager, SourceCircuitOpenError } from '../server/src/lib/source-manager.js';
 
 type QueryValue = string | string[] | undefined;
@@ -197,7 +198,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return response.status(200).json({ results });
     }
 
-    const resourceId = decodeURIComponent(parts.slice(2).join('/'));
+    const resourceId = resourceIdFromSegments(parts.slice(2));
     if (!resourceId) return response.status(400).json({ error: 'Identifiant requis.' });
 
     if (action === 'detail') {
