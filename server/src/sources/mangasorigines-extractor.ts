@@ -9,6 +9,7 @@ import type { MangaDetail, SearchResult, SourceExtractor } from '../lib/extracto
 const BASE_URL = 'https://mangaskai.com';
 const CATALOG_PATH = '/catalogue/';
 const MANGA_PATH = (mangaId: string) => `/manga/${mangaId}/`;
+const NUXT_DATA = /<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/;
 
 async function withPage<T>(fn: (page: Page) => Promise<T>): Promise<T> {
   const context = await createBrowserContext();
@@ -43,9 +44,9 @@ function resolveChapterUrl(chapterId: string): string {
 
 export function normalizeMangasOriginesStatus(value: string): string {
   const normalized = value.trim().toLocaleLowerCase('fr');
-  if (/termin|complet|fini/.test(normalized)) return 'completed';
-  if (/pause|hiatus/.test(normalized)) return 'hiatus';
-  if (/annul|abandonn/.test(normalized)) return 'cancelled';
+  if (/termin|complet|fini|^end$/.test(normalized)) return 'completed';
+  if (/pause|hiatus|hold/.test(normalized)) return 'hiatus';
+  if (/annul|abandonn|cancel|drop/.test(normalized)) return 'cancelled';
   return 'ongoing';
 }
 
@@ -145,71 +146,24 @@ export const mangasoriginesExtractor: SourceExtractor = {
     const cacheKey = `mangasorigines|detail|${safeId}`;
     const cached = extractorCache.get<MangaDetail>(cacheKey);
     if (cached) return cached;
-    const detail = await withPage(async (browserPage) => {
-      const response = await browserPage.goto(new URL(MANGA_PATH(safeId), BASE_URL).toString(), {
-        waitUntil: 'domcontentloaded', timeout: 30_000,
-      });
-      await assertUsablePage(browserPage, response, 'le chargement de la fiche');
-      const parsed = await browserPage.evaluate(({ baseUrl, id }) => {
-        const allLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a'));
-        const h1 = document.querySelector<HTMLElement>('h1');
-        const title = h1?.innerText.trim() || document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content.trim() || '';
-        const coverNode = document.querySelector<HTMLImageElement>('[class*="cover"] img, img[class*="cover"], [class*="poster"] img');
-        const cover = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
-          || coverNode?.dataset.src || coverNode?.currentSrc || coverNode?.src || null;
-        const headings = Array.from(document.querySelectorAll<HTMLElement>('h2, h3, h4, h5, dt, strong'));
-        const authorHeading = headings.find((node) => /sc[ée]nario|auteur/i.test(node.innerText.trim()));
-        const author = (authorHeading?.nextElementSibling as HTMLElement | null)?.innerText?.trim()
-          || (authorHeading?.parentElement?.innerText || '').replace(authorHeading?.innerText || '', '').trim()
-          || null;
-        const statusHeading = headings.find((node) => /statut/i.test(node.innerText.trim()));
-        const statusRaw = (statusHeading?.nextElementSibling as HTMLElement | null)?.innerText?.trim()
-          || (statusHeading?.parentElement?.innerText || '').replace(statusHeading?.innerText || '', '').trim();
-        const synopsisHeading = headings.find((node) => /^synopsis$/i.test(node.innerText.trim()));
-        const synopsisContainer = synopsisHeading?.nextElementSibling || document.querySelector('[class*="synopsis"], [class*="description"]');
-        const synopsis = (synopsisContainer as HTMLElement | null)?.innerText?.trim()
-          || document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content.trim() || null;
-        const genres = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href*="/manga-genres/"]'))
-          .map((link) => link.innerText.trim())
-          .filter((value) => value && !/^(fr|manga|manhwa|manhua)$/i.test(value));
-        const chapters: MangaDetail['chapters'] = [];
-        const seen = new Set<string>();
-        allLinks.forEach((link) => {
-          const href = new URL(link.href, baseUrl);
-          if (href.hostname !== new URL(baseUrl).hostname) return;
-          const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const pathMatch = href.pathname.match(new RegExp(`^/manga/${escapedId}/chapitre-([\\d]+(?:[.-][\\d]+)?)/?$`, 'i'));
-          if (!pathMatch) return;
-          const number = pathMatch[1].replace('-', '.')
-            || link.innerText.trim().match(/(?:chapitre|ch\.?)\s*(\d+(?:\.\d+)?)/i)?.[1];
-          if (!number) return;
-          const absolute = href.toString();
-          if (seen.has(absolute)) return;
-          seen.add(absolute);
-          const row = link.closest<HTMLElement>('.ori-chl-row, li, article, tr, [class*="chapter"], [class*="item"]');
-          const date = (row?.querySelector<HTMLElement>('time, [class*="date"], small'))?.innerText?.trim() || '';
-          chapters.push({ id: absolute, chapterNumber: number, title: null, date, language: 'fr', url: absolute });
-        });
-        return { id, title, coverUrl: cover ? new URL(cover, baseUrl).toString() : null, author, status: statusRaw, genres, synopsis, chapters };
-      }, { baseUrl: BASE_URL, id: safeId });
-      if (!parsed.title) throw new Error('SOURCE_LAYOUT_ERROR: titre Mangas Origines introuvable.');
-      const payload = await browserPage.locator('#__NUXT_DATA__').textContent({ timeout: 2_000 }).catch(() => null);
-      const work = parseMangasKaiPayload(payload, safeId);
-      const chapters = work && work.chapters.length >= parsed.chapters.length
-        ? work.chapters.map(({ slug, number, title, date }) => {
-            const url = `${BASE_URL}${MANGA_PATH(safeId)}${slug}/`;
-            return { id: url, chapterNumber: number, title, date, language: 'fr', url };
-          })
-        : parsed.chapters;
-      return {
-        ...parsed,
-        author: work?.author || parsed.author,
-        genres: work?.genres.length ? work.genres : parsed.genres,
-        // Newest first: the reader and "last chapter" both rely on that order.
-        chapters: [...chapters].sort((left, right) => Number(right.chapterNumber) - Number(left.chapterNumber)),
-        status: normalizeMangasOriginesStatus(parsed.status),
-      };
+    const html = await providerHttp.getText(new URL(MANGA_PATH(safeId), BASE_URL).toString(), { minIntervalMs: 500, maxRetries: 1 });
+    const work = parseMangasKaiPayload(html.match(NUXT_DATA)?.[1], safeId);
+    if (!work?.title) throw new Error('SOURCE_LAYOUT_ERROR: fiche Mangas Origines non reconnue.');
+    const chapters = work.chapters.map(({ slug, number, title, date }) => {
+      const url = `${BASE_URL}${MANGA_PATH(safeId)}${slug}/`;
+      return { id: url, chapterNumber: number, title, date, language: 'fr', url };
     });
+    const detail: MangaDetail = {
+      id: safeId,
+      title: work.title,
+      coverUrl: work.cover ? new URL(work.cover, BASE_URL).toString() : null,
+      author: work.author,
+      status: normalizeMangasOriginesStatus(work.status),
+      genres: work.genres,
+      synopsis: work.synopsis,
+      // Newest first: the reader and "last chapter" both rely on that order.
+      chapters: chapters.sort((left, right) => Number(right.chapterNumber) - Number(left.chapterNumber)),
+    };
     extractorCache.set(cacheKey, detail);
     return detail;
   },
