@@ -13,6 +13,8 @@ const ROUTES: { path: string; ready: string }[] = [
   { path: '/collections', ready: 'a[href^="/collections/"] h2' },
   { path: '/collections/isekai', ready: '.catalogue-card' },
   { path: '/manga/88', ready: '#manga-title' },
+  { path: '/kiosque', ready: '.mw-stories' },
+  { path: '/mur', ready: '.mw-wall-item' },
   { path: '/trending', ready: 'main h1' },
   { path: '/ranking', ready: 'main h1' },
   { path: '/random', ready: 'main h1' },
@@ -38,10 +40,16 @@ for (const viewport of VIEWPORTS) {
       await page.locator(route.ready).first().waitFor({ timeout: 30_000 });
       // Let lazy sections and images settle so the scan sees the real page.
       await page.waitForTimeout(800);
-      // A card caught halfway through its fade-in has no meaningful contrast.
-      await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'
-        || !Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))
-        || (animation as CSSAnimation).animationName === 'mw-dot-fill'));
+      // A card caught halfway through its fade-in has no meaningful contrast. Sections arrive one
+      // after another, so wait until nothing has been fading for a full second.
+      await page.waitForFunction(() => {
+        const state = window as unknown as { quietSince?: number };
+        const busy = document.getAnimations().some((animation) => animation.playState === 'running'
+          && Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))
+          && (animation as CSSAnimation).animationName !== 'mw-dot-fill');
+        if (busy || state.quietSince === undefined) state.quietSince = performance.now();
+        return performance.now() - state.quietSince > 1000;
+      });
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

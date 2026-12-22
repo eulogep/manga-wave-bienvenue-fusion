@@ -8,8 +8,9 @@ const columns = [
   {
     title: 'Découvrir',
     links: [
+      { label: 'Le Kiosque', to: '/kiosque' },
       { label: 'Catalogue', to: '/search' },
-      { label: 'Découvrir', to: '/search' },
+      { label: 'Collections', to: '/collections' },
       { label: 'Nouveautés', to: '/search?sort=latest' },
     ],
   },
@@ -25,7 +26,7 @@ const columns = [
     title: 'Votre espace',
     links: [
       { label: 'Ma bibliothèque', to: '/library' },
-      { label: 'Rechercher un titre', to: '/search' },
+      { label: 'Mon mur', to: '/mur' },
       { label: 'Connexion', to: '/auth' },
     ],
   },

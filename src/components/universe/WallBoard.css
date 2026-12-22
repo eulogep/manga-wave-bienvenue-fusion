@@ -1,0 +1,24 @@
+.mw-wall{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;width:100%;background-color:var(--wall);background-image:radial-gradient(circle,rgb(19 18 22/.16) 1px,transparent 1.4px);background-size:9px 9px}
+.mw-wall[data-paper=night]{background-image:radial-gradient(circle,rgb(255 255 255/.07) 1px,transparent 1.4px)}
+.mw-wall-item{position:absolute;display:block;transform:translate(-50%,-50%) rotate(var(--tilt));padding:0;background:none}
+button.mw-wall-item{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.mw-wall-item:active{cursor:grabbing}
+.mw-wall-item img{pointer-events:none;-webkit-user-drag:none}
+.mw-wall-cover{display:block;position:relative;aspect-ratio:2/3;padding:.55cqw;background:var(--mw-text-primary);box-shadow:.35cqw .55cqw 0 rgb(19 18 22/.55)}
+.mw-wall-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.mw-wall-cover::after{content:'';position:absolute;top:-1.1cqw;left:50%;width:34%;height:2.4cqw;transform:translateX(-50%) rotate(-3deg);background:var(--tape);opacity:.88}
+.mw-wall-sound{display:block;text-align:center;font-family:'Dela Gothic One',sans-serif;line-height:1.1;white-space:nowrap;color:var(--mw-text-primary);-webkit-text-stroke:.16em var(--mw-ink);paint-order:stroke fill}
+.mw-wall[data-paper=night] .mw-wall-sound{color:var(--mw-accent-coral)}
+.mw-wall-item[aria-pressed=true]{outline:3px solid var(--mw-accent-coral);outline-offset:4px}
+.mw-wall[data-paper=night] .mw-wall-item[aria-pressed=true]{outline-color:var(--pulp-jaune)}
+.mw-wall-item:focus-visible{outline:3px dashed var(--mw-ink);outline-offset:4px}
+.mw-wall[data-paper=night] .mw-wall-item:focus-visible{outline-color:var(--mw-text-primary)}
+@media(hover:hover){a.mw-wall-item{transition:transform .2s cubic-bezier(.16,1,.3,1)}a.mw-wall-item:hover{z-index:2;transform:translate(-50%,-50%) rotate(0deg) scale(1.08)}}
+.mw-wall-lights{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mw-wall-lights path{fill:none;stroke:var(--mw-ink);stroke-width:.7}
+.mw-wall[data-paper=night] .mw-wall-lights path{stroke:#6d6775}
+.mw-wall-lights circle{fill:var(--pulp-jaune);stroke:rgb(255 217 92/.28);stroke-width:3.4}
+.mw-wall[data-paper=pulp] .mw-wall-lights circle{fill:#fff;stroke:var(--mw-ink);stroke-width:.7}
+.mw-wall[data-moving=true] .mw-wall-lights circle{animation:mw-glow 3.5s ease-in-out infinite}
+@keyframes mw-glow{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.mw-wall *{animation:none!important;transition:none!important}}

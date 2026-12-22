@@ -1,0 +1,87 @@
+.mw-kiosk-inner{max-width:1280px;margin:auto;padding-inline:32px}
+.mw-kiosk-empty{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+.mw-kiosk-empty h1{font-size:44px}.mw-kiosk-empty button{min-height:48px;padding:0 24px;border:2px solid var(--mw-text-primary);font-weight:700}
+.mw-kiosk-front{position:relative;isolation:isolate;overflow:hidden;background:var(--pulp);color:var(--mw-ink);clip-path:polygon(0 0,100% 0,100% calc(100% - 52px),0 100%)}
+.mw-kiosk-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,470px);gap:72px;align-items:center;padding-block:56px 112px}
+.mw-kiosk-front .mw-ink-toggle{bottom:66px;right:16px}
+.mw-kiosk-tag{display:inline-block;background:var(--mw-ink);color:var(--pulp);padding:7px 14px;font-weight:900}
+.mw-kiosk-edito h1{font-size:clamp(38px,5.2vw,76px);line-height:1.04;margin-top:18px}
+.mw-kiosk-date{font-size:17px;font-weight:700}
+.mw-kiosk-edito h2{margin-top:34px;font-size:clamp(22px,2.2vw,30px);line-height:1.2;font-weight:900;overflow-wrap:anywhere}
+.mw-kiosk-edito h2 span{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
+.mw-kiosk-lead{margin-top:10px;font-size:17px;line-height:1.55;max-width:36em}
+.mw-kiosk-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.mw-kiosk-actions>*{min-height:52px;display:inline-flex;align-items:center;gap:9px;padding:0 22px;border:3px solid var(--mw-ink);background:var(--pulp);font-weight:700;transition:background-color .15s,color .15s}
+.mw-kiosk-actions>*:hover,.mw-kiosk-actions .mw-kiosk-read{background:var(--mw-ink);color:var(--mw-text-primary)}
+.mw-kiosk-actions .mw-kiosk-read:hover{background:var(--mw-accent-coral);color:var(--mw-ink)}
+.mw-kiosk-cover{display:block;transform:rotate(2.5deg);filter:drop-shadow(12px 12px 0 var(--mw-ink));transition:transform .35s cubic-bezier(.16,1,.3,1);animation:mw-drop .5s cubic-bezier(.2,1.3,.4,1)}
+.mw-kiosk-cover:hover{transform:rotate(0)}
+@keyframes mw-drop{from{transform:rotate(9deg) translateY(-40px);opacity:0}}
+.mw-kiosk-front a:focus-visible,.mw-kiosk-front button:focus-visible,.mw-lexicon a:focus-visible,.mw-lexicon button:focus-visible{outline:3px solid var(--mw-ink);outline-offset:3px}
+.mw-kiosk-stories,.mw-kiosk-back{padding-block:64px}
+.mw-kiosk-stories>h2,.mw-kiosk-back>h2,.mw-lexicon h2{font-size:clamp(30px,3.4vw,46px);margin-bottom:28px}
+
+/* Contents page laid out like a manga page: slanted gutters, two panels then three. */
+.mw-stories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;--lean:34px}
+.mw-story{grid-column:span 2;background:var(--pulp);color:var(--mw-ink);min-height:430px}
+.mw-story:nth-child(-n+2){grid-column:span 3;min-height:320px}
+.mw-story:nth-child(1){clip-path:polygon(0 0,100% 0,calc(100% - var(--lean)) 100%,0 100%)}
+.mw-story:nth-child(2){clip-path:polygon(var(--lean) 0,100% 0,100% 100%,0 100%);margin-left:calc(var(--lean)*-1)}
+.mw-story:nth-child(3){clip-path:polygon(0 0,calc(100% - var(--lean)) 0,100% 100%,0 100%)}
+.mw-story:nth-child(4){clip-path:polygon(0 0,100% 0,calc(100% - var(--lean)) 100%,var(--lean) 100%);margin-inline:calc(var(--lean)*-1)}
+.mw-story:nth-child(5){clip-path:polygon(0 0,100% 0,100% 100%,0 100%);clip-path:polygon(var(--lean) 0,100% 0,100% 100%,0 100%);margin-left:0}
+.mw-story>a{position:relative;isolation:isolate;overflow:hidden;height:100%;display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:end;padding:26px 48px 26px 30px;background-image:repeating-conic-gradient(from 0deg at 25% 45%,transparent 0 4deg,rgb(255 255 255/.34) 4deg 8deg)}
+.mw-story:nth-child(n+3)>a{grid-template-columns:minmax(0,1fr);align-content:space-between;gap:18px;padding-inline:46px}
+.mw-story:nth-child(3)>a{padding-left:26px}
+.mw-story-sound{position:absolute;z-index:-1;top:6px;right:22px;font:400 72px/1 'Dela Gothic One',sans-serif;color:var(--mw-ink);opacity:.14;white-space:nowrap}
+.mw-story-cover{width:150px;aspect-ratio:2/3;background:var(--mw-ink);padding:4px;box-shadow:7px 7px 0 var(--mw-ink);transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.mw-story-cover img{width:100%;height:100%;object-fit:cover}
+.mw-story>a:hover .mw-story-cover{transform:translate(-4px,-4px) rotate(-2deg);box-shadow:12px 12px 0 var(--mw-accent-coral)}
+.mw-story-text{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.mw-story-mood{background:var(--mw-ink);color:var(--pulp);font-size:14px;font-weight:700;padding:4px 10px}
+.mw-story strong{font:400 24px/1.12 'Dela Gothic One','Zen Kaku Gothic New',sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mw-story:nth-child(n+3) strong{font-size:20px}
+.mw-story-meta{font-size:15px;font-weight:700}
+.mw-story-hook{font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mw-story>a:focus-visible{outline:4px solid var(--mw-ink);outline-offset:-10px}
+
+.mw-lexicon{position:relative;isolation:isolate;overflow:hidden;background:var(--pulp);color:var(--mw-ink);padding-block:84px;clip-path:polygon(0 40px,100% 0,100% calc(100% - 40px),0 100%)}
+.mw-lexicon h2{margin-bottom:8px}.mw-lexicon-intro{font-size:17px;max-width:32em}
+.mw-lexicon-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:30px;align-items:center}
+.mw-lexicon-words{display:flex;flex-wrap:wrap;gap:8px}
+.mw-lexicon-words button{min-height:52px;padding:4px 16px;border:3px solid var(--mw-ink);background:var(--mw-text-primary);font:400 21px/1 'Dela Gothic One',sans-serif;transition:transform .15s}
+.mw-lexicon-words button:hover{transform:translateY(-3px) rotate(-2deg)}
+.mw-lexicon-words [aria-pressed=true]{background:var(--mw-ink);color:var(--pulp)}
+.mw-lexicon-card{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:230px}
+.mw-lexicon-kana{font:400 clamp(56px,8vw,118px)/1 'Dela Gothic One',sans-serif;letter-spacing:-.05em;white-space:nowrap;color:var(--mw-text-primary);-webkit-text-stroke:14px var(--mw-ink);paint-order:stroke fill;transform:rotate(-5deg);animation:mw-slam-word .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes mw-slam-word{from{opacity:0;transform:scale(1.7) rotate(8deg)}}
+.mw-lexicon-gloss{background:var(--mw-ink);color:var(--mw-text-primary);padding:8px 14px;font-size:18px}
+.mw-lexicon-gloss b{color:var(--pulp)}
+.mw-lexicon-card a{min-height:48px;display:inline-flex;align-items:center;padding:0 18px;background:var(--pulp);border:3px solid var(--mw-ink);font-weight:700}
+.mw-lexicon-card a:hover{background:var(--mw-ink);color:var(--mw-text-primary)}
+.mw-lexicon .mw-ink-toggle{bottom:56px;right:16px}
+
+.mw-rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px}
+.mw-rack a{display:block;font-weight:700}
+.mw-rack .mw-mag{transition:transform .28s cubic-bezier(.16,1,.3,1),box-shadow .28s}
+.mw-rack a:hover .mw-mag{transform:translate(-4px,-4px) rotate(-1deg);box-shadow:8px 8px 0 var(--mw-accent-coral)}
+.mw-rack a>span{display:block;margin-top:12px}
+.mw-rack a:focus-visible{outline:3px solid var(--mw-text-primary);outline-offset:6px}
+@media(max-width:1023px){
+  .mw-kiosk-spread{gap:36px;grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
+  .mw-stories{grid-template-columns:minmax(0,1fr)}
+  .mw-story,.mw-story:nth-child(-n+2){grid-column:auto;min-height:0;margin:0!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),0 100%)!important}
+  .mw-story:nth-child(even){clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 18px))!important}
+  .mw-story>a,.mw-story:nth-child(n+3)>a{grid-template-columns:150px minmax(0,1fr);align-content:end;padding:26px 26px 40px}
+}
+@media(max-width:767px){
+  .mw-kiosk-inner{padding-inline:16px}
+  .mw-kiosk-spread{display:flex;flex-direction:column-reverse;gap:34px;padding-block:28px 84px}
+  .mw-kiosk-cover{width:min(76vw,320px);filter:drop-shadow(8px 8px 0 var(--mw-ink))}
+  .mw-kiosk-edito{width:100%}.mw-kiosk-actions>*{flex:1 0 100%;justify-content:center}
+  .mw-story>a,.mw-story:nth-child(n+3)>a{grid-template-columns:104px minmax(0,1fr);gap:18px;padding:20px 16px 36px;align-items:start}
+  .mw-story-cover{width:104px}.mw-story strong,.mw-story:nth-child(n+3) strong{font-size:18px}.mw-story-sound{font-size:52px}
+  .mw-lexicon-body{grid-template-columns:minmax(0,1fr);gap:34px}.mw-lexicon-words button{font-size:17px;min-height:48px;padding-inline:12px}
+  .mw-rack{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+}
+@media(prefers-reduced-motion:reduce){.mw-kiosk *{animation:none!important;transition:none!important}}
