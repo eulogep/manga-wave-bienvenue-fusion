@@ -2,6 +2,7 @@ import {
   offlineChapterKey,
   type OfflineChapterMetadata,
 } from '@/domain/offlineChapters';
+import { fetchMemberImage, isMemberImage } from '@/integrations/common/memberImages';
 
 const DB_NAME = 'manga_wave_offline_v1';
 const DB_VERSION = 1;
@@ -89,6 +90,11 @@ export function setAutoDeleteOfflineSetting(enabled: boolean): void {
 }
 
 async function fetchImageBlob(rawUrl: string): Promise<Blob> {
+  if (isMemberImage(rawUrl)) {
+    const response = await fetchMemberImage(rawUrl, AbortSignal.timeout(25_000));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.blob();
+  }
   const candidates = rawUrl.startsWith('/api/extract/image-proxy')
     ? [rawUrl]
     : [rawUrl, `/api/extract/image-proxy?url=${encodeURIComponent(rawUrl)}`];

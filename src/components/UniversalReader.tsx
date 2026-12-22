@@ -45,6 +45,7 @@ import { deleteOfflineChapter, getAutoDeleteOfflineSetting } from '@/lib/offline
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import MemberImage from '@/components/MemberImage';
 import InkBackdrop from '@/components/InkBackdrop';
 import SeriesEndRecommendations from '@/components/reader/SeriesEndRecommendations';
 import { getSource, type SourceChapter, type SourceType } from '@/integrations/sources';
@@ -916,7 +917,7 @@ const UniversalReader = ({
               }}
             >
               {visiblePageIndices.map((pageIndex) => (
-                <img
+                <MemberImage
                   key={`${chapterId}-${pageIndex}`}
                   src={pages[pageIndex]}
                   alt={`Page ${pageIndex + 1}`}
@@ -1078,7 +1079,7 @@ const UniversalReader = ({
           >
             {pages.slice(0, continuousPageCount).map((url, idx) => (
               <div key={`${chapterId}-${idx}`} data-reader-page={idx} className="relative w-full flex justify-center">
-                <img
+                <MemberImage
                   src={url}
                   alt={`Page ${idx + 1}`}
                   referrerPolicy="no-referrer"

@@ -2,6 +2,7 @@ import type { SearchWork } from '@/domain/canonicalSearch';
 import { findSoundWord } from '@/domain/soundWords';
 import { wallColor, WALL_RATIO, type Wall } from '@/domain/wall';
 import { isMangaDexProxyCover, MANGADEX_PROXY_PUBLISHABLE_KEY } from '@/integrations/mangadex/client';
+import { fetchMemberImage, isMemberImage } from '@/integrations/common/memberImages';
 import { lightString, TAPES } from '@/lib/wallGeometry';
 
 const WIDTH = 1800;
@@ -13,7 +14,7 @@ async function loadCover(src: string | null): Promise<ImageBitmap | null> {
   if (!src) return null;
   try {
     const signal = AbortSignal.timeout(15_000);
-    const response = isMangaDexProxyCover(src)
+    const response = isMemberImage(src) ? await fetchMemberImage(src, signal) : isMangaDexProxyCover(src)
       ? await fetch(src, { headers: { apikey: MANGADEX_PROXY_PUBLISHABLE_KEY }, signal })
       : await fetch(src.startsWith('/') ? src : `/api/extract/image-proxy?url=${encodeURIComponent(src)}`, { signal });
     return response.ok ? await createImageBitmap(await response.blob()) : null;

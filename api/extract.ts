@@ -1,6 +1,7 @@
 import { getExtractor, extractors } from '../server/src/sources/index.js';
 import { fetchStripstreamBinaryAsset } from '../server/src/sources/stripstream-librarian.js';
 import { allowedImageUrl, resolveImageReferer } from '../server/src/lib/image-allowlist.js';
+import { checkMemberAccess, type MemberAccess } from '../server/src/lib/member-access.js';
 import { sourceManager, SourceCircuitOpenError } from '../server/src/lib/source-manager.js';
 
 type QueryValue = string | string[] | undefined;
@@ -32,31 +33,18 @@ function getHeader(request: ApiRequest, name: string): string {
   return Array.isArray(raw) ? raw[0] || '' : raw || '';
 }
 
-async function verifySupabaseMember(request: ApiRequest): Promise<boolean> {
-  if (process.env.REQUIRE_AUTH_FOR_EXTRACTOR?.toLowerCase() !== 'true') {
-    return true;
-  }
-  const authorization = getHeader(request, 'authorization');
-  if (!/^Bearer\s+\S+$/i.test(authorization)) {
-    return false;
-  }
-  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !publishableKey) {
-    return false;
-  }
-  try {
-    const verify = await fetch(`${supabaseUrl.replace(/\/+$/, '')}/auth/v1/user`, {
-      headers: {
-        Authorization: authorization,
-        apikey: publishableKey,
-      },
-      signal: AbortSignal.timeout(8_000),
-    });
-    return verify.ok;
-  } catch {
-    return false;
-  }
+const ACCESS_ERRORS: Record<Exclude<MemberAccess, 'granted'>, [status: number, message: string]> = {
+  unauthenticated: [401, 'Connexion requise pour accéder aux sources d’extraction.'],
+  'not-member': [403, 'Ce compte n’est pas un membre actif du cercle.'],
+  unavailable: [503, 'Vérification de l’accès impossible pour le moment.'],
+};
+
+async function memberAccess(request: ApiRequest): Promise<MemberAccess> {
+  if (process.env.REQUIRE_AUTH_FOR_EXTRACTOR?.toLowerCase() !== 'true') return 'granted';
+  return checkMemberAccess(getHeader(request, 'authorization'), {
+    supabaseUrl: process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL,
+    publishableKey: process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY,
+  });
 }
 
 async function relayToWorker(
@@ -121,12 +109,13 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const parts = routeParts(request);
   const action = parts[0] || 'health';
 
-  // Enforce member JWT when private-circle mode is active (except image-proxy
+  // Require an active member when private-circle mode is active (except image-proxy
   // which validates against strict HTTPS provider allowlist, and health).
   if (action !== 'image-proxy' && action !== 'health') {
-    const authorized = await verifySupabaseMember(request);
-    if (!authorized) {
-      return response.status(401).json({ error: 'Connexion requise pour accéder aux sources d’extraction.' });
+    const access = await memberAccess(request);
+    if (access !== 'granted') {
+      const [status, error] = ACCESS_ERRORS[access];
+      return response.status(status).json({ error });
     }
   }
 

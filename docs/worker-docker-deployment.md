@@ -38,7 +38,9 @@ Dans **Vercel → Project Settings → Environment Variables**, ajoute :
 | `REQUIRE_AUTH_FOR_EXTRACTOR` | `true` (recommandé en mode cercle d’amis) |
 | `VITE_INVITE_ONLY_SIGNUP` | `true` (active le champ code d’invitation à l’inscription) |
 
-Dès que `EXTRACTOR_WORKER_URL` est défini, `api/extract.ts` vérifie le JWT Supabase de l’utilisateur puis relaie les requêtes vers ton worker Docker avec `Authorization: Bearer $WORKER_SHARED_SECRET`.
+Dès que `EXTRACTOR_WORKER_URL` est défini, `api/extract.ts` vérifie, si `REQUIRE_AUTH_FOR_EXTRACTOR=true`, que le compte est un membre actif (`member_access`), puis relaie les requêtes vers ton worker Docker avec `Authorization: Bearer $WORKER_SHARED_SECRET`.
+
+> Applique d’abord la migration `20261123190000_v4_1_invites_and_access.sql` : sans la table `member_access`, tous les accès sont refusés.
 
 ## 4. Session persistante Scantrad dans le volume Docker
 
