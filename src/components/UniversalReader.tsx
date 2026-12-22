@@ -31,6 +31,7 @@ import ReaderSettingsPanel from '@/components/reader/ReaderSettingsPanel';
 import { ChapterBookmarkDrawer } from '@/components/reader/ChapterBookmarkDrawer';
 import { ReaderShortcutsModal } from '@/components/reader/ReaderShortcutsModal';
 import { shouldFallbackHeightToWidth, type PageFitMeasurement } from '@/components/reader/pageFit';
+import { isSameChapterId } from '@/domain/chapterMatching';
 import { selectAutomaticFallback } from '@/domain/automaticFallback';
 import { createReaderPageTransition, shouldHydrateReaderPage } from '@/domain/readerNavigation';
 import { nextReaderSettingsState, shouldMountReaderSettings } from '@/domain/readerUiState';
@@ -227,7 +228,7 @@ const UniversalReader = ({
   }, [chapterId]);
 
   // Find index of current chapter in list
-  const currentChapterIndex = chapters.findIndex((c) => c.id === chapterId);
+  const currentChapterIndex = chapters.findIndex((c) => isSameChapterId(c.id, chapterId));
   const hasNextChapter = currentChapterIndex > 0; // usually descending order
   const hasPrevChapter = currentChapterIndex >= 0 && currentChapterIndex < chapters.length - 1;
   const nextChapterId = hasNextChapter ? chapters[currentChapterIndex - 1].id : undefined;
@@ -298,11 +299,11 @@ const UniversalReader = ({
     return () => cancelAnimationFrame(rafId);
   }, [autoScrolling, isContinuous, preferences.autoScrollSpeed]);
 
-  const currentChapterObj = chapters.find((c) => c.id === chapterId);
+  const currentChapterObj = chapters.find((c) => isSameChapterId(c.id, chapterId));
   const chapterNumber = currentChapterObj?.chapterNumber || '';
   const displayTitle = chapterTitle || currentChapterObj?.title || formatChapterLabel(chapterNumber) || 'Chapitre';
   const currentPageBookmark = useMemo(
-    () => bookmarks.find((item) => item.chapterId === chapterId && item.pageIndex === currentPage) || null,
+    () => bookmarks.find((item) => isSameChapterId(item.chapterId, chapterId) && item.pageIndex === currentPage) || null,
     [bookmarks, chapterId, currentPage],
   );
 
@@ -639,7 +640,7 @@ const UniversalReader = ({
 
   const handleJumpToBookmark = (bookmark: { chapterId: string; pageIndex: number }) => {
     setBookmarksOpen(false);
-    if (bookmark.chapterId === chapterId) {
+    if (isSameChapterId(bookmark.chapterId, chapterId)) {
       setCurrentPage(bookmark.pageIndex);
       onPageChange?.(bookmark.pageIndex);
       if (isContinuous) {
@@ -726,7 +727,7 @@ const UniversalReader = ({
           {/* Chapter Selector Dropdown if chapters list is available */}
           {chapters.length > 0 && onSelectChapter && (
             <div className="hidden sm:block">
-              <Select value={chapterId} onValueChange={onSelectChapter}>
+              <Select value={currentChapterObj?.id || chapterId} onValueChange={onSelectChapter}>
                 <SelectTrigger className="h-8 text-xs bg-white/10 border-white/20 w-44">
                   <SelectValue placeholder="Choisir un chapitre" />
                 </SelectTrigger>
