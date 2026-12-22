@@ -3,6 +3,7 @@ import {
   isMangaDexProxyCover,
   MANGADEX_PROXY_PUBLISHABLE_KEY,
 } from '@/integrations/mangadex/client';
+import { fetchMemberImage, isMemberImage } from '@/integrations/common/memberImages';
 
 const FALLBACK_COVER = '/cover-fallback.svg';
 
@@ -28,14 +29,14 @@ const MangaCover = ({ src, alt, className, loading = 'lazy', deferProxy = false,
     observer.observe(imageRef.current);
     return () => observer.disconnect();
   }, [shouldLoad]);
-  const requiresProxyHeader = isMangaDexProxyCover(src);
+  const requiresHeader = isMangaDexProxyCover(src) || isMemberImage(src);
   const [resolvedSource, setResolvedSource] = useState<string | null>(
-    requiresProxyHeader ? null : src,
+    requiresHeader ? null : src,
   );
 
   useEffect(() => {
     if (!shouldLoad) return undefined;
-    if (!src || !isMangaDexProxyCover(src)) {
+    if (!src || !requiresHeader) {
       setResolvedSource(src);
       return undefined;
     }
@@ -45,7 +46,7 @@ const MangaCover = ({ src, alt, className, loading = 'lazy', deferProxy = false,
 
     const loadCover = async () => {
       try {
-        const response = await fetch(src, {
+        const response = isMemberImage(src) ? await fetchMemberImage(src, controller.signal) : await fetch(src, {
           headers: { apikey: MANGADEX_PROXY_PUBLISHABLE_KEY },
           signal: controller.signal,
           // Fetch Priority API; not yet in TypeScript's RequestInit.
@@ -53,7 +54,9 @@ const MangaCover = ({ src, alt, className, loading = 'lazy', deferProxy = false,
         } as RequestInit);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        objectUrl = URL.createObjectURL(await response.blob());
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
         setResolvedSource(objectUrl);
       } catch {
         if (!controller.signal.aborted) setResolvedSource(null);
@@ -67,7 +70,7 @@ const MangaCover = ({ src, alt, className, loading = 'lazy', deferProxy = false,
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [src, shouldLoad, priority]);
+  }, [src, shouldLoad, priority, requiresHeader]);
 
   return (
     <img

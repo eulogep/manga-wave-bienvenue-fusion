@@ -46,7 +46,7 @@ export type ExtractorSourceHealth = {
   retryAt: string | null;
 };
 
-async function resolveAuthHeader(): Promise<string | null> {
+export async function resolveAuthHeader(): Promise<string | null> {
   try {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;

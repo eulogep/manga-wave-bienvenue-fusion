@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import MemberImage from '@/components/MemberImage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -126,7 +127,7 @@ export function AddOnTheFlyDialog({ open, onOpenChange }: Props) {
                 className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-2.5 text-left transition-colors hover:border-[var(--mw-accent-coral)]/50 hover:bg-white/5"
               >
                 {item.coverUrl ? (
-                  <img
+                  <MemberImage
                     src={item.coverUrl}
                     alt=""
                     className="h-14 w-10 shrink-0 rounded object-cover"

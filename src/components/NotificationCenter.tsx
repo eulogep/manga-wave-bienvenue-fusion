@@ -3,6 +3,7 @@ import { Bell, BookOpen, CheckCheck, Loader2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
+import MemberImage from '@/components/MemberImage';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -127,7 +128,7 @@ export function NotificationCenter() {
                   >
                     <span className="flex h-14 w-11 shrink-0 overflow-hidden rounded-md bg-white/[0.06]">
                       {notification.manga.coverImage ? (
-                        <img src={notification.manga.coverImage} alt="" className="h-full w-full object-cover" />
+                        <MemberImage src={notification.manga.coverImage} alt="" className="h-full w-full object-cover" />
                       ) : (
                         <BookOpen className="m-auto h-5 w-5 text-white/60" aria-hidden="true" />
                       )}
