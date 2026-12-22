@@ -54,9 +54,9 @@ export function LibraryImportDialog({ open, onOpenChange }: Props) {
   };
 
   const handleCommitImport = async () => {
-    const toImport = [...exactMatches, ...reviewMatches]
-      .map((row) => row.matchedWork)
-      .filter((work): work is NonNullable<typeof work> => Boolean(work));
+    // Two imported titles can match one work (title and alias): toggling it twice would remove it.
+    const toImport = [...new Map([...exactMatches, ...reviewMatches]
+      .flatMap((row) => (row.matchedWork ? [[row.matchedWork.id, row.matchedWork] as const] : []))).values()];
     if (toImport.length === 0) return;
 
     setImporting(true);

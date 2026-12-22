@@ -161,7 +161,7 @@ export function useChapterBookmarks(seriesKey?: string) {
           note: next.note,
           updated_at: next.updatedAt,
         }, { onConflict: 'user_id,series_key,chapter_id,page_index' })
-        .catch(() => undefined);
+        .then(undefined, () => undefined);
     }
 
     return next;
@@ -182,7 +182,7 @@ export function useChapterBookmarks(seriesKey?: string) {
         .eq('series_key', bookmark.seriesKey)
         .eq('chapter_id', bookmark.chapterId)
         .eq('page_index', bookmark.pageIndex)
-        .catch(() => undefined);
+        .then(undefined, () => undefined);
     }
   }, [user]);
 

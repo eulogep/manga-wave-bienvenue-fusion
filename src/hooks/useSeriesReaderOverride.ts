@@ -110,7 +110,7 @@ export function useSeriesReaderOverride(seriesKey: string | undefined) {
           reading_direction: readingDirection,
           updated_at: next.updatedAt,
         })
-        .catch(() => undefined);
+        .then(undefined, () => undefined);
     }
   }, [seriesKey, user]);
 
@@ -126,7 +126,7 @@ export function useSeriesReaderOverride(seriesKey: string | undefined) {
         .delete()
         .eq('user_id', user.id)
         .eq('series_key', seriesKey)
-        .catch(() => undefined);
+        .then(undefined, () => undefined);
     }
   }, [seriesKey, user]);
 
