@@ -69,7 +69,7 @@ function parseCards(html: string): SearchResult[] {
       status: 'ongoing',
       rating: isNaN(rating) ? 4.8 : Math.min(5, Math.max(1, rating)),
       genres: ['Manhwa', 'Action', 'EN'],
-      author: 'AsuraScans',
+      author: null,
       url: `${BASE}/comics/${slug}`,
     });
   }
@@ -157,7 +157,7 @@ export const asuraScansExtractor: SourceExtractor = {
       id: slug,
       title,
       coverUrl,
-      author: 'AsuraScans',
+      author: null,
       status: 'ongoing',
       genres: ['Manhwa', 'Action', 'Webtoon'],
       synopsis,
