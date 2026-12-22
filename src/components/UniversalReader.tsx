@@ -314,6 +314,7 @@ const UniversalReader = ({
     language,
     isError || settingsOpen,
     mangaId,
+    triedSources,
   );
   const failure = describeReaderFailure({
     sourceName: getSource(source)?.displayName || String(source),

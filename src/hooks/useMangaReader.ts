@@ -134,9 +134,10 @@ export function useChapterSourceAlternatives(
   preferredLanguage: string,
   enabled: boolean,
   mangaId?: string,
+  triedSources: string[] = [],
 ) {
   return useQuery({
-    queryKey: ['reader', 'alternatives', mangaTitle, chapterNumber, currentSource, mangaId],
+    queryKey: ['reader', 'alternatives', mangaTitle, chapterNumber, currentSource, mangaId, triedSources.join(',')],
     queryFn: async (): Promise<ChapterSourceAlternative[]> => {
       if (!mangaTitle) return [];
       const wantedChapter = normalizeLogicalChapterNumber(chapterNumber);
@@ -189,8 +190,9 @@ export function useChapterSourceAlternatives(
           matchConfidence: chapterMatch?.confidence ?? 0,
           matchReason: chapterMatch?.reason ?? 'no_match' as const,
         };
-      }), ALTERNATIVE_TIME_LIMIT_MS, ({ chapter, sourceLanguage }) => {
-        if (!chapter) return null;
+      }), ALTERNATIVE_TIME_LIMIT_MS, ({ source, chapter, sourceLanguage }) => {
+        // A source that already failed can't be the next one: it must not cut the wait short.
+        if (!chapter || triedSources.includes(source)) return null;
         const sameLanguage = sourceLanguage.toLowerCase().split(/[-_]/)[0] === preferredLanguage.toLowerCase().split(/[-_]/)[0];
         return sameLanguage ? GRACE_SAME_LANGUAGE_MS : GRACE_OTHER_LANGUAGE_MS;
       });
