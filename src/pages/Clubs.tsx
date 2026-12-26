@@ -1,3 +1,4 @@
+import { readerAlias } from '@/domain/readerAlias';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Plus, Send, Users } from 'lucide-react';
@@ -117,7 +118,7 @@ const Clubs = () => {
     await dbUntyped.from('reading_club_members').upsert({
       club_id: String(data.id),
       user_id: user.id,
-      display_name: user.email?.split('@')[0] || 'Moi',
+      display_name: readerAlias(user.id),
       current_chapter: 1,
     });
     setClubName('');
@@ -141,7 +142,7 @@ const Clubs = () => {
     await dbUntyped.from('reading_club_members').upsert({
       club_id: String(data.id),
       user_id: user.id,
-      display_name: user.email?.split('@')[0] || 'Ami',
+      display_name: readerAlias(user.id),
       current_chapter: 1,
     });
     setJoinCodeInput('');
@@ -155,7 +156,7 @@ const Clubs = () => {
     await dbUntyped.from('reading_club_members').upsert({
       club_id: activeClub.id,
       user_id: user.id,
-      display_name: user.email?.split('@')[0] || 'Moi',
+      display_name: readerAlias(user.id),
       current_chapter: nextChapter,
       updated_at: new Date().toISOString(),
     });
@@ -168,7 +169,7 @@ const Clubs = () => {
     await dbUntyped.from('reading_club_notes').insert({
       club_id: activeClub.id,
       user_id: user.id,
-      author_label: user.email?.split('@')[0] || 'Moi',
+      author_label: readerAlias(user.id),
       chapter_number: myChapter,
       body: noteBody.trim().slice(0, 500),
     }).select().single();
@@ -266,7 +267,7 @@ const Clubs = () => {
                       <h3 className="text-xs font-semibold first-letter:uppercase text-white/55">Avancement du groupe</h3>
                       {members.map((member) => (
                         <div key={member.userId} className="flex items-center justify-between rounded-lg bg-black/25 px-3 py-2 text-xs">
-                          <span className="font-medium text-white">{member.displayName}</span>
+                          <span className="font-medium text-white">{member.displayName}{member.userId === user?.id && ' (toi)'}</span>
                           <span className="font-mono text-[var(--mw-accent-blue)]">Chapitre {member.currentChapter}</span>
                         </div>
                       ))}
@@ -290,7 +291,7 @@ const Clubs = () => {
                         return (
                           <div key={note.id} className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs">
                             <div className="mb-1 flex items-center justify-between text-white/60">
-                              <span className="font-semibold text-white">{note.authorLabel}</span>
+                              <span className="font-semibold text-white">{note.authorLabel}{note.userId === user?.id && ' (toi)'}</span>
                               <span>Ch. {note.chapterNumber}</span>
                             </div>
                             {visible ? (

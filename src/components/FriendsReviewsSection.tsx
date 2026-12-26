@@ -1,3 +1,4 @@
+import { readerAlias } from '@/domain/readerAlias';
 import { useCallback, useEffect, useState } from 'react';
 import { Eye, EyeOff, MessageSquareHeart, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -87,10 +88,9 @@ export function FriendsReviewsSection({ canonicalMangaId, readerMaxChapter = 0 }
     event.preventDefault();
     setSubmitting(true);
     try {
-      const authorLabel = user.email?.split('@')[0] || 'Lecteur';
       const { error } = await reviewsTable().upsert({
         user_id: user.id,
-        author_label: authorLabel,
+        author_label: readerAlias(user.id),
         canonical_manga_id: canonicalMangaId,
         rating,
         body: normalizeReviewBody(body),
@@ -185,7 +185,7 @@ export function FriendsReviewsSection({ canonicalMangaId, readerMaxChapter = 0 }
             return (
               <article key={review.id} className="rounded-xl border border-white/10 bg-black/20 p-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-white">{review.authorLabel}</span>
+                  <span className="text-sm font-semibold text-white">{review.authorLabel}{review.userId === user.id && ' (toi)'}</span>
                   <span className="flex items-center gap-0.5 text-amber-400 text-xs font-semibold">
                     {'★'.repeat(review.rating)}
                   </span>
