@@ -16,6 +16,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MangaCover from '@/components/MangaCover';
+import InkBackdrop from '@/components/InkBackdrop';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -85,13 +86,14 @@ const Espace = () => {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#131216] text-white">
+    <div className="min-h-screen flex flex-col bg-transparent text-white">
       <Header />
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto space-y-8">
           {/* Header */}
-          <section className="flex flex-col gap-5 border-b border-[var(--mw-border)] pb-8 md:flex-row md:items-end md:justify-between">
-            <div>
+          <section className="relative overflow-hidden rounded-sm border border-[var(--mw-border)] p-6 md:p-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <InkBackdrop mood="calme" tone="night" focus={{ x: 0.82, y: 0.45 }} />
+            <div className="relative z-10" data-quiet>
               <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--mw-accent-blue)]">
                 <User className="h-3.5 w-3.5" aria-hidden="true" /> Hub personnel
               </p>
@@ -102,7 +104,7 @@ const Espace = () => {
                 Retrouve en un seul endroit tes lectures en cours, ton historique, tes statistiques, tes quêtes et tes défis du jour.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="relative z-10 flex flex-wrap gap-2">
               <Button asChild variant="outline" className="border-white/15 bg-white/[0.03]">
                 <Link to="/jouer">
                   <Gamepad2 className="mr-2 h-4 w-4 text-[var(--mw-accent-coral)]" aria-hidden="true" />

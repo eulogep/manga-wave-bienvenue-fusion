@@ -19,7 +19,7 @@ const Index = () => {
   const { user, loading } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[var(--mw-background)] text-white">
+    <div className="min-h-screen bg-transparent text-white">
       <Header />
       <main>
         {loading ? (

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Activity, ArrowRight } from 'lucide-react';
+import { Activity, ArrowRight, Pause, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandMark, BrandName } from '@/components/BrandMark';
 import { SourceHealthDialog } from '@/components/SourceHealthDialog';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 const columns = [
   {
@@ -37,6 +38,7 @@ const columns = [
 
 const Footer = () => {
   const [healthOpen, setHealthOpen] = useState(false);
+  const { moving, reduced, toggle } = useAmbientMotion();
 
   return (
     <footer className="border-t border-[var(--mw-border)] bg-[#0c0b0e]">
@@ -48,14 +50,36 @@ const Footer = () => {
               <BrandName />
             </Link>
             <p className="mt-5 max-w-md text-sm leading-7 text-[var(--mw-text-secondary)]">Mangas, manhwas et manhuas réunis au même endroit. Ta page est gardée, même quand la source change.</p>
-            <button
-              type="button"
-              onClick={() => setHealthOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/60 transition-colors hover:border-[var(--mw-accent-coral)]/40 hover:text-white"
-            >
-              <Activity className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              État des sources FR/EN
-            </button>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setHealthOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/60 transition-colors hover:border-[var(--mw-accent-coral)]/40 hover:text-white"
+              >
+                <Activity className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                État des sources FR/EN
+              </button>
+              {!reduced ? (
+                <button
+                  type="button"
+                  onClick={toggle}
+                  aria-pressed={moving}
+                  data-testid="ambient-motion-toggle"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/60 transition-colors hover:border-[var(--mw-accent-coral)]/40 hover:text-white"
+                >
+                  {moving ? (
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--mw-accent-coral)]" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5 text-white/50" aria-hidden="true" />
+                  )}
+                  {moving ? 'Fond animé : Activé' : 'Fond animé : Pause'}
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-xs text-white/50">
+                  Animations réduites (système)
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">

@@ -10,6 +10,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { CommandSearchProvider, useCommandSearch } from "@/hooks/useCommandSearch";
 import Index from "./pages/Index";
 import ReadingDock from "@/components/ReadingDock";
+import AmbientBackground from "@/components/motion/AmbientBackground";
 
 const CommandSearchDialog = lazy(() => import("@/components/CommandSearchDialog").then((module) => ({ default: module.CommandSearchDialog })));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -60,7 +61,7 @@ const RouteFade = ({ children }: { children: ReactNode }) => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     ref.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
   }, [pathname]);
-  return <div ref={ref}>{children}</div>;
+  return <div ref={ref} className="relative z-10">{children}</div>;
 };
 
 const DeferredCommandSearchDialog = () => {
@@ -77,6 +78,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <AmbientBackground />
           <CommandSearchProvider>
             <DeferredCommandSearchDialog />
             <Suspense fallback={<RouteLoading />}>

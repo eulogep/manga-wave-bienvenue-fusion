@@ -37,7 +37,7 @@ const ReleaseCalendarSection = () => {
   const visible = selected.entries.slice(0, MAX_PER_DAY);
 
   return (
-    <section className="bg-[#131216] py-12 section-padding" aria-labelledby="release-calendar-title">
+    <section className="bg-[#131216]/75 backdrop-blur-[2px] py-12 section-padding" aria-labelledby="release-calendar-title">
       <Reveal className="container mx-auto">
         <div className="mb-6 border-b border-[var(--mw-border)] pb-5 md:flex md:items-end md:justify-between md:gap-8">
           <div>

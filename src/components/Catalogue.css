@@ -1,8 +1,8 @@
-.catalogue-page{background:#131216;color:#f7f5f2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;width:100%;min-width:0}
+.catalogue-page{background:transparent;color:#f7f5f2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;width:100%;min-width:0}
 .catalogue-page>main{flex:1;min-width:0;width:100%}
 .catalogue-page>header .container,.catalogue-page>footer .container{max-width:none;width:100%}
 .catalogue-width{width:calc(100% - 64px);margin-inline:auto;min-width:0}
-.catalogue-hero{position:relative;isolation:isolate;overflow:hidden;min-height:300px;background:#131216}
+.catalogue-hero{position:relative;isolation:isolate;overflow:hidden;min-height:300px;background:rgba(19,18,22,0.55)}
 .catalogue-hero-art{position:absolute;inset:0 0 0 34%;z-index:-1}
 .catalogue-hero-art img{width:100%;height:100%;object-fit:cover;object-position:50% 32%;opacity:.65}
 .catalogue-hero-art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#131216 2%,#13121688 40%,#13121622),linear-gradient(0deg,#131216,transparent 65%)}

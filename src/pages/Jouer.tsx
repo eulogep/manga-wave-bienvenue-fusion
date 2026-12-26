@@ -16,6 +16,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MangaCover from '@/components/MangaCover';
+import InkBackdrop from '@/components/InkBackdrop';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -393,12 +394,13 @@ const Jouer = () => {
   const blurPx = getCoverBlurPx(failedAttempts, coverState.finished);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#131216] text-white">
+    <div className="min-h-screen flex flex-col bg-transparent text-white">
       <Header />
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto space-y-8">
-          <section className="flex flex-col gap-5 border-b border-[var(--mw-border)] pb-8 md:flex-row md:items-end md:justify-between">
-            <div>
+          <section className="relative overflow-hidden rounded-sm border border-[var(--mw-border)] p-6 md:p-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <InkBackdrop mood="choc" tone="night" focus={{ x: 0.82, y: 0.45 }} />
+            <div className="relative z-10" data-quiet>
               <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--mw-accent-coral)]">
                 <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" /> Mini-jeux quotidiens
               </p>
@@ -409,7 +411,7 @@ const Jouer = () => {
                 Un défi quotidien tiré directement du catalogue Manga Wave : défloute la couverture ou reconnais la série d’après son synopsis.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="relative z-10 flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-2 rounded-sm border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-200">
                 <Flame className="h-4 w-4 text-amber-400" aria-hidden="true" />
                 Série : {streak} jour{streak > 1 ? 's' : ''}

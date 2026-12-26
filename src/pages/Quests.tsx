@@ -19,7 +19,7 @@ const Quests = () => {
   const { allBookmarks } = useChapterBookmarks();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#131216] text-white">
+    <div className="min-h-screen flex flex-col bg-transparent text-white">
       <Header />
       <main className="flex-1 section-padding py-10 md:py-14">
         <div className="container mx-auto space-y-8">
