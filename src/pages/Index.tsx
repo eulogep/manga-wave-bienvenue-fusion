@@ -30,19 +30,19 @@ const Index = () => {
           <>
             <ContinueReadingSection />
             <HeroSection />
+            <ReleaseCalendarSection />
             <Universe />
             <HomeCatalogSections mode="personalized" />
-            <ReleaseCalendarSection />
             <HomeCollectionsSection />
           </>
         ) : (
           <>
             <ContinueReadingSection hideWhenEmpty />
             <HeroSection />
+            <ReleaseCalendarSection />
             <Universe />
             <OriginMangaSection />
             <HomeCatalogSections mode="anonymous" />
-            <ReleaseCalendarSection />
             <FeaturedSection />
             <HomeCollectionsSection />
             <CategoriesSection />

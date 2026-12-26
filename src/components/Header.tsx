@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy, Newspaper, Images, Medal, ChevronDown } from 'lucide-react';
+import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy, Newspaper, Images, Medal, ChevronDown, Gamepad2, Lightbulb } from 'lucide-react';
 import { BrandMark, BrandName } from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,13 +22,15 @@ const navLinks = [
   { label: 'Kiosque', to: '/kiosque', icon: Newspaper },
   { label: 'Mon mur', to: '/mur', icon: Images },
   { label: 'Mangas', to: '/search', icon: Compass },
-  { label: 'Pour toi', to: '/pour-toi', icon: Sparkles },
+  { label: 'Jouer', to: '/jouer', icon: Gamepad2, badge: 'Nouv.' },
   { label: 'Clubs', to: '/clubs', icon: Users },
 ];
 /** Other ways into the catalogue: behind "Explorer" on wide screens, listed in full in the mobile menu. */
 const exploreLinks = [
+  { label: 'Pour toi', to: '/pour-toi', icon: Sparkles },
   { label: 'Calendrier', to: '/calendar', icon: CalendarDays },
   { label: 'Collections', to: '/collections', icon: Layers },
+  { label: 'Boîte à idées', to: '/idees', icon: Lightbulb },
   { label: 'Tendances', to: '/trending', icon: TrendingUp },
   { label: 'Classement', to: '/ranking', icon: Medal },
   { label: 'Page surprise', to: '/random', icon: Dices },
@@ -95,7 +97,7 @@ const Header = () => {
 
             {/* ── Desktop Nav ── */}
             <nav className="hidden xl:flex items-center gap-1" aria-label="Navigation principale">
-              {navLinks.map(({ label, to, icon: Icon }) => (
+              {navLinks.map(({ label, to, icon: Icon, badge }) => (
                 <Link
                   key={to}
                   to={to}
@@ -107,6 +109,11 @@ const Header = () => {
                 >
                   <Icon className="hidden h-3.5 w-3.5 opacity-70 min-[1700px]:block" aria-hidden="true" />
                   {label}
+                  {badge && (
+                    <span className="rounded-sm bg-[var(--mw-accent-coral)] px-1.5 py-0.5 text-[9px] font-extrabold uppercase leading-none text-[#131216]">
+                      {badge}
+                    </span>
+                  )}
                 </Link>
               ))}
               <DropdownMenu>
@@ -129,15 +136,15 @@ const Header = () => {
               </DropdownMenu>
               {user && (
                 <Link
-                  to="/library"
+                  to="/espace"
                   className={`nav-link relative flex min-h-11 items-center gap-1.5 whitespace-nowrap px-2 py-2 text-[15px] font-bold transition-colors min-[1700px]:px-4 ${
-                    isActive('/library')
+                    isActive('/espace')
                       ? 'text-white after:absolute after:inset-x-2 min-[1700px]:after:inset-x-4 after:bottom-0 after:h-[3px] after:bg-[var(--mw-accent-coral)]'
                       : 'text-[var(--mw-text-secondary)] hover:text-white'
                   }`}
                 >
-                  <Library className="hidden h-3.5 w-3.5 opacity-70 min-[1700px]:block" aria-hidden="true" />
-                  Bibliothèque
+                  <User className="hidden h-3.5 w-3.5 opacity-70 min-[1700px]:block" aria-hidden="true" />
+                  Mon espace
                 </Link>
               )}
             </nav>
@@ -200,6 +207,13 @@ const Header = () => {
                       <p className="text-xs text-white/60 truncate">{user.email}</p>
                     </div>
                     <DropdownMenuSeparator className="bg-white/[0.06]" />
+                    <DropdownMenuItem
+                      onClick={() => navigate('/espace')}
+                      className="flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/[0.06] rounded-lg px-3 py-2 cursor-pointer transition-colors"
+                    >
+                      <User className="h-4 w-4" />
+                      Mon espace
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => navigate('/library')}
                       className="flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/[0.06] rounded-lg px-3 py-2 cursor-pointer transition-colors"
@@ -345,13 +359,22 @@ const Header = () => {
                 </Link>
               ))}
               {user && (
-                <Link
-                  to="/library"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-white/60 hover:text-white hover:bg-white/[0.05] transition-all"
-                >
-                  <Library className="h-4.5 w-4.5" />
-                  Bibliothèque
-                </Link>
+                <>
+                  <Link
+                    to="/espace"
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-white/60 hover:text-white hover:bg-white/[0.05] transition-all"
+                  >
+                    <User className="h-4.5 w-4.5" />
+                    Mon espace
+                  </Link>
+                  <Link
+                    to="/library"
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-white/60 hover:text-white hover:bg-white/[0.05] transition-all"
+                  >
+                    <Library className="h-4.5 w-4.5" />
+                    Bibliothèque
+                  </Link>
+                </>
               )}
               <button
                 type="button"

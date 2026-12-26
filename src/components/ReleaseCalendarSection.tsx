@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '@/components/motion/Reveal';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, ArrowRight } from 'lucide-react';
 import MangaCover from '@/components/MangaCover';
 import { useManga } from '@/hooks/useManga';
 import { buildReleaseCalendar, calendarDayDate, calendarDayLabel } from '@/domain/releaseCalendar';
+import { formatRelativeFrenchDate } from '@/domain/relativeTime';
 
 const MAX_PER_DAY = 12;
 
@@ -40,10 +41,19 @@ const ReleaseCalendarSection = () => {
       <Reveal className="container mx-auto">
         <div className="mb-6 border-b border-[var(--mw-border)] pb-5 md:flex md:items-end md:justify-between md:gap-8">
           <div>
-            <p className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--mw-accent-blue)]"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Cette semaine</p>
-            <h2 id="release-calendar-title" className="font-editorial text-3xl text-white md:text-4xl">Calendrier des sorties</h2>
+            <p className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--mw-accent-blue)]">
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> {selected.offset === 0 ? 'En direct aujourd’hui' : 'Cette semaine'}
+            </p>
+            <h2 id="release-calendar-title" className="font-editorial text-3xl text-white md:text-4xl">
+              {selected.offset === 0 ? 'Les sorties du jour' : 'Calendrier des sorties'}
+            </h2>
           </div>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--mw-text-secondary)] md:mt-0 md:text-right">Les séries mises à jour jour par jour, des plus récentes aux plus anciennes.</p>
+          <div className="mt-3 flex flex-col gap-2 md:mt-0 md:items-end md:text-right">
+            <p className="max-w-xl text-sm leading-6 text-[var(--mw-text-secondary)]">Les séries mises à jour jour par jour, des plus récentes aux plus anciennes.</p>
+            <Link to="/calendar" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--mw-accent-coral)] hover:underline">
+              Voir le calendrier complet <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         <div role="tablist" aria-label="Jour de sortie" className="mb-6 flex gap-2 overflow-x-auto hide-scrollbar">
@@ -82,7 +92,9 @@ const ReleaseCalendarSection = () => {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-white">{manga.title}</span>
                       <span className="block text-xs text-[var(--mw-text-secondary)]">
-                        {timeLabel(manga.updatedAt)}{manga.manga_type ? ` · ${manga.manga_type}` : ''}
+                        {timeLabel(manga.updatedAt)}
+                        {formatRelativeFrenchDate(manga.updatedAt, now) ? ` · ${formatRelativeFrenchDate(manga.updatedAt, now)}` : ''}
+                        {manga.manga_type ? ` · ${manga.manga_type}` : ''}
                       </span>
                     </span>
                   </Link>

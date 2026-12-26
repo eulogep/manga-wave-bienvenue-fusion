@@ -11,6 +11,7 @@ const columns = [
       { label: 'Le Kiosque', to: '/kiosque' },
       { label: 'Catalogue', to: '/search' },
       { label: 'Collections', to: '/collections' },
+      { label: 'Jouer', to: '/jouer' },
       { label: 'Nouveautés', to: '/search?sort=latest' },
     ],
   },
@@ -25,8 +26,10 @@ const columns = [
   {
     title: 'Votre espace',
     links: [
+      { label: 'Mon espace', to: '/espace' },
       { label: 'Ma bibliothèque', to: '/library' },
       { label: 'Mon mur', to: '/mur' },
+      { label: 'Boîte à idées', to: '/idees' },
       { label: 'Connexion', to: '/auth' },
     ],
   },
