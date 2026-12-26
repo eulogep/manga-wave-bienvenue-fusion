@@ -121,28 +121,6 @@
   background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0) 72%);
 }
 
-.mw-christmas-garland {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 44px;
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-start;
-  pointer-events: none;
-  opacity: 0.42;
-}
-
-.mw-garland-bulb {
-  position: relative;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  will-change: opacity, transform;
-  animation: mw-garland-glow 3.4s ease-in-out infinite alternate;
-}
-
 .mw-christmas-stars {
   position: absolute;
   inset: 0;
@@ -175,15 +153,7 @@
 
 .mw-snow-flake-dot {
   border-radius: 9999px;
-  background: radial-gradient(circle, #ffffff 0%, #dbeafe 70%, transparent 100%);
-  box-shadow: 0 0 8px rgba(219, 234, 254, 0.55);
-}
-
-.mw-snow-flake-glyph {
-  line-height: 1;
-  color: #e0f2fe;
-  text-shadow: 0 0 10px rgba(186, 230, 253, 0.5);
-  user-select: none;
+  background: #f7f5f2;
 }
 
 /* Pause cleanly when the user toggles ambient motion off */
@@ -192,8 +162,7 @@
 .mw-ambient-bg[data-moving='false'] .mw-ambient-lines,
 .mw-ambient-bg[data-moving='false'] .mw-ambient-particle,
 .mw-ambient-bg[data-moving='false'] .mw-snow-flake,
-.mw-ambient-bg[data-moving='false'] .mw-christmas-star,
-.mw-ambient-bg[data-moving='false'] .mw-garland-bulb {
+.mw-ambient-bg[data-moving='false'] .mw-christmas-star {
   animation-play-state: paused !important;
 }
 
@@ -208,8 +177,7 @@
   .mw-ambient-bg .mw-ambient-lines,
   .mw-ambient-bg .mw-ambient-particle,
   .mw-ambient-bg .mw-snow-flake,
-  .mw-ambient-bg .mw-christmas-star,
-  .mw-ambient-bg .mw-garland-bulb {
+  .mw-ambient-bg .mw-christmas-star {
     animation-play-state: paused !important;
   }
 
@@ -238,17 +206,6 @@
   }
   100% {
     opacity: 0.65;
-    transform: scale(1.18);
-  }
-}
-
-@keyframes mw-garland-glow {
-  0% {
-    opacity: 0.35;
-    transform: scale(0.92);
-  }
-  100% {
-    opacity: 0.95;
     transform: scale(1.18);
   }
 }

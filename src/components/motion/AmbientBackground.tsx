@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { useAmbientMotion, useAmbientTheme } from '@/hooks/useAmbientMotion';
+import { PaperFlake } from './ChristmasPaper';
 import './AmbientBackground.css';
 
 type ParticleSpec = {
@@ -92,15 +93,9 @@ const STARS: readonly StarSpec[] = [
   { left: '36%', top: '42%', size: 8, delay: '-1.8s', duration: '5.2s', color: '#fbbf24' },
 ];
 
-const GARLAND_BULBS: readonly string[] = [
-  '#fbbf24', '#ef4444', '#10b981', '#bae6fd',
-  '#fbbf24', '#ef4444', '#10b981', '#bae6fd',
-  '#fbbf24', '#ef4444', '#10b981', '#bae6fd',
-];
-
 /**
  * Global GPU-accelerated decorative backdrop matching the "papier pulp" palette,
- * switching automatically to a subtle Christmas snow/garland/stars ambience from
+ * switching automatically to a subtle Christmas snow/stars ambience from
  * Dec 1 to Jan 6. Disabled on reader routes (/read/...) and honors reduced motion.
  */
 export default function AmbientBackground() {
@@ -124,20 +119,6 @@ export default function AmbientBackground() {
 
       {theme === 'christmas' ? (
         <>
-          <div className="mw-christmas-garland">
-            {GARLAND_BULBS.map((color, index) => (
-              <span
-                key={index}
-                className="mw-garland-bulb"
-                style={{
-                  backgroundColor: color,
-                  boxShadow: `0 0 18px 4px ${color}`,
-                  animationDelay: `${-(index * 0.45)}s`,
-                  top: `${index % 2 === 0 ? 4 : 16}px`,
-                }}
-              />
-            ))}
-          </div>
           <div className="mw-christmas-stars">
             {STARS.map((star, index) => (
               <span
@@ -163,16 +144,15 @@ export default function AmbientBackground() {
                 className={`mw-snow-flake ${flake.glyph ? 'mw-snow-flake-glyph' : 'mw-snow-flake-dot'}`}
                 style={{
                   left: flake.left,
-                  width: flake.glyph ? undefined : `${flake.size}px`,
-                  height: flake.glyph ? undefined : `${flake.size}px`,
-                  fontSize: flake.glyph ? `${flake.size}px` : undefined,
+                  width: `${flake.glyph ? flake.size * 2 : flake.size}px`,
+                  height: `${flake.glyph ? flake.size * 2 : flake.size}px`,
                   opacity: flake.opacity,
                   animationDuration: flake.duration,
                   animationDelay: flake.delay,
                   ['--mw-snow-drift' as string]: flake.driftX,
                 }}
               >
-                {flake.glyph ? '❄' : null}
+                {flake.glyph ? <PaperFlake /> : null}
               </span>
             ))}
           </div>

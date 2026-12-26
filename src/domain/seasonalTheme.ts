@@ -19,3 +19,8 @@ export function resolveAmbientTheme(
   if (preference === 'default') return 'default';
   return isChristmasSeason(date) ? 'christmas' : 'default';
 }
+
+/** What to remember for a chosen theme: matching the season stays automatic, so Christmas still ends in January. */
+export function preferenceFor(theme: AmbientTheme, date = new Date()): AmbientThemePreference {
+  return resolveAmbientTheme('auto', date) === theme ? 'auto' : theme;
+}

@@ -15,6 +15,7 @@ import {
 import { NotificationCenter } from '@/components/NotificationCenter';
 import { SourceHealthDialog } from '@/components/SourceHealthDialog';
 import { InviteAdminDialog } from '@/components/InviteAdminDialog';
+import { PaperGarland } from '@/components/motion/ChristmasPaper';
 import { UserPreferencesDialog } from '@/components/UserPreferencesDialog';
 
 const navLinks = [
@@ -300,6 +301,7 @@ const Header = () => {
             </div>
           </div>
         </div>
+        {!isScrolled && <PaperGarland />}
       </header>
 
       {/* ── Mobile Drawer ── */}

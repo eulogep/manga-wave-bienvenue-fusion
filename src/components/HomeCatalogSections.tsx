@@ -26,7 +26,6 @@ type RailProps = {
   description: string;
   mangas: Manga[];
   favorites: number[];
-  surface?: 'base' | 'raised';
 };
 
 const HomeMangaCard = ({ manga, favorites }: { manga: Manga; favorites: number[] }) => (
@@ -48,10 +47,10 @@ const HomeMangaCard = ({ manga, favorites }: { manga: Manga; favorites: number[]
   />
 );
 
-const MangaRail = ({ eyebrow, title, description, mangas, favorites, surface = 'base' }: RailProps) => {
+const MangaRail = ({ eyebrow, title, description, mangas, favorites }: RailProps) => {
   if (mangas.length === 0) return null;
   return (
-    <section className={`${surface === 'raised' ? 'bg-[#131216]' : 'bg-[#131216]'} py-12 section-padding`} aria-labelledby={`home-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+    <section className="py-12 section-padding" aria-labelledby={`home-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
       <Reveal className="container mx-auto">
         <div className="mb-7 border-b border-[var(--mw-border)] pb-5 md:flex md:items-end md:justify-between md:gap-8">
           <div>
@@ -90,7 +89,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
   );
 
   if (isLoading) {
-    return <section className="bg-[#131216] py-16 text-center text-sm text-[var(--mw-text-secondary)]" aria-live="polite">Préparation de votre accueil…</section>;
+    return <section className="py-16 text-center text-sm text-[var(--mw-text-secondary)]" aria-live="polite">Préparation de votre accueil…</section>;
   }
   if (isError || mangas.length === 0) return null;
 
@@ -99,7 +98,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
       <>
         <FollowedUpdatesSection />
         <MangaRail eyebrow="Sélection personnelle" title="Pour vous" description={personalized.favoriteGenres.length ? `Inspiré par ${personalized.favoriteGenres.slice(0, 3).join(', ')}.` : 'Une sélection populaire pendant que vos goûts se précisent.'} mangas={personalized.forYou} favorites={favorites} />
-        {showTrending && <section className="bg-[#131216] py-12 section-padding" aria-labelledby="trending-heading">
+        {showTrending && <section className="py-12 section-padding" aria-labelledby="trending-heading">
           <div className="container mx-auto">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-sm font-bold text-[var(--mw-accent-blue)]">Activité récente</p>
@@ -110,7 +109,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
         </section>}
         <MangaRail eyebrow="Catalogue" title="Récemment mis à jour" description="Les dernières fiches synchronisées, toutes séries confondues." mangas={personalized.recentlyUpdated} favorites={favorites} />
         {personalized.favoriteGenres.length > 0 && (
-          <section className="bg-[#131216] py-10 section-padding" aria-labelledby="favorite-genres-title">
+          <section className="py-10 section-padding" aria-labelledby="favorite-genres-title">
             <div className="container mx-auto border-y border-[var(--mw-border)] py-7">
               <p className="mb-2 text-sm font-bold text-[var(--mw-accent-coral)]">Votre univers</p>
               <h2 id="favorite-genres-title" className="font-editorial text-3xl text-white">Genres favoris</h2>
@@ -118,7 +117,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
             </div>
           </section>
         )}
-        <MangaRail eyebrow="À découvrir sans attendre" title="Séries terminées" description="Des histoires complètes pour lire jusqu’au dernier chapitre." mangas={personalized.completed} favorites={favorites} surface="raised" />
+        <MangaRail eyebrow="À découvrir sans attendre" title="Séries terminées" description="Des histoires complètes pour lire jusqu’au dernier chapitre." mangas={personalized.completed} favorites={favorites} />
       </>
     );
   }
@@ -126,7 +125,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
   return (
     <>
       <MangaRail eyebrow="Nouveautés" title="Dernières sorties" description="Les titres récemment actualisés dans le catalogue Manga Wave." mangas={anonymous.latest} favorites={favorites} />
-      {showTrending && <section className="bg-[#131216] py-12 section-padding" aria-labelledby="trending-heading">
+      {showTrending && <section className="py-12 section-padding" aria-labelledby="trending-heading">
         <div className="container mx-auto">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-bold text-[var(--mw-accent-blue)]">Activité récente</p>
@@ -135,7 +134,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
           <TrendingSection limit={6} />
         </div>
       </section>}
-      {showRanking && <section className="bg-[#131216] py-12 section-padding" aria-labelledby="ranking-heading">
+      {showRanking && <section className="py-12 section-padding" aria-labelledby="ranking-heading">
         <div className="container mx-auto">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-bold text-[var(--mw-accent-coral)]">Popularité durable</p>
@@ -144,7 +143,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
           <RankingSection window="30d" limit={6} title="Populaires" />
         </div>
       </section>}
-      <section className="bg-[#131216] py-10 section-padding" aria-labelledby="formats-title">
+      <section className="py-10 section-padding" aria-labelledby="formats-title">
         <div className="container mx-auto">
           <p className="mb-2 text-sm font-bold text-[var(--mw-accent-coral)]">Origines et formats</p>
           <h2 id="formats-title" className="font-editorial text-3xl text-white">Manga · Manhwa · Manhua</h2>
@@ -155,7 +154,7 @@ const HomeCatalogSections = ({ mode }: Props) => {
           <HorizontalRail label="Manga, manhwa et manhua">{formatMangas.map((manga) => <HomeMangaCard key={manga.id} manga={manga} favorites={favorites} />)}</HorizontalRail>
         </div>
       </section>
-      <MangaRail eyebrow="Laissez faire la vague" title="Découverte aléatoire" description="Une sélection renouvelée chaque jour pour sortir des habitudes." mangas={anonymous.randomDiscovery} favorites={favorites} surface="raised" />
+      <MangaRail eyebrow="Laissez faire la vague" title="Découverte aléatoire" description="Une sélection renouvelée chaque jour pour sortir des habitudes." mangas={anonymous.randomDiscovery} favorites={favorites} />
     </>
   );
 };

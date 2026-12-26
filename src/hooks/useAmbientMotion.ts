@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  preferenceFor,
   resolveAmbientTheme,
   type AmbientThemePreference,
 } from '@/domain/seasonalTheme';
@@ -74,7 +75,7 @@ export function useAmbientTheme() {
   const theme = resolveAmbientTheme(preference);
 
   const toggleTheme = useCallback(() => {
-    const next: AmbientThemePreference = theme === 'christmas' ? 'default' : 'christmas';
+    const next = preferenceFor(theme === 'christmas' ? 'default' : 'christmas');
     try { window.localStorage.setItem(THEME_KEY, next); } catch { /* applies to this visit only */ }
     window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
   }, [theme]);

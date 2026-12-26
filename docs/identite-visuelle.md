@@ -45,6 +45,12 @@ Le décor (`InkBackdrop`) est dessiné sur un canvas limité à 30 images/s. Il 
 respecte « réduire les animations », se fige avec un bouton et ne clignote jamais. Tout bloc de
 texte posé dessus porte `data-quiet`, pour que le dessin s'efface derrière lui.
 
+## Noël (1er décembre au 6 janvier)
+
+Fanions sous l'en-tête, flocons devant les couvertures, neige au bas de « À l'affiche » : du papier
+découpé, cerné d'encre. Le vermillon y est admis sur les fanions. Rien ne passe devant un texte à lire,
+et rien n'apparaît dans le Reader. Le bouton « Ambiance » du pied de page l'active ou le retire.
+
 ## Ce qui ramène à la lecture
 
 | Élément | Règle |

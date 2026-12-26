@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { isChristmasSeason, resolveAmbientTheme } from '../src/domain/seasonalTheme.ts';
+import { isChristmasSeason, preferenceFor, resolveAmbientTheme } from '../src/domain/seasonalTheme.ts';
 
 const read = (relativePath: string) => fs.readFileSync(new URL(`../${relativePath}`, import.meta.url), 'utf8');
 
@@ -39,4 +39,12 @@ test('seasonalTheme activates Christmas ambience from December 1 through January
   assert.equal(resolveAmbientTheme('auto', new Date('2026-07-14T12:00:00Z')), 'default');
   assert.equal(resolveAmbientTheme('christmas', new Date('2026-07-14T12:00:00Z')), 'christmas');
   assert.equal(resolveAmbientTheme('default', new Date('2026-12-26T12:00:00Z')), 'default');
+});
+
+test('turning Christmas off then on again in December does not keep it all year', () => {
+  const december = new Date('2026-12-26T12:00:00Z');
+  const july = new Date('2027-07-14T12:00:00Z');
+  assert.equal(preferenceFor('default', december), 'default');
+  assert.equal(resolveAmbientTheme(preferenceFor('christmas', december), july), 'default');
+  assert.equal(preferenceFor('christmas', july), 'christmas');
 });
