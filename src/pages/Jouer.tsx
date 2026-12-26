@@ -1,3 +1,4 @@
+import { readerAlias } from '@/domain/readerAlias';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -228,7 +229,7 @@ const Jouer = () => {
   const persistRemoteScore = useCallback(
     async (gameMode: GameMode, won: boolean, attempts: number, score: number, nextStreak: number) => {
       if (!user || isPractice) return;
-      const displayName = (user.email || 'Lecteur').split('@')[0];
+      const displayName = readerAlias(user.id);
       try {
         const { error } = await dbUntyped.from('daily_game_scores').upsert(
           {

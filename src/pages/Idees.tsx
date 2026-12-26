@@ -1,3 +1,4 @@
+import { readerAlias } from '@/domain/readerAlias';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, CheckCircle2, Clock, ExternalLink, Lightbulb, Plus, Sparkles } from 'lucide-react';
@@ -169,7 +170,7 @@ const Idees = () => {
     }
 
     setSubmitting(true);
-    const authorLabel = (user?.email || 'Invité').split('@')[0];
+    const authorLabel = user ? readerAlias(user.id) : 'Invité';
 
     try {
       if (remoteMode === 'local') {
