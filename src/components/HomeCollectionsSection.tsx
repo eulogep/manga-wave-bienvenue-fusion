@@ -18,7 +18,7 @@ const HomeCollectionsSection = () => {
   if (collections.length === 0) return null;
 
   return (
-    <section className="bg-[#131216] py-14 section-padding" aria-labelledby="home-collections-title">
+    <section className="py-14 section-padding" aria-labelledby="home-collections-title">
       <div className="container mx-auto">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>

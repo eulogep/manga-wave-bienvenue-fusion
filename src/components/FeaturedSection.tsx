@@ -40,7 +40,7 @@ const FeaturedSection = () => {
 
   if (isLoading) {
     return (
-      <section className="bg-[#131216] py-14 section-padding" aria-busy="true" aria-live="polite">
+      <section className="py-14 section-padding" aria-busy="true" aria-live="polite">
         <div className="container mx-auto">
           <div className="mb-10">
             <div className="skeleton h-8 w-56 mb-3 rounded-lg" />
@@ -58,7 +58,7 @@ const FeaturedSection = () => {
 
   if (isError) {
     return (
-      <section className="bg-[#131216] py-14 section-padding">
+      <section className="py-14 section-padding">
         <div className="container mx-auto max-w-xl text-center glass-card p-10">
           <h2 className="font-outfit font-bold text-2xl mb-3">Catalogue indisponible</h2>
           <p className="text-white/60 mb-6 text-sm">{error?.message}</p>
@@ -72,7 +72,7 @@ const FeaturedSection = () => {
   }
 
   return (
-    <section id="mangas" className="bg-[#131216] py-14 section-padding">
+    <section id="mangas" className="py-14 section-padding">
       <div className="container mx-auto">
 
         {/* ── Header ── */}

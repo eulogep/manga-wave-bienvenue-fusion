@@ -10,6 +10,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { CommandSearchProvider, useCommandSearch } from "@/hooks/useCommandSearch";
 import Index from "./pages/Index";
 import ReadingDock from "@/components/ReadingDock";
+import AmbientBackground from "@/components/motion/AmbientBackground";
 
 const CommandSearchDialog = lazy(() => import("@/components/CommandSearchDialog").then((module) => ({ default: module.CommandSearchDialog })));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -27,6 +28,9 @@ const ForYou = lazy(() => import("./pages/ForYou"));
 const Calendar = lazy(() => import("./pages/Calendar"));
 const Clubs = lazy(() => import("./pages/Clubs"));
 const Quests = lazy(() => import("./pages/Quests"));
+const Espace = lazy(() => import("./pages/Espace"));
+const Jouer = lazy(() => import("./pages/Jouer"));
+const Idees = lazy(() => import("./pages/Idees"));
 const Kiosque = lazy(() => import("./pages/Kiosque"));
 const Mur = lazy(() => import("./pages/Mur"));
 const Reader = lazy(() => import("./pages/Reader"));
@@ -57,7 +61,7 @@ const RouteFade = ({ children }: { children: ReactNode }) => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     ref.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
   }, [pathname]);
-  return <div ref={ref}>{children}</div>;
+  return <div ref={ref} className="relative z-10">{children}</div>;
 };
 
 const DeferredCommandSearchDialog = () => {
@@ -74,6 +78,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <AmbientBackground />
           <CommandSearchProvider>
             <DeferredCommandSearchDialog />
             <Suspense fallback={<RouteLoading />}>
@@ -90,6 +95,9 @@ const App = () => (
                 <Route path="/calendar" element={<Calendar />} />
                 <Route path="/clubs" element={<Clubs />} />
                 <Route path="/quests" element={<Quests />} />
+                <Route path="/espace" element={<Espace />} />
+                <Route path="/jouer" element={<Jouer />} />
+                <Route path="/idees" element={<Idees />} />
                 <Route path="/kiosque" element={<Kiosque />} />
                 <Route path="/mur" element={<Mur />} />
                 <Route path="/library" element={<Library />} />

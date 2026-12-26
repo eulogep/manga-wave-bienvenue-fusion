@@ -19,6 +19,9 @@ import {
   ListChecks,
   BarChart3,
   Trash2,
+  Gamepad2,
+  Lightbulb,
+  User,
 } from 'lucide-react';
 import {
   Dialog,
@@ -453,6 +456,36 @@ export const CommandSearchDialog: React.FC = () => {
                   >
                     <Layers className="h-4 w-4 text-white/60 shrink-0" />
                     <span className="text-sm font-medium">Collections thématiques</span>
+                  </CommandItem>
+
+                  <CommandItem
+                    value="nav-espace"
+                    onSelect={() => handleSelect(() => navigate('/espace'))}
+                    className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/90 data-[selected=true]:bg-white/[0.08]"
+                    data-testid="command-nav-espace"
+                  >
+                    <User className="h-4 w-4 text-[var(--mw-accent-blue)] shrink-0" />
+                    <span className="text-sm font-medium">Mon espace</span>
+                  </CommandItem>
+
+                  <CommandItem
+                    value="nav-jouer"
+                    onSelect={() => handleSelect(() => navigate('/jouer'))}
+                    className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/90 data-[selected=true]:bg-white/[0.08]"
+                    data-testid="command-nav-jouer"
+                  >
+                    <Gamepad2 className="h-4 w-4 text-[var(--mw-accent-coral)] shrink-0" />
+                    <span className="text-sm font-medium">Jouer — Défis du jour</span>
+                  </CommandItem>
+
+                  <CommandItem
+                    value="nav-idees"
+                    onSelect={() => handleSelect(() => navigate('/idees'))}
+                    className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/90 data-[selected=true]:bg-white/[0.08]"
+                    data-testid="command-nav-idees"
+                  >
+                    <Lightbulb className="h-4 w-4 text-amber-300 shrink-0" />
+                    <span className="text-sm font-medium">Boîte à idées</span>
                   </CommandItem>
 
                   <CommandItem

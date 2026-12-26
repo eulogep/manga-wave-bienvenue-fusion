@@ -25,7 +25,7 @@ const CATEGORIES = [
 ];
 
 const CategoriesSection = () => (
-  <section className="bg-[#131216] py-14 section-padding" aria-labelledby="genres-title">
+  <section className="py-14 section-padding" aria-labelledby="genres-title">
     <Reveal className="container mx-auto">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h2 id="genres-title" className="font-editorial text-2xl text-white md:text-3xl">Choisis ton ambiance</h2>

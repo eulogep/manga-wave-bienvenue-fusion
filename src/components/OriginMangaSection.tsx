@@ -8,7 +8,7 @@ const OriginMangaSection = () => {
   if (isError || (!isLoading && mangas.length === 0)) return null;
 
   return (
-    <section className="bg-[#131216] py-14 section-padding" aria-labelledby="trending-title">
+    <section className="py-14 section-padding" aria-labelledby="trending-title">
       <div className="container mx-auto">
         <div className="mb-7 flex items-end justify-between gap-6">
           <div>

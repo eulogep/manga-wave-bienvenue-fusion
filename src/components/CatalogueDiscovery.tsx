@@ -21,16 +21,28 @@ const moodNames: [string, string[]][] = [
   ['Mystère', ['Mystery', 'Mystère']], ['Tranches de vie', ['Slice of Life', 'Tranche de vie']],
   ['Horreur', ['Horror', 'Horreur']],
 ];
-export function MoodRail({ genres, selected, onChange }: { genres: string[]; selected: string; onChange: (genre: string) => void }) {
+export function MoodRail({
+  genres,
+  selected,
+  onChange,
+  genreCounts,
+}: {
+  genres: string[];
+  selected: string;
+  onChange: (genre: string) => void;
+  genreCounts?: Map<string, number>;
+}) {
   const moods = moodNames.flatMap(([label, aliases]) => {
     const value = aliases.find(alias => genres.includes(alias));
-    return value ? [{ label, value }] : [];
+    return value ? [{ label, value, count: genreCounts?.get(value) }] : [];
   });
   return <aside className="catalogue-moods" aria-label="Explorer par ambiance">
     <p className="catalogue-eyebrow">Explorer<br /> par ambiance</p>
-    <div className="catalogue-mood-buttons">{moods.map(({ label, value }) => <button key={value} aria-pressed={selected === value}
+    <div className="catalogue-mood-buttons">{moods.map(({ label, value, count }) => <button key={value} aria-pressed={selected === value}
       title={`Genre : ${genreLabel(value)}`} onClick={() => onChange(selected === value ? '' : value)}>
-      <Compass size={18} aria-hidden="true" /><span>{label}</span><ArrowRight size={14} aria-hidden="true" />
+      <Compass size={18} aria-hidden="true" /><span>{label}</span>
+      {typeof count === 'number' && <span className="catalogue-mood-count">{count}</span>}
+      <ArrowRight size={14} aria-hidden="true" />
     </button>)}
     <button onClick={() => { onChange(''); document.getElementById('catalogue-genre')?.focus(); }}><span>Tous les genres</span><ArrowRight size={14} /></button></div>
     <p className="catalogue-mood-note">Chaque histoire<br /> commence par une envie.</p>

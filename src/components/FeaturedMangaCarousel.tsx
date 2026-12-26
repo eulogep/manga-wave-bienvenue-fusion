@@ -9,6 +9,7 @@ import { useFavorites, useManga } from '@/hooks/useManga';
 import { useToast } from '@/hooks/use-toast';
 import './FeaturedMangaCarousel.css';
 import { genreLabel } from '@/domain/genres';
+import { PaperSnow, SnowBank } from '@/components/motion/ChristmasPaper';
 import InkBackdrop from '@/components/InkBackdrop';
 import { MOODS, moodForGenres, synopsisHook, typeGloss } from '@/domain/mangaMood';
 import { useSynopses } from '@/hooks/useSynopses';
@@ -110,6 +111,7 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
       }
     }}>
     <InkBackdrop mood={mood.key} focus={HERO_FOCUS} origin={origin} layoutKey={active ? 'ready' : 'empty'} />
+    <SnowBank />
     <div className="mw-spotlight-inner">
       <header className="mw-spotlight-heading">
         <h1 id="spotlight-heading">À l’affiche</h1>
@@ -149,6 +151,7 @@ export default function FeaturedMangaCarousel({ items, loading, failed, onRetry 
               </Link>
             </div>;
           })}
+          <PaperSnow />
           <p key={active.work.id} className="mw-spotlight-sound">
             <span lang="ja" aria-hidden="true">{[...mood.kana].map((kana, index) => <b key={index} style={{ '--i': index } as CSSProperties}>{kana}</b>)}</span>
             <small><i>{mood.romaji}</i> : {mood.gloss}</small>

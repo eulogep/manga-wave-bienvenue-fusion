@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ExternalLink,
   Globe2,
+  Heart,
   Languages,
   LoaderCircle,
   Star,
@@ -38,6 +39,7 @@ import type { OriginMangaChapter } from '@/integrations/originmanga/client';
 import { getSource, type SourceChapter, type SourceType } from '@/integrations/sources';
 import { useAuth } from '@/hooks/useAuth';
 import { useCanonicalFollow, useCanonicalMangaId } from '@/hooks/useFollows';
+import { useFavorites, useManga } from '@/hooks/useManga';
 import { useToast } from '@/hooks/use-toast';
 import { useChapterBookmarks } from '@/hooks/useChapterBookmarks';
 import { buildSeriesReaderKey } from '@/domain/readerFormatPolicy';
@@ -105,6 +107,11 @@ const MangaDetail = () => {
     id || undefined,
   );
   const follow = useCanonicalFollow(canonicalFollowIdentity.data);
+  const { favorites } = useManga();
+  const { toggleFavorite } = useFavorites();
+  const isFavorited = Boolean(
+    canonicalFollowIdentity.data && favorites.includes(canonicalFollowIdentity.data),
+  );
 
   // MangaDex Queries
   const isMangaDex = source === 'mangadex';
@@ -289,6 +296,30 @@ const MangaDetail = () => {
 
   const seriesReaderKey = buildSeriesReaderKey(source, id, manga?.title);
   const { bookmarks: seriesBookmarks, deleteBookmark: deleteSeriesBookmark } = useChapterBookmarks(seriesReaderKey);
+
+  const handleToggleFavorite = async () => {
+    if (!user) {
+      const redirect = encodeURIComponent(`${location.pathname}${location.search}`);
+      navigate(`/auth?redirect=${redirect}`);
+      return;
+    }
+    if (!canonicalFollowIdentity.data) return;
+    try {
+      await toggleFavorite.mutateAsync(canonicalFollowIdentity.data);
+      toast({
+        title: isFavorited ? 'Retiré des favoris' : 'Ajouté aux favoris',
+        description: isFavorited
+          ? `${manga?.title || 'Cette œuvre'} a été retirée de tes favoris.`
+          : `${manga?.title || 'Cette œuvre'} est maintenant dans tes favoris.`,
+      });
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: 'Impossible de modifier les favoris',
+        description: 'Réessaie dans un instant.',
+      });
+    }
+  };
 
   const handleFollow = async () => {
     if (!user) {
@@ -666,12 +697,13 @@ const MangaDetail = () => {
                   <Button className="btn-gradient" asChild>
                     <Link to={resumeUrl} aria-label={`Reprendre ${manga.title}, chapitre ${resumeProgress.chapterNumber}, page ${resumeProgress.pageIndex + 1}`}>
                       <Play className="h-4 w-4 mr-2" />
-                      Reprendre la lecture
+                      {resumeProgress.chapterNumber ? `Reprendre · Ch. ${resumeProgress.chapterNumber}` : 'Reprendre la lecture'}
                     </Link>
                   </Button>
                 ) : firstReadableChapter ? (
                   <Button
                     className="btn-gradient"
+                    aria-label="Commencer la lecture"
                     onClick={() => {
                       handleStartReadingChapter({
                         id: firstReadableChapter.id,
@@ -680,7 +712,7 @@ const MangaDetail = () => {
                     }}
                   >
                     <Play className="h-4 w-4 mr-2" />
-                    Commencer la lecture
+                    {firstReadableChapter.chapterNumber ? `Commencer · Ch. ${firstReadableChapter.chapterNumber}` : 'Commencer la lecture'}
                   </Button>
                 ) : null}
 
@@ -694,6 +726,23 @@ const MangaDetail = () => {
                     })}
                   >
                     Depuis le début
+                  </Button>
+                )}
+
+                {canonicalFollowIdentity.data && (
+                  <Button
+                    type="button"
+                    variant={isFavorited ? 'secondary' : 'outline'}
+                    className={isFavorited
+                      ? 'border border-rose-400/70 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30'
+                      : 'border-white/20'}
+                    onClick={() => void handleToggleFavorite()}
+                    disabled={toggleFavorite.isPending}
+                    aria-pressed={isFavorited}
+                    aria-label={isFavorited ? `Retirer ${manga.title} des favoris` : `Ajouter ${manga.title} aux favoris`}
+                  >
+                    <Heart className={`mr-2 h-4 w-4 ${isFavorited ? 'fill-current' : ''}`} aria-hidden="true" />
+                    Favori
                   </Button>
                 )}
 
