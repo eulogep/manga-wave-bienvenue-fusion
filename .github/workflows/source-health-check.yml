@@ -6,7 +6,24 @@ on:
     - cron: "0 7 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  # Apart from the tests, so that one failing never hides the other.
+  live-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Open a chapter from each source on the public site
+        run: node scripts/check-sources.mjs
+
   source-health:
     runs-on: ubuntu-latest
     steps:
@@ -25,19 +42,3 @@ jobs:
 
       - name: Dedicated FR extractor & worker security tests
         run: npm --prefix server test
-
-      - name: Optional live worker health check
-        if: ${{ secrets.EXTRACTOR_WORKER_URL != '' }}
-        env:
-          EXTRACTOR_WORKER_URL: ${{ secrets.EXTRACTOR_WORKER_URL }}
-          WORKER_SHARED_SECRET: ${{ secrets.WORKER_SHARED_SECRET }}
-        run: |
-          curl -fsS -H "Authorization: Bearer ${WORKER_SHARED_SECRET}" \
-            "${EXTRACTOR_WORKER_URL%/}/api/extract/health" | node -e "
-              const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-              console.log('Worker status:', data.status, 'sources:', data.sources?.length);
-              const open = (data.sources || []).filter((s) => s.circuit === 'open');
-              if (open.length > 0) {
-                console.warn('Open circuits:', open.map((s) => s.sourceId).join(', '));
-              }
-            "
