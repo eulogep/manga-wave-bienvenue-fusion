@@ -222,3 +222,22 @@ datées, pas un statut de disponibilité actuel.
 - Smoke réel `catalog-sync` : **PASS**, HTTP 200 et 100 titres synchronisés à `2026-10-06T18:13:24.998Z`.
 - Conservation du type canonique, des alias, du pays et de la provenance enrichie sur l’échantillon contrôlé : **PASS**.
 - File multi-source : opérationnelle, avec plusieurs messages historiques pour certaines sources ; aucun nettoyage destructif effectué.
+
+## Couvertures AsuraScans
+
+AsuraScans change l'adresse d'une couverture quand il remplace l'image, et la synchronisation ne lit que sa première page. Après chaque
+passage réussi, `source-sync` redemande donc l'adresse actuelle de cinq séries, à tour de rôle : le catalogue entier est revu en
+quelques heures. L'ancienne adresse n'est pas testée, car Cloudflare en garde une copie dans certaines régions.
+Logique et tests : `supabase/functions/_shared/cover-refresh.ts`, `tests/coverRefresh.test.ts`.
+
+## Source retirée : OriginManga
+
+Le site n'existe plus (décembre 2026). `src/domain/retiredSources.ts` l'écarte partout et explique comment la remettre en service.
+
+`source-sync` se déploie à part, une fusion dans `main` ne suffit pas :
+
+```bash
+supabase functions deploy source-sync --project-ref ilmsomiaqthhfyvgqnsp
+```
+
+Au premier passage, sa tâche OriginManga est archivée. Pour revenir en arrière, redéployer la version précédente du fichier.

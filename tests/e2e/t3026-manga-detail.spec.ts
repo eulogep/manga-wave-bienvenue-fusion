@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => {
     match_confidence: 1,
     metadata: {},
     normalized_source_title: 'solo leveling',
-    source_id: 'originmanga',
+    source_id: 'sushiscan',
     source_manga_id: 'fixture-solo-leveling',
     source_title: 'Solo Leveling',
     source_url: null,
@@ -102,7 +102,7 @@ test('saved canonical progress can be resumed from the manga detail', async ({ p
     localStorage.setItem('manga_wave_reading_history_v1', JSON.stringify([{
       canonicalKey: 'title:solo leveling',
       canonicalMangaId: 42,
-      source: 'originmanga',
+      source: 'sushiscan',
       mangaId: 'fixture-solo-leveling',
       mangaTitle: 'Solo Leveling',
       mangaAuthor: 'Chugong',
@@ -121,7 +121,7 @@ test('saved canonical progress can be resumed from the manga detail', async ({ p
   await expect(resumeState).toContainText('40%');
   await expect(page.getByRole('link', { name: 'Reprendre Solo Leveling, chapitre 12, page 8' })).toHaveAttribute(
     'href',
-    /\/read\/originmanga\/fixture-solo-leveling\/chapter-12\?.*page=7/,
+    /\/read\/sushiscan\/fixture-solo-leveling\/chapter-12\?.*page=7/,
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(resumeState).toBeVisible();

@@ -32,11 +32,11 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/manga_source_mappings**', (route) => route.fulfill({ json: [{
     available: true, created_at: '2026-01-01T00:00:00Z', id: 1, language: 'fr', last_synced_at: null,
     manga_id: 42, manually_verified: true, match_confidence: 1, metadata: {},
-    normalized_source_title: 'chapter wave', source_id: 'originmanga', source_manga_id: 'chapter-wave',
+    normalized_source_title: 'chapter wave', source_id: 'sushiscan', source_manga_id: 'chapter-wave',
     source_title: 'Chapter Wave', source_url: null, updated_at: '2026-01-01T00:00:00Z',
   }] }));
   await page.route('**/rest/v1/rpc/rank_canonical_manga_sources', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/extract/detail/originmanga/chapter-wave', (route) => route.fulfill({ json: { manga: {
+  await page.route('**/api/extract/detail/sushiscan/chapter-wave', (route) => route.fulfill({ json: { manga: {
     id: 'chapter-wave', title: 'Chapter Wave', coverUrl: null, author: 'Auteur QA', status: 'ongoing',
     genres: ['Action'], synopsis: 'Fixture Chapter List V2', chapters,
   } } }));
@@ -66,7 +66,7 @@ test('start reading uses the earliest logical chapter and chapter action preserv
   test.skip(REAL_CATALOG, 'Controlled reader navigation fixture');
   await page.goto('/manga/42');
   await page.getByRole('button', { name: 'Commencer la lecture' }).click();
-  await expect(page).toHaveURL(/\/read\/originmanga\/chapter-wave\/chapter-1\?.*lang=fr.*page=0/);
+  await expect(page).toHaveURL(/\/read\/sushiscan\/chapter-wave\/chapter-1\?.*lang=fr.*page=0/);
 });
 
 test('real canonical detail exposes a usable unified chapter state without page errors', async ({ page }) => {

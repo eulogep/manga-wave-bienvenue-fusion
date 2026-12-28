@@ -12,6 +12,7 @@ import { mangasOriginesSource } from '../mangasorigines/source';
 import { scantradSource } from '../scantrad/source';
 import { comickSourceApiSource } from '../comicksource/source';
 import { stripstreamLibrarianSource } from '../stripstream/source';
+import { isRetiredSource } from '@/domain/retiredSources';
 import type { MangaSource, SourceSearchResult, SourceType } from './types';
 
 export * from './types';
@@ -64,14 +65,15 @@ export const sourceList: MangaSource[] = [
   scanVfSource,
   mangasOriginesSource,
   scantradSource,
-];
+].filter((source) => !isRetiredSource(source.id));
 
 export function getSource(sourceId: SourceType | string): MangaSource | undefined {
   return sources[sourceId];
 }
 
-export function isValidSource(sourceId: string): sourceId is SourceType {
-  return sourceId in sources;
+/** A source we know and still ask for works. */
+export function isActiveSource(sourceId: string): sourceId is SourceType {
+  return sourceId in sources && !isRetiredSource(sourceId);
 }
 
 export async function searchAllSources(

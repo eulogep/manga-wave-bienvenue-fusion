@@ -26,7 +26,6 @@ const LIVE_SOURCES: SourceType[] = [
   'scantrad',
   'sushiscan',
   'scanvf',
-  'originmanga',
   'mangadex',
   'mangaread',
   'comicksource',
