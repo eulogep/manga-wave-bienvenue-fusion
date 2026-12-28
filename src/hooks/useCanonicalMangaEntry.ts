@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { resolveCanonicalDetail, type CanonicalDetailCandidate } from '@/domain/canonicalDetailResolution';
 import { normalizeMangaTitle } from '@/domain/canonicalManga';
-import { getSource, isValidSource, type SourceChapter, type SourceManga, type SourceType } from '@/integrations/sources';
+import { getSource, isActiveSource, type SourceChapter, type SourceManga, type SourceType } from '@/integrations/sources';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { useCanonicalSourceRanking } from '@/hooks/useSourceResolution';
@@ -53,7 +53,7 @@ const LIVE_FALLBACK_SOURCES: SourceType[] = ['mangasorigines', 'sushiscan', 'sca
 const parseFallbackCandidates = (catalog: CanonicalDetailCatalog | null | undefined): CanonicalDetailCandidate[] => {
   if (!Array.isArray(catalog?.sources)) return [];
   return (catalog.sources as CatalogSource[]).flatMap((mapping, index) => {
-    if (!mapping.provider || !mapping.external_id || !isValidSource(mapping.provider)) return [];
+    if (!mapping.provider || !mapping.external_id || !isActiveSource(mapping.provider)) return [];
     return [{
       sourceId: mapping.provider,
       sourceMangaId: mapping.external_id,
@@ -184,7 +184,7 @@ export function useCanonicalMangaEntry(canonicalRouteId: string | undefined, pre
       const sources: CatalogSource[] = mappings.map((mapping) => ({
         provider: mapping.source_id,
         external_id: mapping.source_manga_id,
-        available: mapping.available,
+        available: mapping.available && isActiveSource(mapping.source_id),
       }));
       const hasMangaDexMapping = sources.some((entry) => entry.provider === 'mangadex');
       if (manga.mangadex_id && !hasMangaDexMapping) {
@@ -227,7 +227,7 @@ export function useCanonicalMangaEntry(canonicalRouteId: string | undefined, pre
   const rankedCandidates = useMemo<CanonicalDetailCandidate[]>(() => {
     const base: CanonicalDetailCandidate[] = rankingQuery.data?.length
       ? rankingQuery.data.flatMap((mapping) => (
-          isValidSource(mapping.source_id)
+          isActiveSource(mapping.source_id)
             ? [{
                 sourceId: mapping.source_id,
                 sourceMangaId: mapping.source_manga_id,

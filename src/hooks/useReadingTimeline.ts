@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
-import { getSource, isValidSource } from '@/integrations/sources';
+import { getSource, isActiveSource } from '@/integrations/sources';
 import { HISTORY_PAGE_SIZE, historySearchPattern, historySince, resolveHistoryLocation, type HistoryPeriod, type ReadingHistoryEntry } from '@/domain/readingHistory';
 
 export function useReadingTimeline(search: string, period: HistoryPeriod) {
@@ -44,7 +44,7 @@ export function useReadingTimeline(search: string, period: HistoryPeriod) {
       if (error) throw error;
       const location = await resolveHistoryLocation(entry, data.map((candidate) => ({
         sourceId: candidate.source_id, sourceMangaId: candidate.source_manga_id,
-        language: candidate.language, eligible: candidate.eligible && isValidSource(candidate.source_id),
+        language: candidate.language, eligible: candidate.eligible && isActiveSource(candidate.source_id),
       })), async (candidate) => {
         const source = getSource(candidate.sourceId);
         return source ? source.getChapters(candidate.sourceMangaId, { language: candidate.language, limit: 100 }) : [];

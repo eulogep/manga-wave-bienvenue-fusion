@@ -1,8 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { batchAt, type CoverRow, findNewCovers } from "../_shared/cover-refresh.ts";
 
 const APP_URL = "https://manga-wave-bienvenue-fusion.vercel.app";
-const SOURCE_IDS = new Set(["mangadex", "comick", "originmanga", "crunchyscan", "mangafire", "asurascans", "mangapill", "sushiscan", "mangakatana"]);
+const SOURCE_IDS = new Set(["mangadex", "comick", "crunchyscan", "mangafire", "asurascans", "mangapill", "sushiscan", "mangakatana"]);
 
 type QueueMessage = {
   msg_id: number;
@@ -83,6 +84,57 @@ async function refreshSourceHealth(supabase: ReturnType<typeof createClient>): P
   }
 }
 
+/** Saves the new address of the covers AsuraScans has renamed, a few series per run. */
+async function refreshAsuraCovers(supabase: ReturnType<typeof createClient>): Promise<void> {
+  try {
+    const { data, error } = await supabase
+      .from("manga_source_mappings")
+      .select("id, manga_id, source_manga_id, source_title, metadata, mangas!inner(cover_image)")
+      .eq("source_id", "asurascans")
+      .like("mangas.cover_image", "https://cdn.asurascans.com/%")
+      .order("id")
+      .limit(1000);
+    if (error) throw error;
+    const mappings = new Map((data || []).map((entry) => [entry.id as number, entry]));
+    const rows = [...mappings.values()].map((entry): CoverRow => ({
+      mappingId: entry.id,
+      mangaId: entry.manga_id,
+      sourceMangaId: entry.source_manga_id,
+      title: entry.source_title,
+      cover: (entry.mangas as unknown as { cover_image: string }).cover_image,
+    }));
+
+    const changed = await findNewCovers(batchAt(rows, Date.now()), {
+      // Through our image proxy: AsuraScans challenges unknown clients.
+      loads: async (url) => {
+        const response = await fetch(`${APP_URL}/api/extract/image-proxy?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(20_000) });
+        await response.body?.cancel();
+        return response.ok;
+      },
+      search: async (title) => {
+        const response = await fetch(`${APP_URL}/api/extract/search/asurascans?q=${encodeURIComponent(title)}`, { signal: AbortSignal.timeout(20_000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return ((await response.json()) as { results?: { id: string; coverUrl: string | null }[] }).results || [];
+      },
+    });
+
+    for (const { row, cover } of changed) {
+      // Only if nobody changed it meanwhile.
+      const { error: coverError } = await supabase.from("mangas").update({ cover_image: cover }).eq("id", row.mangaId).eq("cover_image", row.cover);
+      if (coverError) throw coverError;
+      // The regular sync compares with this value to know that the cover follows the source.
+      const { error: mappingError } = await supabase.from("manga_source_mappings")
+        .update({ metadata: { ...(mappings.get(row.mappingId)?.metadata as object), coverUrl: cover } })
+        .eq("id", row.mappingId);
+      if (mappingError) throw mappingError;
+    }
+    if (changed.length > 0) console.log(`Couvertures AsuraScans mises à jour : ${changed.length}`);
+  } catch (error: unknown) {
+    // A missing cover must never prevent the queue from progressing.
+    console.warn("Couvertures AsuraScans :", errorMessage(error));
+  }
+}
+
 async function processMessage(
   supabase: ReturnType<typeof createClient>,
   queued: QueueMessage,
@@ -133,6 +185,7 @@ async function processMessage(
       delay_seconds: 15 * 60,
     });
     await refreshSourceHealth(supabase);
+    if (source === "asurascans") await refreshAsuraCovers(supabase);
     return { source, status: "succeeded", items: Number(synced || 0) };
   } catch (error: unknown) {
     const message = errorMessage(error);

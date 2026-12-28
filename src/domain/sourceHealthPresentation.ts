@@ -1,3 +1,5 @@
+import { isRetiredSource } from './retiredSources.ts';
+
 export type SourceHealthStatus = 'healthy' | 'degraded' | 'blocked' | 'idle';
 
 export type RawSourceHealth = {
@@ -65,6 +67,7 @@ export function classifySourceHealth(snapshot: RawSourceHealth): {
 
 export function presentSourceHealthList(snapshots: RawSourceHealth[]): PresentedSourceHealth[] {
   return snapshots
+    .filter((snapshot) => !isRetiredSource(snapshot.sourceId))
     .map((snapshot) => {
       const meta = SOURCE_META[snapshot.sourceId] || {
         displayName: snapshot.sourceId,
