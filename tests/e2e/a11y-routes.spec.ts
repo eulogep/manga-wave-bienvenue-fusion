@@ -15,6 +15,8 @@ const ROUTES: { path: string; ready: string }[] = [
   { path: '/manga/88', ready: '#manga-title' },
   { path: '/kiosque', ready: '.mw-stories' },
   { path: '/mur', ready: '.mw-wall-item' },
+  { path: '/2027?apercu=2026-12-30T21:14:00', ready: '.mw-plate-number' },
+  { path: '/2027?apercu=2027-01-02T10:00:00', ready: '[data-testid=first-panel-canvas]' },
   { path: '/trending', ready: 'main h1' },
   { path: '/ranking', ready: 'main h1' },
   { path: '/random', ready: 'main h1' },
