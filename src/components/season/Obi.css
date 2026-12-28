@@ -1,0 +1,12 @@
+.mw-obi{position:relative;z-index:20;display:flex;align-items:stretch;background:var(--pulp-blanc);color:var(--mw-ink);border-bottom:4px solid var(--mw-ink)}
+.mw-obi[data-phase=first-panel]{background:var(--pulp-rose)}
+.mw-obi a{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px 18px;padding:6px 0 6px 60px;font-size:16px;font-weight:500}
+.mw-obi strong{font-weight:900}
+.mw-obi em{font-style:normal;font-size:14px;font-weight:700;padding:1px 8px;border:2px solid var(--mw-ink)}
+.mw-obi b{font-weight:900;text-decoration:underline;text-decoration-color:var(--mw-accent-coral);text-decoration-thickness:4px;text-underline-offset:4px}
+.mw-obi a:hover b{background:var(--mw-ink);color:var(--pulp-blanc);text-decoration-color:var(--mw-ink)}
+.mw-obi button{width:60px;display:grid;place-items:center}
+.mw-obi a:focus-visible,.mw-obi button:focus-visible{outline:3px solid var(--mw-ink);outline-offset:-5px}
+@media(max-width:639px){.mw-obi a{flex-direction:column;align-items:flex-start;padding:9px 0 11px 16px;font-size:15px;line-height:1.35}.mw-obi button{width:52px}}
+.mw-season-space{height:300px}
+@media(max-width:767px){.mw-season-space{height:230px}}

@@ -45,11 +45,23 @@ Le décor (`InkBackdrop`) est dessiné sur un canvas limité à 30 images/s. Il 
 respecte « réduire les animations », se fige avec un bouton et ne clignote jamais. Tout bloc de
 texte posé dessus porte `data-quiet`, pour que le dessin s'efface derrière lui.
 
-## Noël (1er décembre au 6 janvier)
+## Noël (1er décembre au 6 janvier, cédé au Nouvel An du 28 décembre 2026 au 7 janvier 2027)
 
 Fanions sous l'en-tête, flocons devant les couvertures, neige au bas de « À l'affiche » : du papier
 découpé, cerné d'encre. Le vermillon y est admis sur les fanions. Rien ne passe devant un texte à lire,
 et rien n'apparaît dans le Reader. Le bouton « Ambiance » du pied de page l'active ou le retire.
+
+## Nouvel An 2027 (28 décembre 2026 au 7 janvier 2027)
+
+Le compte à rebours est une planche : chaque unité a sa case, dessinée au crayon bleu puis encrée au rythme
+de cette unité. À minuit la page se tourne, de gauche à droite, comme un manga. Tout est dessiné par le code.
+
+- Le bleu du crayon (`#4f9fe0`) ne sert qu'au crayonné, jamais à du texte ni à un bouton.
+- Le trait qui sèche est vermillon : c'est la progression, son usage habituel.
+- Le soleil est un disque plein, sans rayons : les rayons évoquent le drapeau du Soleil levant.
+- Le son ne part qu'après un clic. Rien n'apparaît dans le Reader.
+
+Détail, dates et retrait : [nouvel-an-2027.md](nouvel-an-2027.md).
 
 ## Ce qui ramène à la lecture
 
@@ -60,4 +72,5 @@ et rien n'apparaît dans le Reader. Le bouton « Ambiance » du pied de page l'a
 | Semaine à encrer (`WeekStrip`) | Une case par jour lu. Un jour sans lecture reste vierge, sans reproche |
 | Fin de chapitre | Annonce le chapitre suivant et confirme que la page est enregistrée |
 
-Pas de compte à rebours, de fausse rareté ni de message culpabilisant.
+Pas de compte à rebours qui presse, de fausse rareté ni de message culpabilisant. Le Nouvel An est une vraie date :
+son compteur ne promet rien, n'interrompt pas la lecture et ne fait rien perdre à qui arrive après.

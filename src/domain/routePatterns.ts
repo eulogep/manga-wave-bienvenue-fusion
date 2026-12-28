@@ -20,6 +20,7 @@ export const ROUTE_PATTERNS = [
   '/idees',
   '/kiosque',
   '/mur',
+  '/2027',
   '/library',
   '/trending',
   '/ranking',

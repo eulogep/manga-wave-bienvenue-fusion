@@ -22,8 +22,8 @@ const FLAKES = [
 /** Snow for a positioned parent holding pictures only: it passes in front, so keep it off text. */
 export function PaperSnow() {
   const { moving } = useAmbientMotion();
-  const { theme } = useAmbientTheme();
-  if (theme !== 'christmas') return null;
+  const { snowing } = useAmbientTheme();
+  if (!snowing) return null;
   return (
     <div className="mw-paper-snow" data-moving={moving} aria-hidden="true">
       {FLAKES.map(([left, size, fall, start, drift]) => (
@@ -43,8 +43,8 @@ export function PaperGarland() {
 
 /** Snow settled along the slanted cut of the home spotlight. */
 export function SnowBank() {
-  const { theme } = useAmbientTheme();
-  if (theme !== 'christmas') return null;
+  const { snowing } = useAmbientTheme();
+  if (!snowing) return null;
   return (
     <svg className="mw-snow-bank" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
       <path d="M-5 60C60 40 130 42 200 50S330 30 410 38S540 20 620 28S740 12 820 17S940 4 1005 10V85H-5Z" fill="#f7f5f2" stroke="#131216" strokeWidth="3" vectorEffect="non-scaling-stroke" />

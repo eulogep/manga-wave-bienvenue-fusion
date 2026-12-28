@@ -1,0 +1,27 @@
+.mw-year-plate{border-bottom:4px solid var(--mw-ink)}
+.mw-year-plate .mw-plate{height:clamp(540px,calc(100svh - 72px),1000px)}
+.mw-year-card{position:absolute;top:30px;left:32px;z-index:2;max-width:calc(100% - 64px);padding:14px 20px 15px;background:var(--mw-ink);color:var(--pulp-blanc)}
+.mw-year-card h1{font-size:clamp(26px,3.1vw,44px);line-height:1.12}
+.mw-year-card p{margin-top:4px;font-size:17px;font-weight:500}
+.mw-year-card em{display:inline-block;margin-bottom:8px;padding:1px 9px;background:var(--pulp-jaune);color:var(--mw-ink);font-style:normal;font-size:14px;font-weight:700}
+.mw-year-cta{position:absolute;left:32px;bottom:34px;z-index:2;min-height:56px;display:inline-flex;align-items:center;padding:0 28px;background:var(--mw-ink);color:var(--pulp-blanc);font-size:18px;font-weight:900}
+.mw-year-cta:hover{background:var(--mw-accent-coral);color:var(--mw-ink)}
+.mw-year-cta:focus-visible{outline:4px solid var(--mw-ink);outline-offset:4px}
+.mw-year-story{max-width:1400px;margin:auto;padding:72px 32px 28px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 72px}
+.mw-year-story h2{font:400 clamp(28px,3vw,42px)/1.15 'Dela Gothic One','Zen Kaku Gothic New',sans-serif;text-wrap:balance}
+.mw-year-story div p{margin-top:18px;max-width:34em;font-size:18px;line-height:1.6;color:var(--mw-text-secondary)}
+.mw-year-story li{display:grid;grid-template-columns:11em minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:2px solid var(--mw-border);font-size:18px;line-height:1.5}
+.mw-year-story li strong{font-weight:900;color:var(--pulp-blanc)}
+.mw-year-story li span{color:var(--mw-text-secondary)}
+.mw-year-story li[data-done=true] strong{text-decoration:line-through;text-decoration-thickness:3px}
+.mw-year-actions{max-width:1400px;margin:auto;padding:20px 32px 84px;display:flex;flex-wrap:wrap;gap:12px}
+.mw-year-actions button{min-height:52px;display:inline-flex;align-items:center;gap:10px;padding:0 22px;border:3px solid var(--pulp-blanc);font-size:17px;font-weight:700}
+.mw-year-actions button:hover,.mw-year-actions button[aria-pressed=true]{background:var(--pulp-blanc);color:var(--mw-ink)}
+.mw-year-actions button:focus-visible{outline:3px solid var(--pulp-rose);outline-offset:3px}
+@media(max-width:767px){
+  .mw-year-plate .mw-plate{height:clamp(500px,calc(100svh - 72px - 66px - env(safe-area-inset-bottom)),900px)}
+  .mw-year-card{top:20px;left:20px;max-width:calc(100% - 40px);padding:9px 13px 10px}.mw-year-card h1{font-size:24px}.mw-year-card p{font-size:15px}
+  .mw-year-cta{left:20px;bottom:24px}
+  .mw-year-story{grid-template-columns:minmax(0,1fr);padding:48px 16px 20px}.mw-year-story li{grid-template-columns:minmax(0,1fr);font-size:17px}
+  .mw-year-actions{padding:16px 16px 56px}.mw-year-actions button{flex:1 1 100%;justify-content:center}
+}

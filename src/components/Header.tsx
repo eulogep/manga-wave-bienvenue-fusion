@@ -15,6 +15,7 @@ import {
 import { NotificationCenter } from '@/components/NotificationCenter';
 import { SourceHealthDialog } from '@/components/SourceHealthDialog';
 import { InviteAdminDialog } from '@/components/InviteAdminDialog';
+import Obi from '@/components/season/Obi';
 import { PaperGarland } from '@/components/motion/ChristmasPaper';
 import { UserPreferencesDialog } from '@/components/UserPreferencesDialog';
 
@@ -303,6 +304,7 @@ const Header = () => {
         </div>
         {!isScrolled && <PaperGarland />}
       </header>
+      <Obi />
 
       {/* ── Mobile Drawer ── */}
       {isMobileMenuOpen && (

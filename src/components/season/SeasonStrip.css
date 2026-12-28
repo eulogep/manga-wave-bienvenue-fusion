@@ -1,0 +1,9 @@
+.mw-season-strip .mw-plate{height:300px}
+.mw-season-link{position:absolute;inset:0;z-index:2}
+.mw-season-link:focus-visible{outline:4px solid var(--mw-accent-coral);outline-offset:-10px}
+.mw-season-card{position:absolute;top:26px;left:max(26px,calc(50vw - 636px));padding:10px 16px 11px;background:var(--mw-ink);color:var(--pulp-blanc)}
+.mw-season-card h2{font:400 22px/1.2 'Dela Gothic One','Zen Kaku Gothic New',sans-serif}
+.mw-season-card span{font-size:15px;font-weight:700;text-decoration:underline;text-decoration-color:var(--mw-accent-coral);text-decoration-thickness:3px;text-underline-offset:4px}
+.mw-season-link:hover .mw-season-card{background:var(--mw-accent-coral);color:var(--mw-ink)}
+.mw-season-link:hover .mw-season-card span{text-decoration-color:var(--mw-ink)}
+@media(max-width:767px){.mw-season-strip .mw-plate{height:230px}.mw-season-card{top:16px;left:16px;padding:8px 12px 9px}.mw-season-card h2{font-size:18px}.mw-season-card span{font-size:14px}}
