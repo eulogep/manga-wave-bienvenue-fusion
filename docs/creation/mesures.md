@@ -52,10 +52,10 @@ appareil mal réglé, deux onglets, animations réduites, dessin, annulation, re
 
 Accessibilité (axe, WCAG 2.1 A et AA) : `/2027` avant et après minuit, ordinateur et téléphone, dans `tests/e2e/a11y-routes.spec.ts`.
 
-Suite complète, Chrome : les échecs restants existent aussi sur `main`. Trois tests attendent des sources externes qui ne répondent pas
-(MangaPill, Sushi-Scan, AsuraScans) ; `featured-carousel` est instable dans les deux versions ; les tests T-3013 à T-3019 et P2 échouent
-sur la source de test (502), une donnée absente ou un libellé devenu ambigu (« Mot de passe »), sans rapport avec cette saison.
-Attention : ces derniers lisent `.env` et créent des comptes temporaires dans la vraie base, qu'ils suppriment ensuite.
+Suite complète, Chrome. Échecs identiques sur `main` : trois tests attendent des sources externes qui ne répondent pas
+(MangaPill, Sushi-Scan, AsuraScans) ; `featured-carousel` est instable dans les deux versions. Non comparés à `main`, car ils touchent la vraie base : les tests T-3013 à T-3019 et P2 échouent
+sur la source de test (502), une donnée absente ou un libellé devenu ambigu (« Mot de passe »), des points que cette branche ne modifie pas.
+Attention : ils lisent `.env` et créent des comptes temporaires dans la vraie base, qu'ils suppriment ensuite.
 
 ## Non vérifié
 
