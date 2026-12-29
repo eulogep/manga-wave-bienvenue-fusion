@@ -40,6 +40,10 @@ export function resolveMangaUrlToSource(rawUrl: string): ResolvedSourceUrl | nul
     const match = path.match(/^\/catalogue\/([^/]+)/i);
     if (match) return { source: 'sushiscan', mangaId: match[1], label: 'Sushi-Scan (FR)', originalUrl: trimmed };
   }
+  if (host === 'lelmanga.com' || host === 'www.lelmanga.com') {
+    const match = path.match(/^\/(?:manga|manhwa|manhua)\/([^/]+)/i);
+    if (match) return { source: 'crunchyscan', mangaId: match[1], label: 'LelManga (FR)', originalUrl: trimmed };
+  }
   if (host.includes('mangadex.org')) {
     const match = path.match(/^\/title\/([0-9a-f-]+)/i);
     if (match) return { source: 'mangadex', mangaId: match[1], label: 'MangaDex', originalUrl: trimmed };

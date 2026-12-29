@@ -12,11 +12,12 @@ const SITE = process.env.SITE_URL || 'https://manga-wave-bienvenue-fusion.vercel
 export const WORKING = {
   asurascans: 'solo', crunchyscan: 'black clover', mangadex: 'frieren', mangakatana: 'one piece',
   mangapill: 'one piece', mangaread: 'one piece', mangasorigines: 'kagurabachi',
+  comicksource: 'one piece', scantrad: 'black clover',
 };
 /** Down or refusing the site on 26 December 2026: reported, never an alert. Move one up when it is back. */
 export const KNOWN_DOWN = {
-  comick: 'one piece', comicksource: 'one piece', mangafire: 'one piece', originmanga: 'one piece',
-  scantrad: 'one piece', scanvf: 'one piece', sushiscan: 'one piece',
+  comick: 'one piece', mangafire: 'one piece', originmanga: 'one piece',
+  scanvf: 'one piece', sushiscan: 'one piece',
 };
 
 async function getJson(path) {

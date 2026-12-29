@@ -73,10 +73,11 @@ function firstMatch(html: string, pattern: RegExp): string | null {
   return value ? decodeHtml(value) : null;
 }
 
-function parseCards(html: string, limit = 40): SearchResult[] {
+// The site files a work under its kind; /manga/<slug> redirects to the right one.
+export function parseCards(html: string, limit = 40): SearchResult[] {
   const items: SearchResult[] = [];
   const seen = new Set<string>();
-  const pattern = /<a\s+href="https?:\/\/(?:www\.)?lelmanga\.com\/manga\/([^"/]+)"\s+title="([^"]+)"[\s\S]*?<img[^>]+src="([^"]+)"/gi;
+  const pattern = /<a\s+href="https?:\/\/(?:www\.)?lelmanga\.com\/(?:manga|manhwa|manhua)\/([^"/]+)"\s+title="([^"]+)"[\s\S]*?<img[^>]+src="([^"]+)"/gi;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(html)) && items.length < limit) {
     const [, id, rawTitle, rawCover] = match;
@@ -116,6 +117,14 @@ function parseChapters(html: string): Chapter[] {
     });
   }
   return chapters;
+}
+
+export function parseStatus(html: string): string {
+  const label = firstMatch(html, /class="imptdt">\s*Statut\s*<i>([\s\S]*?)<\/i>/i) || '';
+  if (/termin|complet/i.test(label)) return 'completed';
+  if (/pause|hiatus/i.test(label)) return 'hiatus';
+  if (/annul|abandon/i.test(label)) return 'cancelled';
+  return 'ongoing';
 }
 
 function parseGenres(html: string): string[] {
@@ -159,19 +168,20 @@ export const crunchyScanExtractor: SourceExtractor = {
   },
 
   async getDetail(idOrSlug: string): Promise<MangaDetail> {
-    const id = idOrSlug.replace(/^https?:\/\/[^/]+\/manga\//, '').replace(/^manga\//, '').replace(/\/$/, '');
+    const id = idOrSlug.replace(/^https?:\/\/[^/]+\//, '').replace(/^(?:manga|manhwa|manhua)\//, '').replace(/\/$/, '');
     const html = await getHtml(`/manga/${encodeURIComponent(id)}`);
-    const title = firstMatch(html, /<h1[^>]*>([\s\S]*?)<\/h1>/i) || id.replace(/-/g, ' ');
+    // The heading ends with a "Scan VF" label that is not part of the title.
+    const title = firstMatch(html.replace(/<span class="lm-h1-tag">[\s\S]*?<\/span>/i, ''), /<h1[^>]*>([\s\S]*?)<\/h1>/i) || id.replace(/-/g, ' ');
     const coverUrl = firstMatch(html, /<meta\s+property="og:image"\s+content="([^"]+)"/i)
       || firstMatch(html, /class="[^"]*(?:thumb|bigcover)[^"]*"[\s\S]*?<img[^>]+src="([^"]+)"/i);
     const synopsis = firstMatch(html, /class="[^"]*(?:entry-content|synopsis)[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
-    const status = firstMatch(html, /Status[\s\S]{0,180}?(Ongoing|Completed|Hiatus|Dropped)/i) || 'ongoing';
+    const status = parseStatus(html);
     return {
       id,
       title,
       coverUrl,
       author: null,
-      status: status.toLowerCase(),
+      status,
       genres: parseGenres(html),
       synopsis,
       chapters: parseChapters(html),
