@@ -169,9 +169,9 @@ async function main() {
   }
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.API_KEY_SERVICE_SUPABASE;
   if (!supabaseUrl || !serviceKey) {
-    throw new Error('VITE_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis avec --apply.');
+    throw new Error('VITE_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY (ou API_KEY_SERVICE_SUPABASE) sont requis avec --apply.');
   }
 
   const supabase = createClient(supabaseUrl, serviceKey, {
