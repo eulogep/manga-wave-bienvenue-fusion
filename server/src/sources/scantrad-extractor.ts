@@ -41,12 +41,14 @@ function assertSafeId(value: string): string {
   return decoded;
 }
 
-function resolveChapterUrl(chapterId: string): string {
+export function resolveChapterUrl(chapterId: string): string {
   const decoded = decodeURIComponent(chapterId);
   const url = new URL(decoded, BASE_URL);
   if (url.protocol !== 'https:' || url.hostname !== new URL(BASE_URL).hostname) {
     throw new Error('Chapitre hors du domaine Manga Scantrad.');
   }
+  // Some works open one page at a time: ask for the whole chapter on a single page.
+  url.searchParams.set('style', 'list');
   return url.toString();
 }
 
@@ -218,7 +220,8 @@ export const scantradExtractor: SourceExtractor = {
         for (const selector of selectors) {
           const seen = new Set<string>();
           const urls = Array.from(document.querySelectorAll<HTMLImageElement>(selector))
-            .map((image) => image.dataset.src || image.dataset.lazySrc || image.getAttribute('data-original') || image.currentSrc || image.src)
+            // Pages not shown yet have no src: their address waits in data-mst-reader-src.
+            .map((image) => image.dataset.mstReaderSrc?.trim() || image.dataset.src || image.dataset.lazySrc || image.getAttribute('data-original') || image.currentSrc || image.src)
             .filter((source): source is string => Boolean(source))
             .map((source) => new URL(source, document.baseURI).toString())
             .filter((source) => !/(logo|avatar|banner|advert|favicon|icon|emoji)/i.test(source))
