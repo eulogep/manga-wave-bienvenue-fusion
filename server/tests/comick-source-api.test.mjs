@@ -101,3 +101,20 @@ test('chapters come latest first', async () => {
     assert.deepEqual(detail.chapters.map((chapter) => chapter.chapterNumber), ['10', '2', '1']);
   });
 });
+
+test('a worker still configured with "all" asks the readable sites instead', async () => {
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  process.env.COMICK_SOURCE_API_DEFAULT_SOURCE = 'all';
+  globalThis.fetch = async (_url, init) => {
+    asked.push(JSON.parse(init.body).source);
+    return new Response(JSON.stringify({ results: [] }));
+  };
+  try {
+    await comickSourceApiExtractor.search('worker configured with all');
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.COMICK_SOURCE_API_DEFAULT_SOURCE;
+  }
+  assert.deepEqual(asked, [...READABLE_SITES]);
+});

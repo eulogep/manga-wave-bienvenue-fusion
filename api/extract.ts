@@ -8,7 +8,7 @@ import {
 } from '../server/src/sources/suwayomi.js';
 import { allowedImageUrl, resolveImageReferer } from '../server/src/lib/image-allowlist.js';
 import { checkMemberAccess, type MemberAccess } from '../server/src/lib/member-access.js';
-import { resourceIdFromSegments } from '../server/src/lib/resource-id.js';
+import { resourceIdFromSegments, workerPath } from '../server/src/lib/resource-id.js';
 import { sourceManager, SourceCircuitOpenError } from '../server/src/lib/source-manager.js';
 
 type QueryValue = string | string[] | undefined;
@@ -70,9 +70,8 @@ async function relayToWorker(
       query.set(key, value);
     }
   });
-  const encodedPath = parts.map((part) => encodeURIComponent(part)).join('/');
   const qs = query.toString();
-  const targetUrl = `${workerBaseUrl.replace(/\/+$/, '')}/api/extract/${encodedPath}${qs ? `?${qs}` : ''}`;
+  const targetUrl = `${workerBaseUrl.replace(/\/+$/, '')}/api/extract/${workerPath(parts)}${qs ? `?${qs}` : ''}`;
 
   const headers: Record<string, string> = {
     Accept: action === 'image-proxy' ? 'image/*,*/*;q=0.8' : 'application/json',
