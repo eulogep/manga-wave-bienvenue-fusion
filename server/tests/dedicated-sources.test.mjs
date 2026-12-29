@@ -8,6 +8,7 @@ import {
 import {
   normalizeScantradStatus,
   scantradExtractor,
+  scantradListingPath,
   waitForScantradChapterListing,
 } from '../dist/sources/scantrad-extractor.js';
 import { extractors } from '../dist/sources/index.js';
@@ -48,4 +49,11 @@ test('Scantrad waits for the AJAX chapter listing before parsing details', async
     selector: '.listing-chapters_wrap .wp-manga-chapter a',
     options: { state: 'attached', timeout: 15_000 },
   }]);
+});
+
+test('Scantrad searches the whole site, not the first page of its catalogue', () => {
+  assert.equal(scantradListingPath(1, 'black clover'), '/?s=black%20clover&post_type=wp-manga');
+  assert.equal(scantradListingPath(2, 'kingdom'), '/page/2/?s=kingdom&post_type=wp-manga');
+  assert.equal(scantradListingPath(), '/manga/');
+  assert.equal(scantradListingPath(3), '/manga/page/3/');
 });

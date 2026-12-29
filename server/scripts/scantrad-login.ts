@@ -27,7 +27,7 @@ const args = [
   `--remote-debugging-port=${cdpUrl.port || '9222'}`,
   '--no-first-run',
   '--no-default-browser-check',
-  'https://manga-scantrad.io/manga/',
+  'https://manga-scantrad.com/manga/',
 ];
 if (config.proxy?.server) {
   args.splice(-1, 0, `--proxy-server=${config.proxy.server}`);

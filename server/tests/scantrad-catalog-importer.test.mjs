@@ -14,7 +14,7 @@ const listing = (id, title) => ({
   rating: 4.5,
   genres: [],
   author: null,
-  url: `https://manga-scantrad.io/manga/${id}/`,
+  url: `https://manga-scantrad.com/manga/${id}/`,
 });
 
 const detail = (id, title, chapters = []) => ({
@@ -36,7 +36,7 @@ test('preview artifacts merge metadata, flag duplicates, and expose quality tota
   const listings = [listing('alpha', 'L’Épée du Héros'), listing('beta', 'L Epee du Heros')];
   const details = new Map([
     ['alpha', detail('alpha', 'L’Épée du Héros', [{
-      id: 'chapter-1', chapterNumber: '1', title: null, date: '2026-10-24', language: 'fr', url: 'https://manga-scantrad.io/manga/alpha/chapitre-1/',
+      id: 'chapter-1', chapterNumber: '1', title: null, date: '2026-10-24', language: 'fr', url: 'https://manga-scantrad.com/manga/alpha/chapitre-1/',
     }])],
     ['beta', detail('beta', 'L Epee du Heros')],
   ]);

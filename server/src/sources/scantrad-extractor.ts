@@ -3,7 +3,7 @@ import { createScantradPage } from '../lib/browser-pool.js';
 import { extractorCache } from '../lib/extractor-cache.js';
 import type { MangaDetail, SearchResult, SourceExtractor } from '../lib/extractor-types.js';
 
-const BASE_URL = 'https://manga-scantrad.io';
+const BASE_URL = 'https://manga-scantrad.com';
 const CATALOG_PATH = '/manga/';
 const MANGA_PATH = (mangaId: string) => `/manga/${mangaId}/`;
 const READER_SELECTORS = [
@@ -109,18 +109,23 @@ async function parseListing(page: Page): Promise<SearchResult[]> {
   }, { baseUrl: BASE_URL });
 }
 
-async function loadCatalog(page = 1): Promise<SearchResult[]> {
-  const cacheKey = `scantrad|catalog|${page}`;
+/** The site's own search when there is a query, its catalogue otherwise. */
+export function scantradListingPath(page = 1, query = ''): string {
+  const prefix = page > 1 ? `page/${page}/` : '';
+  return query ? `/${prefix}?s=${encodeURIComponent(query)}&post_type=wp-manga` : `${CATALOG_PATH}${prefix}`;
+}
+
+async function loadListing(page = 1, query = ''): Promise<SearchResult[]> {
+  const cacheKey = `scantrad|listing|${query}|${page}`;
   const cached = extractorCache.get<SearchResult[]>(cacheKey);
   if (cached) return cached;
   const results = await withPage(async (browserPage) => {
-    const path = page > 1 ? `${CATALOG_PATH}page/${page}/` : CATALOG_PATH;
-    const response = await browserPage.goto(new URL(path, BASE_URL).toString(), {
+    const response = await browserPage.goto(new URL(scantradListingPath(page, query), BASE_URL).toString(), {
       waitUntil: 'domcontentloaded', timeout: 30_000,
     });
     await assertUsablePage(browserPage, response, 'le chargement du catalogue');
     const parsed = await parseListing(browserPage);
-    if (parsed.length === 0) {
+    if (parsed.length === 0 && !query) {
       throw new Error('SOURCE_LAYOUT_ERROR: aucun manga Manga Scantrad reconnu dans le catalogue.');
     }
     return parsed;
@@ -136,12 +141,12 @@ export const scantradExtractor: SourceExtractor = {
   async search(query: string, page = 1): Promise<SearchResult[]> {
     const needle = query.trim().toLocaleLowerCase('fr');
     if (!needle) return [];
-    const catalogue = await loadCatalog(page);
-    return catalogue.filter((item) => item.title.toLocaleLowerCase('fr').includes(needle));
+    const found = await loadListing(page, needle);
+    return found.filter((item) => item.title.toLocaleLowerCase('fr').includes(needle));
   },
 
   async getPopular(page = 1): Promise<SearchResult[]> {
-    return loadCatalog(page);
+    return loadListing(page);
   },
 
   async getDetail(mangaId: string): Promise<MangaDetail> {
@@ -187,6 +192,7 @@ export const scantradExtractor: SourceExtractor = {
           const date = row?.querySelector<HTMLElement>('.chapter-release-date, time, [class*="date"]')?.innerText?.trim() || '';
           chapters.push({ id: absolute, chapterNumber: number, title: null, date, language: 'fr', url: absolute });
         });
+        chapters.sort((left, right) => Number(right.chapterNumber) - Number(left.chapterNumber));
         return { id, title, coverUrl: cover ? new URL(cover, baseUrl).toString() : null, author, status: statusRaw, genres, synopsis, chapters };
       }, { baseUrl: BASE_URL, id: safeId });
       if (!parsed.title) throw new Error('SOURCE_LAYOUT_ERROR: titre Manga Scantrad introuvable.');
