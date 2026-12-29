@@ -122,6 +122,7 @@ export type Database = {
           match_confidence: number
           metadata: Json
           normalized_source_title: string
+          priority: number
           source_id: string
           source_manga_id: string
           source_title: string
@@ -139,6 +140,7 @@ export type Database = {
           match_confidence?: number
           metadata?: Json
           normalized_source_title: string
+          priority?: number
           source_id: string
           source_manga_id: string
           source_title: string
@@ -156,6 +158,7 @@ export type Database = {
           match_confidence?: number
           metadata?: Json
           normalized_source_title?: string
+          priority?: number
           source_id?: string
           source_manga_id?: string
           source_title?: string

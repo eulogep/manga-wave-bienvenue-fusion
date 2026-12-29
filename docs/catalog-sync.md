@@ -133,6 +133,17 @@ Pour MangaDex, le schedule quotidien est un script séparé des migrations. Vér
 les secrets attendus avant son application. Toute application distante doit rester
 ciblée ; aucun reset de base, rejeu de tous les seeds ou nettoyage global de la file.
 
+## Source ouverte en premier
+
+Le classement `rank_canonical_manga_sources` favorise le français et ne connaît pas le nombre de chapitres.
+Quand la version française d'une œuvre est très incomplète, mettre `priority = 100` sur le lien
+(`manga_source_mappings`) de la version la plus complète. Une source indisponible garde un score de 0 :
+la suivante prend le relais. Les synchronisations ne modifient pas cette colonne.
+
+Mise en place : appliquer seule la migration `20261229170000_source_priority.sql` (pas de `db push`),
+puis [`2026-12-29-version-complete-en-premier.sql`](../scripts/sql/2026-12-29-version-complete-en-premier.sql).
+Retour arrière : le fichier `.annuler.sql` voisin.
+
 ## Contrôles en lecture seule
 
 À exécuter avec un accès administratif autorisé au projet ciblé. Les requêtes ne
