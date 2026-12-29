@@ -237,7 +237,9 @@ export const comickSourceApiExtractor: SourceExtractor = {
   async search(query: string, page = 1): Promise<SearchResult[]> {
     const clean = query.trim();
     if (!clean) return [];
-    const configured = process.env.COMICK_SOURCE_API_DEFAULT_SOURCE?.trim();
+    const wanted = process.env.COMICK_SOURCE_API_DEFAULT_SOURCE?.trim();
+    // "all" was the worker's default and always outlasts our time limit: see READABLE_SITES.
+    const configured = wanted === 'all' ? undefined : wanted;
     const sites: readonly string[] = configured ? [configured] : READABLE_SITES;
     const cacheKey = `comicksource|search|${sites.join(',')}|${clean.toLowerCase()}|${page}`;
     const cached = extractorCache.get<SearchResult[]>(cacheKey);
