@@ -1,5 +1,6 @@
 import { getExtractor, extractors } from '../server/src/sources/index.js';
 import { fetchStripstreamBinaryAsset } from '../server/src/sources/stripstream-librarian.js';
+import { fetchSuwayomiBinaryAsset, listSuwayomiSources } from '../server/src/sources/suwayomi.js';
 import { allowedImageUrl, resolveImageReferer } from '../server/src/lib/image-allowlist.js';
 import { checkMemberAccess, type MemberAccess } from '../server/src/lib/member-access.js';
 import { resourceIdFromSegments } from '../server/src/lib/resource-id.js';
@@ -151,6 +152,35 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       }
     }
     return response.status(400).json({ error: 'Route Stripstream invalide.' });
+  }
+
+  if (action === 'suwayomi') {
+    const kind = parts[1];
+    if (kind === 'sources') {
+      try {
+        const data = await listSuwayomiSources();
+        return response.status(200).json(data);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Suwayomi-Server injoignable.',
+        });
+      }
+    }
+    const resourceId = parts[2] || '';
+    if ((kind === 'thumbnail' || kind === 'page') && resourceId) {
+      try {
+        const pageIndex = kind === 'page' ? Number.parseInt(parts[3] || '0', 10) || 0 : 0;
+        const asset = await fetchSuwayomiBinaryAsset(kind, resourceId, pageIndex);
+        response.setHeader('Content-Type', asset.contentType);
+        response.setHeader('Cache-Control', 'private, max-age=3600');
+        return response.status(asset.status).send(asset.buffer);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Suwayomi-Server injoignable.',
+        });
+      }
+    }
+    return response.status(400).json({ error: 'Route Suwayomi invalide.' });
   }
 
   if (action === 'image-proxy') {

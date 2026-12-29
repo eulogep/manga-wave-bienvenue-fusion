@@ -27,6 +27,7 @@ const SOURCE_META: Record<string, { displayName: string; languageBadge: 'FR' | '
   mangasorigines: { displayName: 'Mangas Origines', languageBadge: 'FR' },
   scantrad: { displayName: 'Manga Scantrad', languageBadge: 'FR' },
   stripstream: { displayName: 'Stripstream Librarian (CBZ/CBR)', languageBadge: 'FR' },
+  suwayomi: { displayName: 'Suwayomi (Extensions FR)', languageBadge: 'FR' },
   scanvf: { displayName: 'Scan-VF', languageBadge: 'FR' },
   sushiscan: { displayName: 'Sushi-Scan', languageBadge: 'FR' },
   originmanga: { displayName: 'OriginManga', languageBadge: 'FR' },

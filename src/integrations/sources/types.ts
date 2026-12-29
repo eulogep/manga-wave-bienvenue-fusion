@@ -12,6 +12,7 @@ export type SourceType =
   | 'comick'
   | 'comicksource'
   | 'stripstream'
+  | 'suwayomi'
   | 'shikimori'
   | 'kitsu'
   | 'anilist'
