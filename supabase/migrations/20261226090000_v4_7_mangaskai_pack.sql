@@ -79,23 +79,23 @@ CREATE POLICY "Authenticated users insert own feature ideas"
   TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
+-- Only admins move an idea to planned or shipped; the vote trigger owns votes_count.
 DROP POLICY IF EXISTS "Authors or admins update feature ideas" ON public.feature_ideas;
-CREATE POLICY "Authors or admins update feature ideas"
+DROP POLICY IF EXISTS "Admins update feature ideas" ON public.feature_ideas;
+CREATE POLICY "Admins update feature ideas"
   ON public.feature_ideas
   FOR UPDATE
   TO authenticated
   USING (
-    auth.uid() = user_id
-    OR EXISTS (
-      SELECT 1 FROM public.member_roles mr
-      WHERE mr.user_id = auth.uid() AND mr.role = 'admin'
+    EXISTS (
+      SELECT 1 FROM public.member_access m
+      WHERE m.user_id = auth.uid() AND m.role = 'admin' AND m.status = 'active'
     )
   )
   WITH CHECK (
-    auth.uid() = user_id
-    OR EXISTS (
-      SELECT 1 FROM public.member_roles mr
-      WHERE mr.user_id = auth.uid() AND mr.role = 'admin'
+    EXISTS (
+      SELECT 1 FROM public.member_access m
+      WHERE m.user_id = auth.uid() AND m.role = 'admin' AND m.status = 'active'
     )
   );
 
@@ -107,8 +107,8 @@ CREATE POLICY "Authors or admins delete feature ideas"
   USING (
     auth.uid() = user_id
     OR EXISTS (
-      SELECT 1 FROM public.member_roles mr
-      WHERE mr.user_id = auth.uid() AND mr.role = 'admin'
+      SELECT 1 FROM public.member_access m
+      WHERE m.user_id = auth.uid() AND m.role = 'admin' AND m.status = 'active'
     )
   );
 
@@ -123,10 +123,11 @@ CREATE TABLE IF NOT EXISTS public.feature_idea_votes (
 ALTER TABLE public.feature_idea_votes ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can read feature idea votes" ON public.feature_idea_votes;
-CREATE POLICY "Anyone can read feature idea votes"
+DROP POLICY IF EXISTS "Members read feature idea votes" ON public.feature_idea_votes;
+CREATE POLICY "Members read feature idea votes"
   ON public.feature_idea_votes
   FOR SELECT
-  TO anon, authenticated
+  TO authenticated
   USING (true);
 
 DROP POLICY IF EXISTS "Users insert own feature idea vote" ON public.feature_idea_votes;
@@ -172,3 +173,13 @@ CREATE TRIGGER trg_sync_feature_idea_votes_count
   AFTER INSERT OR DELETE ON public.feature_idea_votes
   FOR EACH ROW
   EXECUTE FUNCTION public.sync_feature_idea_votes_count();
+
+-- 4. Explicit rights: never depend on the project's defaults for new tables.
+REVOKE ALL ON public.daily_game_scores, public.feature_ideas, public.feature_idea_votes FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.daily_game_scores TO authenticated;
+GRANT SELECT ON public.feature_ideas TO anon, authenticated;
+GRANT INSERT (user_id, author_label, category, title, description, reference_url) ON public.feature_ideas TO authenticated;
+GRANT UPDATE (status) ON public.feature_ideas TO authenticated;
+GRANT DELETE ON public.feature_ideas TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.feature_idea_votes TO authenticated;
+GRANT ALL ON public.daily_game_scores, public.feature_ideas, public.feature_idea_votes TO service_role;
