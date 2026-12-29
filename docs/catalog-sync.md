@@ -254,3 +254,10 @@ disparaître CrunchyScan : la fin d'un passage se faisait en deux appels, et l'�
 
 Ordre de mise en ligne : la migration `20261229090000_source_sync_single_job.sql`, **puis** la fonction `source-sync`. Dans l'ordre
 inverse, les tâches ne pourraient plus se terminer. Retour arrière : redéployer la fonction précédente ; la migration peut rester.
+
+**Ne pas utiliser `supabase db push`** pour cette migration : au 29 décembre 2026, dix migrations plus anciennes ne sont pas
+enregistrées en production, alors que la plupart y sont déjà appliquées. La commande les rejouerait. Appliquer ce seul fichier :
+
+```bash
+supabase db query --linked --file supabase/migrations/20261229090000_source_sync_single_job.sql
+```
