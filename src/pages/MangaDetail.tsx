@@ -420,6 +420,8 @@ const MangaDetail = () => {
     source,
     language,
     sourcesOpen && Boolean(manga?.title && source),
+    // Lets the list use the editions our catalogue already knows, whatever their title.
+    id || undefined,
   );
 
   const isAdultGated = Boolean(manga && isAdultContentRating(manga.contentRating) && !adultConfirmed);
