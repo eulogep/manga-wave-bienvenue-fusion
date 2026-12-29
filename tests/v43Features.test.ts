@@ -15,6 +15,13 @@ test('resolveMangaUrlToSource identifies FR sources and routes unknown HTTPS URL
   assert.equal(resolveMangaUrlToSource('https://manga-scantrad.io/manga/one-piece/')?.source, 'scantrad');
   assert.equal(resolveMangaUrlToSource('https://sushiscan.net/catalogue/sakamoto-days/')?.source, 'sushiscan');
   assert.equal(resolveMangaUrlToSource('https://sushiscan.fr/catalogue/sakamoto-days/')?.source, 'sushiscan');
+  assert.deepEqual(
+    ['manga/dandadan', 'manhwa/infinite-mage', 'manhua/demonic-emperor'].map((path) => {
+      const found = resolveMangaUrlToSource(`https://www.lelmanga.com/${path}`);
+      return [found?.source, found?.mangaId];
+    }),
+    [['crunchyscan', 'dandadan'], ['crunchyscan', 'infinite-mage'], ['crunchyscan', 'demonic-emperor']],
+  );
   assert.equal(resolveMangaUrlToSource('https://mangapark.io/title/75577-en-solo-leveling')?.source, 'comicksource');
   assert.equal(resolveMangaUrlToSource('not a url'), null);
 });

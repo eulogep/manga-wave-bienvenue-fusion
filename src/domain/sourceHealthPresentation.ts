@@ -32,7 +32,7 @@ const SOURCE_META: Record<string, { displayName: string; languageBadge: 'FR' | '
   scanvf: { displayName: 'Scan-VF', languageBadge: 'FR' },
   sushiscan: { displayName: 'Sushi-Scan', languageBadge: 'FR' },
   originmanga: { displayName: 'OriginManga', languageBadge: 'FR' },
-  crunchyscan: { displayName: 'CrunchyScan', languageBadge: 'FR' },
+  crunchyscan: { displayName: 'LelManga', languageBadge: 'FR' },
   mangadex: { displayName: 'MangaDex', languageBadge: 'MULTI' },
   comick: { displayName: 'Comick', languageBadge: 'MULTI' },
   comicksource: { displayName: 'Comick Source API (70+)', languageBadge: 'MULTI' },

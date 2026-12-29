@@ -79,10 +79,22 @@ function getLocalExecutable(): string | undefined {
   return undefined;
 }
 
+// Unpacked once per instance: a second caller would otherwise start the file while it is still
+// being written ("spawn ETXTBSY"), as Scantrad and the other sources launch separate browsers.
+let unpackedChromium: Promise<string> | null = null;
+
+function unpackChromium(): Promise<string> {
+  unpackedChromium ??= serverlessChromium.executablePath().catch((error: unknown) => {
+    unpackedChromium = null;
+    throw error;
+  });
+  return unpackedChromium;
+}
+
 async function getExecutableAndArgs(): Promise<{ executablePath: string; args: string[] }> {
   const localExecutable = getLocalExecutable();
   return {
-    executablePath: localExecutable || await serverlessChromium.executablePath(),
+    executablePath: localExecutable || await unpackChromium(),
     args: localExecutable
       ? ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu']
       : serverlessChromium.args,
