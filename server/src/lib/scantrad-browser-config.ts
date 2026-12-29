@@ -16,7 +16,7 @@ export type ScantradBrowserConfig = {
   cookiesPath?: string;
 };
 
-const SCANTRAD_HOST = 'manga-scantrad.io';
+const SCANTRAD_HOST = 'manga-scantrad.com';
 const MAX_COOKIE_EXPIRES_SECONDS = 253_402_300_799;
 
 export function buildChromeUserAgent(platform: string, version: string): string {
@@ -157,7 +157,7 @@ export function parseScantradCookies(serialized: string): ScantradCookie[] {
       throw new Error(`Cookie Scantrad #${index + 1}: domain et path doivent être des chaînes non vides.`);
     }
     if (domain && !isScantradHost(domain)) {
-      throw new Error(`Cookie Scantrad #${index + 1} doit cibler manga-scantrad.io.`);
+      throw new Error(`Cookie Scantrad #${index + 1} doit cibler manga-scantrad.com.`);
     }
     if (url) {
       let cookieUrl: URL;
@@ -167,7 +167,7 @@ export function parseScantradCookies(serialized: string): ScantradCookie[] {
         throw new Error(`Cookie Scantrad #${index + 1}: url invalide.`);
       }
       if (cookieUrl.protocol !== 'https:' || !isScantradHost(cookieUrl.hostname)) {
-        throw new Error(`Cookie Scantrad #${index + 1} doit cibler manga-scantrad.io en HTTPS.`);
+        throw new Error(`Cookie Scantrad #${index + 1} doit cibler manga-scantrad.com en HTTPS.`);
       }
     }
 

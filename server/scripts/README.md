@@ -9,7 +9,7 @@ Dans un premier terminal, depuis le dossier server :
     export SCANTRAD_CDP_URL='http://127.0.0.1:9222'
     npm run scantrad:login
 
-Résolvez le challenge sur `https://manga-scantrad.io/manga/`, puis laissez Chrome et ce terminal ouverts.
+Résolvez le challenge sur `https://manga-scantrad.com/manga/`, puis laissez Chrome et ce terminal ouverts.
 
 Dans un second terminal :
 
@@ -37,7 +37,7 @@ Utilisez une seule des deux variables :
 
 ou :
 
-    export SCANTRAD_COOKIES_JSON='[{"name":"cf_clearance","value":"...","domain":".manga-scantrad.io","path":"/","secure":true,"httpOnly":true,"sameSite":"None"}]'
+    export SCANTRAD_COOKIES_JSON='[{"name":"cf_clearance","value":"...","domain":".manga-scantrad.com","path":"/","secure":true,"httpOnly":true,"sameSite":"None"}]'
 
 Le fichier doit contenir un tableau de cookies au format Playwright. Chaque cookie doit avoir un nom non vide et utiliser soit une URL HTTPS Scantrad, soit la paire domaine Scantrad + chemin. Les cookies configurés sont injectés une seule fois à l'initialisation du contexte, afin qu'une valeur statique ne remplace pas ensuite un cookie renouvelé dans le profil. Ne commitez jamais les cookies ni les identifiants proxy.
 

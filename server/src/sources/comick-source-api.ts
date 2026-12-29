@@ -19,6 +19,14 @@ export function resolveComickSourceApiBase(env: Record<string, string | undefine
   return parsed.origin + parsed.pathname.replace(/\/+$/, '');
 }
 
+/**
+ * Sites the API knows whose chapters open in full in our reader, checked on 29 December 2026.
+ * Asking for "all" is not an option: the API then waits for its 90 or so sites, 21 s before the
+ * first line, and most of them give our reader a few icons or nothing.
+ */
+export const READABLE_SITES = ['vortex-scans', 'qi-scans', 'flamecomics', 'lua-comic', 'athrea-scans', 'tcb-scans'] as const;
+const SITE_TIME_LIMIT_MS = 9_000;
+
 type EncodedItemPayload = {
   url: string;
   source?: string;
@@ -201,7 +209,7 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
       'User-Agent': 'MangaWave/4.3 (+https://github.com/eulogep/manga-wave-bienvenue-fusion)',
       ...(init?.headers || {}),
     },
-    signal: AbortSignal.timeout(25_000),
+    signal: init?.signal ?? AbortSignal.timeout(25_000),
   });
   if (!response.ok) {
     throw new Error(`Comick Source API HTTP ${response.status}`);
@@ -229,16 +237,25 @@ export const comickSourceApiExtractor: SourceExtractor = {
   async search(query: string, page = 1): Promise<SearchResult[]> {
     const clean = query.trim();
     if (!clean) return [];
-    const sourceFilter = process.env.COMICK_SOURCE_API_DEFAULT_SOURCE?.trim() || 'all';
-    const cacheKey = `comicksource|search|${sourceFilter}|${clean.toLowerCase()}|${page}`;
+    const configured = process.env.COMICK_SOURCE_API_DEFAULT_SOURCE?.trim();
+    const sites: readonly string[] = configured ? [configured] : READABLE_SITES;
+    const cacheKey = `comicksource|search|${sites.join(',')}|${clean.toLowerCase()}|${page}`;
     const cached = extractorCache.get<SearchResult[]>(cacheKey);
     if (cached) return cached;
 
-    const payload = await fetchJson<unknown>('/api/search', {
-      method: 'POST',
-      body: JSON.stringify({ query: clean, source: sourceFilter }),
-    });
-    const all = normalizeComickApiSearchPayload(payload);
+    const answers = await Promise.allSettled(sites.map(async (site) => {
+      const payload = await fetchJson<{ results?: unknown }>('/api/search', {
+        method: 'POST',
+        body: JSON.stringify({ query: clean, source: site }),
+        signal: AbortSignal.timeout(configured ? 25_000 : SITE_TIME_LIMIT_MS),
+      });
+      // Keyed by the id the API expects back, not by the display name it answers with.
+      return normalizeComickApiSearchPayload({ results: { [site]: payload.results } });
+    }));
+    // One slow site must not hide the others, but a full outage has to be reported as one.
+    const failure = answers.find((answer) => answer.status === 'rejected');
+    if (failure && answers.every((answer) => answer.status === 'rejected')) throw failure.reason;
+    const all = answers.flatMap((answer) => (answer.status === 'fulfilled' ? answer.value : []));
     const offset = Math.max(0, page - 1) * 24;
     const sliced = all.slice(offset, offset + 24);
     extractorCache.set(cacheKey, sliced);
@@ -295,7 +312,9 @@ export const comickSourceApiExtractor: SourceExtractor = {
       }),
     });
 
-    const chapters = normalizeComickApiChaptersPayload(payload);
+    // The API lists chapters from the first one; the site expects the latest first, as elsewhere.
+    const chapters = normalizeComickApiChaptersPayload(payload)
+      .sort((left, right) => Number(right.chapterNumber) - Number(left.chapterNumber));
     const meta = (payload.manga || payload.metadata || payload) as Record<string, unknown>;
     const detail: MangaDetail = {
       id,
@@ -349,8 +368,9 @@ export const comickSourceApiExtractor: SourceExtractor = {
           const seen = new Set<string>();
           const found = Array.from(document.querySelectorAll<HTMLImageElement>(selector))
             .filter((img) => {
-              const width = img.naturalWidth || img.width || 0;
-              return width === 0 || width >= 300;
+              // Not loaded yet: only the space kept for it is known, narrower than the page itself.
+              if (!img.naturalWidth) return img.width === 0 || img.width >= 200;
+              return img.naturalWidth >= 300;
             })
             .map((img) => img.dataset.src || img.dataset.lazySrc || img.getAttribute('data-original') || img.currentSrc || img.src)
             .filter((src): src is string => Boolean(src) && /^https?:\/\//i.test(src))

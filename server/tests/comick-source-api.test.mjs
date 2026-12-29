@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  READABLE_SITES,
+  comickSourceApiExtractor,
   decodeComickApiId,
   encodeComickApiId,
   normalizeComickApiChaptersPayload,
@@ -62,4 +64,40 @@ test('normalizeComickApiChaptersPayload extracts chapter numbers and deduplicate
   assert.equal(chapters[0].chapterNumber, '1105');
   assert.equal(chapters[1].chapterNumber, '1104');
   assert.equal(chapters[1].language, 'fr');
+});
+
+const withApi = async (answer, run) => {
+  const original = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    asked.push(body);
+    return Response.json(await answer(body, String(url)));
+  };
+  try { await run(asked); } finally { globalThis.fetch = original; }
+};
+
+test('search asks each readable site and one failing site does not hide the others', async () => {
+  await withApi((body) => {
+    if (body.source === 'qi-scans') throw new Error('down');
+    return { source: 'Name', results: [{ title: `One Piece ${body.source}`, url: `https://${body.source}.example/op` }] };
+  }, async (asked) => {
+    const results = await comickSourceApiExtractor.search('one piece partial', 1);
+    assert.deepEqual(asked.map((body) => body.source).sort(), [...READABLE_SITES].sort());
+    assert.equal(results.length, READABLE_SITES.length - 1);
+    assert.equal(decodeComickApiId(results[0].id).source, READABLE_SITES[0]);
+  });
+});
+
+test('search reports an outage when no site answers', async () => {
+  await withApi(() => { throw new Error('down'); }, async () => {
+    await assert.rejects(comickSourceApiExtractor.search('one piece outage', 1), /down/);
+  });
+});
+
+test('chapters come latest first', async () => {
+  await withApi(() => ({ chapters: [1, 2, 10].map((number) => ({ number, title: `Chapter ${number}`, url: `https://a.example/${number}` })) }), async () => {
+    const detail = await comickSourceApiExtractor.getDetail(encodeComickApiId({ url: 'https://a.example/work', title: 'Work' }));
+    assert.deepEqual(detail.chapters.map((chapter) => chapter.chapterNumber), ['10', '2', '1']);
+  });
 });

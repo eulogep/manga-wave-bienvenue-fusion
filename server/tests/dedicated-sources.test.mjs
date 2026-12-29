@@ -7,7 +7,9 @@ import {
 } from '../dist/sources/mangasorigines-extractor.js';
 import {
   normalizeScantradStatus,
+  resolveChapterUrl,
   scantradExtractor,
+  scantradListingPath,
   waitForScantradChapterListing,
 } from '../dist/sources/scantrad-extractor.js';
 import { extractors } from '../dist/sources/index.js';
@@ -48,4 +50,19 @@ test('Scantrad waits for the AJAX chapter listing before parsing details', async
     selector: '.listing-chapters_wrap .wp-manga-chapter a',
     options: { state: 'attached', timeout: 15_000 },
   }]);
+});
+
+test('Scantrad searches the whole site, not the first page of its catalogue', () => {
+  assert.equal(scantradListingPath(1, 'black clover'), '/?s=black%20clover&post_type=wp-manga');
+  assert.equal(scantradListingPath(2, 'kingdom'), '/page/2/?s=kingdom&post_type=wp-manga');
+  assert.equal(scantradListingPath(), '/manga/');
+  assert.equal(scantradListingPath(3), '/manga/page/3/');
+});
+
+test('Scantrad chapters are read whole, and only from the site itself', () => {
+  assert.equal(
+    resolveChapterUrl('https://manga-scantrad.com/manga/black-clover/chapitre-392/'),
+    'https://manga-scantrad.com/manga/black-clover/chapitre-392/?style=list',
+  );
+  assert.throws(() => resolveChapterUrl('https://example.com/manga/black-clover/chapitre-392/'));
 });

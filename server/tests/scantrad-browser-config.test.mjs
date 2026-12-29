@@ -96,7 +96,7 @@ test('cookie injection accepts only Scantrad cookies', () => {
     {
       name: 'cf_clearance',
       value: 'clearance-token',
-      domain: '.manga-scantrad.io',
+      domain: '.manga-scantrad.com',
       path: '/',
       expires: 2_000_000_000,
       httpOnly: true,
@@ -107,7 +107,7 @@ test('cookie injection accepts only Scantrad cookies', () => {
 
   assert.equal(cookies.length, 1);
   assert.equal(cookies[0].name, 'cf_clearance');
-  assert.equal(cookies[0].domain, '.manga-scantrad.io');
+  assert.equal(cookies[0].domain, '.manga-scantrad.com');
 });
 
 test('cookie injection rejects cookies for another domain', () => {
@@ -115,14 +115,14 @@ test('cookie injection rejects cookies for another domain', () => {
     () => parseScantradCookies(JSON.stringify([
       { name: 'cf_clearance', value: 'token', domain: '.example.com', path: '/' },
     ])),
-    /manga-scantrad\.io/,
+    /manga-scantrad\.com/,
   );
 });
 
 test('cookie injection rejects an empty cookie name', () => {
   assert.throws(
     () => parseScantradCookies(JSON.stringify([
-      { name: '   ', value: 'token', domain: '.manga-scantrad.io', path: '/' },
+      { name: '   ', value: 'token', domain: '.manga-scantrad.com', path: '/' },
     ])),
     /name.*vide/i,
   );
@@ -134,8 +134,8 @@ test('cookie injection requires exactly one addressing mode', () => {
       {
         name: 'cf_clearance',
         value: 'token',
-        url: 'https://manga-scantrad.io/',
-        domain: '.manga-scantrad.io',
+        url: 'https://manga-scantrad.com/',
+        domain: '.manga-scantrad.com',
         path: '/',
       },
     ])),
@@ -143,7 +143,7 @@ test('cookie injection requires exactly one addressing mode', () => {
   );
   assert.throws(
     () => parseScantradCookies(JSON.stringify([
-      { name: 'cf_clearance', value: 'token', url: 'https://manga-scantrad.io/', path: '/' },
+      { name: 'cf_clearance', value: 'token', url: 'https://manga-scantrad.com/', path: '/' },
     ])),
     /url.*domain.*path/i,
   );
@@ -151,8 +151,8 @@ test('cookie injection requires exactly one addressing mode', () => {
 
 test('cookie injection requires a non-empty path with domain addressing', () => {
   for (const cookie of [
-    { name: 'cf_clearance', value: 'token', domain: '.manga-scantrad.io' },
-    { name: 'cf_clearance', value: 'token', domain: '.manga-scantrad.io', path: '' },
+    { name: 'cf_clearance', value: 'token', domain: '.manga-scantrad.com' },
+    { name: 'cf_clearance', value: 'token', domain: '.manga-scantrad.com', path: '' },
   ]) {
     assert.throws(
       () => parseScantradCookies(JSON.stringify([cookie])),
@@ -165,7 +165,7 @@ test('cookie injection validates Playwright expiry bounds', () => {
   const cookie = {
     name: 'cf_clearance',
     value: 'token',
-    domain: '.manga-scantrad.io',
+    domain: '.manga-scantrad.com',
     path: '/',
   };
 

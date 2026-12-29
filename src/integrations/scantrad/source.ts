@@ -5,7 +5,7 @@ export class ScantradSource implements MangaSource {
   public readonly id = 'scantrad' as const;
   public readonly name = 'Scantrad';
   public readonly displayName = 'Scantrad (FR)';
-  public readonly baseUrl = 'https://manga-scantrad.io';
+  public readonly baseUrl = 'https://manga-scantrad.com';
   public readonly lang = 'fr';
   public readonly hasDirectPages = true;
   public readonly supportsSearch = true;
