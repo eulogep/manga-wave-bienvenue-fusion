@@ -195,8 +195,13 @@ async function main() {
       source_id: 'mangadex',
       source_manga_id: row.mangadex_id,
       source_title: row.title,
+      normalized_source_title: normalizeTitle(row.title) || row.mangadex_id,
+      source_url: `https://mangadex.org/title/${row.mangadex_id}`,
       language: 'fr',
       available: true,
+      match_confidence: 1,
+      last_synced_at: syncedAt,
+      updated_at: syncedAt,
     }));
     if (mappings.length > 0) {
       const { error: mapError } = await supabase
