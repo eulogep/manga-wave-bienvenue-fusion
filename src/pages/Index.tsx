@@ -5,6 +5,7 @@ import ContinueReadingSection from '@/components/ContinueReadingSection';
 import OriginMangaSection from '@/components/OriginMangaSection';
 import FeaturedSection from '@/components/FeaturedSection';
 import CategoriesSection from '@/components/CategoriesSection';
+import Season from '@/components/season/Season';
 import Footer from '@/components/Footer';
 import HomeCatalogSections from '@/components/HomeCatalogSections';
 import HomeCollectionsSection from '@/components/HomeCollectionsSection';
@@ -31,6 +32,7 @@ const Index = () => {
           <>
             <ContinueReadingSection />
             <HeroSection />
+            <Season />
             <ReleaseCalendarSection />
             <SuwayomiSourcesSection />
             <Universe />
@@ -41,6 +43,7 @@ const Index = () => {
           <>
             <ContinueReadingSection hideWhenEmpty />
             <HeroSection />
+            <Season />
             <ReleaseCalendarSection />
             <SuwayomiSourcesSection />
             <Universe />

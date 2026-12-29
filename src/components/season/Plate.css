@@ -1,0 +1,12 @@
+.mw-plate{position:relative;overflow:hidden;background:var(--pulp-blanc);color:var(--mw-ink);contain:layout paint}
+.mw-plate canvas{position:absolute;inset:0;width:100%;height:100%}
+.mw-plate-numbers{position:absolute;inset:0;pointer-events:none}
+.mw-plate-number{position:absolute;top:0;left:0;display:block;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.mw-plate-number b{display:block;font:400 var(--size)/.86 'Dela Gothic One',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--pulp-blanc);-webkit-text-stroke:max(8px,calc(var(--size)*.13)) var(--mw-ink);paint-order:stroke fill}
+.mw-plate-number small{display:inline-block;margin-top:max(8px,calc(var(--size)*.09));padding:3px 11px;background:var(--mw-ink);color:var(--pulp-blanc);font-size:clamp(14px,calc(var(--size)*.15),20px);line-height:1.4;font-weight:700}
+.mw-plate-number[data-unit=strikes] b{animation:mw-strike .9s cubic-bezier(.16,1,.3,1);transform-origin:0 100%}
+.mw-plate-toggle{position:absolute;right:16px;bottom:16px;z-index:3;width:44px;height:44px;display:grid;place-items:center;background:var(--pulp-blanc);color:var(--mw-ink);border:3px solid var(--mw-ink)}
+.mw-plate-toggle:hover{background:var(--mw-ink);color:var(--pulp-blanc)}
+.mw-plate-toggle:focus-visible{outline:3px solid var(--mw-accent-coral);outline-offset:3px}
+@keyframes mw-strike{from{transform:scale(1.09)}}
+@media(prefers-reduced-motion:reduce){.mw-plate-number{transition:none}.mw-plate-number[data-unit=strikes] b{animation:none}}

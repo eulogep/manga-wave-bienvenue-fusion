@@ -72,14 +72,14 @@ test('read intent preserves canonical detail when no source is available',async(
 test('Read enters Reader through the existing canonical P1 mapping',async({page})=>{
   test.skip(real,'Controlled provider mapping fixture');
   await page.route('**/rest/v1/manga_source_mappings**', route=>route.fulfill({json:[{
-    manga_id:800001,source_id:'originmanga',source_manga_id:'canonical-qa',available:true,language:'fr',
+    manga_id:800001,source_id:'sushiscan',source_manga_id:'canonical-qa',available:true,language:'fr',
   }]}));
-  await page.route('**/api/extract/detail/originmanga/canonical-qa',route=>route.fulfill({json:{manga:{
+  await page.route('**/api/extract/detail/sushiscan/canonical-qa',route=>route.fulfill({json:{manga:{
     id:'canonical-qa',title:works[0].title,coverUrl:null,author:'Auteur',status:'ongoing',genres:[],synopsis:'Fixture',
     chapters:[{id:'chapter-2',chapterNumber:'2',title:'Suite',date:'2026-01-01',url:''},{id:'chapter-1',chapterNumber:'1',title:'Début',date:'2026-01-01',url:''}],
   }}}));
   await page.goto('/');await page.locator('.mw-spotlight-read').click();
-  await expect(page).toHaveURL(/\/read\/originmanga\/canonical-qa\/chapter-1\?/);
+  await expect(page).toHaveURL(/\/read\/sushiscan\/canonical-qa\/chapter-1\?/);
   expect(new URL(page.url()).searchParams.get('lang')).toBe('fr');
 });
 test('read intent cannot bypass the adult gate',async({page})=>{

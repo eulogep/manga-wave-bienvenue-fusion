@@ -95,13 +95,13 @@ const STARS: readonly StarSpec[] = [
 
 /**
  * Global GPU-accelerated decorative backdrop matching the "papier pulp" palette,
- * switching automatically to a subtle Christmas snow/stars ambience from
- * Dec 1 to Jan 6. Disabled on reader routes (/read/...) and honors reduced motion.
+ * switching automatically to a subtle snow/stars ambience in December, until
+ * the page turns on the new year. Disabled on reader routes (/read/...) and honors reduced motion.
  */
 export default function AmbientBackground() {
   const { pathname } = useLocation();
   const { moving } = useAmbientMotion();
-  const { theme } = useAmbientTheme();
+  const { theme, snowing } = useAmbientTheme();
 
   if (pathname.startsWith('/read/')) return null;
 
@@ -117,7 +117,7 @@ export default function AmbientBackground() {
       <div className="mw-ambient-orb mw-ambient-orb-3" />
       <div className="mw-ambient-halftone" />
 
-      {theme === 'christmas' ? (
+      {snowing ? (
         <>
           <div className="mw-christmas-stars">
             {STARS.map((star, index) => (

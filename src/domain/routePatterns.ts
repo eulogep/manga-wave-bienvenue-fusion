@@ -21,6 +21,7 @@ export const ROUTE_PATTERNS = [
   '/sources',
   '/kiosque',
   '/mur',
+  '/2027',
   '/library',
   '/trending',
   '/ranking',

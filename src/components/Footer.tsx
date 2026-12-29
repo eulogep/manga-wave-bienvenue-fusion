@@ -37,10 +37,12 @@ const columns = [
   },
 ];
 
+const AMBIENCE = { christmas: 'Ambiance : Noël', 'new-year': 'Ambiance : Nouvel An', default: 'Ambiance : Classique' } as const;
+
 const Footer = () => {
   const [healthOpen, setHealthOpen] = useState(false);
   const { moving, reduced, toggle } = useAmbientMotion();
-  const { theme, toggleTheme } = useAmbientTheme();
+  const { theme, snowing, toggleTheme } = useAmbientTheme();
 
   return (
     <footer className="border-t border-[var(--mw-border)] bg-[#0c0b0e]">
@@ -84,16 +86,16 @@ const Footer = () => {
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-pressed={theme === 'christmas'}
+                aria-pressed={theme !== 'default'}
                 data-testid="ambient-theme-toggle"
                 className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/60 transition-colors hover:border-sky-300/40 hover:text-white"
               >
-                {theme === 'christmas' ? (
+                {snowing ? (
                   <Snowflake className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
                 ) : (
                   <Sparkles className="h-3.5 w-3.5 text-white/50" aria-hidden="true" />
                 )}
-                {theme === 'christmas' ? 'Ambiance : Noël' : 'Ambiance : Classique'}
+                {AMBIENCE[theme]}
               </button>
             </div>
           </div>
@@ -111,7 +113,7 @@ const Footer = () => {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-[var(--mw-border)] py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Manga Wave</p>
+          <p>© {new Date().getFullYear()} Manga Wave</p>
           <p>Les contenus appartiennent à leurs ayants droit.</p>
         </div>
       </div>

@@ -34,6 +34,7 @@ const Idees = lazy(() => import("./pages/Idees"));
 const Sources = lazy(() => import("./pages/Sources"));
 const Kiosque = lazy(() => import("./pages/Kiosque"));
 const Mur = lazy(() => import("./pages/Mur"));
+const NouvelAn = lazy(() => import("./pages/NouvelAn"));
 const Reader = lazy(() => import("./pages/Reader"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -102,6 +103,7 @@ const App = () => (
                 <Route path="/sources" element={<Sources />} />
                 <Route path="/kiosque" element={<Kiosque />} />
                 <Route path="/mur" element={<Mur />} />
+                <Route path="/2027" element={<NouvelAn />} />
                 <Route path="/library" element={<Library />} />
                 <Route path="/trending" element={<Trending />} />
                 <Route path="/ranking" element={<Ranking />} />

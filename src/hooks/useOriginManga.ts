@@ -14,13 +14,11 @@ export function usePopularOriginManga() {
     });
 }
 
-/** French trending works: OriginManga first, Mangas Kaï when it is unreachable. */
+/** French trending works, from Mangas Kaï. */
 export function usePopularFrenchManga() {
     return useQuery({
         queryKey: ['french-popular'],
         queryFn: async () => {
-            const origin = await getPopularOriginManga().catch(() => []);
-            if (origin.length > 0) return origin.map((item) => ({ ...item, source: 'originmanga' as const }));
             const kai = await getPopularMangasOrigines();
             return kai.map((item) => ({ ...item, source: 'mangasorigines' as const }));
         },

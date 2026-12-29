@@ -15,6 +15,7 @@ test('allowedImageUrl accepts HTTPS hosts for FR and EN sources including new ex
   assert.ok(allowedImageUrl('https://mangas-origines.fr/wp-content/uploads/page-01.webp'));
   assert.ok(allowedImageUrl('https://cdn.mangas-origines.fr/chapters/1.jpg'));
   assert.ok(allowedImageUrl('https://manga-scantrad.io/wp-content/uploads/ch1/01.jpg'));
+  assert.ok(allowedImageUrl('https://stockage.manga-scantrad.com/manga_1/1.jpg'));
   assert.ok(allowedImageUrl('https://i2.mangakatana.com/token/01.jpg'));
   assert.ok(allowedImageUrl('https://sushiscan.fr/wp-content/uploads/cover.jpg'));
 });

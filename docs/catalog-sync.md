@@ -133,6 +133,17 @@ Pour MangaDex, le schedule quotidien est un script séparé des migrations. Vér
 les secrets attendus avant son application. Toute application distante doit rester
 ciblée ; aucun reset de base, rejeu de tous les seeds ou nettoyage global de la file.
 
+## Source ouverte en premier
+
+Le classement `rank_canonical_manga_sources` favorise le français et ne connaît pas le nombre de chapitres.
+Quand la version française d'une œuvre est très incomplète, mettre `priority = 100` sur le lien
+(`manga_source_mappings`) de la version la plus complète. Une source indisponible garde un score de 0 :
+la suivante prend le relais. Les synchronisations ne modifient pas cette colonne.
+
+Mise en place : appliquer seule la migration `20261229170000_source_priority.sql` (pas de `db push`),
+puis [`2026-12-29-version-complete-en-premier.sql`](../scripts/sql/2026-12-29-version-complete-en-premier.sql).
+Retour arrière : le fichier `.annuler.sql` voisin.
+
 ## Contrôles en lecture seule
 
 À exécuter avec un accès administratif autorisé au projet ciblé. Les requêtes ne
@@ -222,3 +233,42 @@ datées, pas un statut de disponibilité actuel.
 - Smoke réel `catalog-sync` : **PASS**, HTTP 200 et 100 titres synchronisés à `2026-10-06T18:13:24.998Z`.
 - Conservation du type canonique, des alias, du pays et de la provenance enrichie sur l’échantillon contrôlé : **PASS**.
 - File multi-source : opérationnelle, avec plusieurs messages historiques pour certaines sources ; aucun nettoyage destructif effectué.
+
+## Couvertures AsuraScans
+
+AsuraScans change l'adresse d'une couverture quand il remplace l'image, et la synchronisation ne lit que sa première page. Après chaque
+passage réussi, `source-sync` redemande donc l'adresse actuelle de cinq séries, à tour de rôle : le catalogue entier est revu en
+seize passages. L'ancienne adresse n'est pas testée, car Cloudflare en garde une copie dans certaines régions.
+Logique et tests : `supabase/functions/_shared/cover-refresh.ts`, `tests/coverRefresh.test.ts`.
+
+## Source retirée : OriginManga
+
+Le site n'existe plus (décembre 2026). `src/domain/retiredSources.ts` l'écarte partout et explique comment la remettre en service.
+
+`source-sync` se déploie à part, une fusion dans `main` ne suffit pas :
+
+```bash
+supabase functions deploy source-sync --project-ref ilmsomiaqthhfyvgqnsp
+```
+
+Au premier passage, sa tâche OriginManga est archivée. Pour revenir en arrière, redéployer la version précédente du fichier.
+
+## Une seule tâche par source
+
+Entre le 8 et le 14 septembre 2026, des délais dépassés de la base ont laissé des tâches en double (19 MangaDex, 5 AsuraScans) et fait
+disparaître CrunchyScan : la fin d'un passage se faisait en deux appels, et l'échec de l'un passait inaperçu.
+
+- `finish_source_sync` retire la tâche et crée la suivante dans une même transaction, seulement si la source n'en a pas d'autre.
+  Les doublons se résorbent donc d'eux-mêmes ; aucune purge n'est nécessaire.
+- `ensure_source_sync_jobs` recrée à chaque passage la tâche des sources de `ALWAYS_QUEUED` qui n'en ont plus.
+- ComicK (liste vide) et Sushi-Scan (refus 403) n'y figurent pas : les y ajouter quand elles répondront de nouveau.
+
+Ordre de mise en ligne : la migration `20261229090000_source_sync_single_job.sql`, **puis** la fonction `source-sync`. Dans l'ordre
+inverse, les tâches ne pourraient plus se terminer. Retour arrière : redéployer la fonction précédente ; la migration peut rester.
+
+**Ne pas utiliser `supabase db push`** pour cette migration : au 29 décembre 2026, dix migrations plus anciennes ne sont pas
+enregistrées en production, alors que la plupart y sont déjà appliquées. La commande les rejouerait. Appliquer ce seul fichier :
+
+```bash
+supabase db query --linked --file supabase/migrations/20261229090000_source_sync_single_job.sql
+```

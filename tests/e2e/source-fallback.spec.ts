@@ -63,3 +63,38 @@ test('a source that already failed does not cut short the wait for a slower one'
   await expect(page).toHaveURL(/\/read\/scanvf\//, { timeout: 20_000 });
   await expect(page.getByAltText('Page 1', { exact: true })).toBeVisible();
 });
+
+test('the work page offers the French edition our catalogue knows under another title', async ({ page }) => {
+  const requested: string[] = [];
+  const work = { id: 366, title: 'Bukgeom Jeongi', aliases: [], mangadex_id: null, status: 'completed', genre: [], normalized_title: 'bukgeom jeongi', metadata_source: null };
+  const links = [
+    { id: 1, manga_id: 366, source_id: 'mangaread', source_manga_id: 'northern-blade', language: 'en', available: true, priority: 100 },
+    { id: 2, manga_id: 366, source_id: 'crunchyscan', source_manga_id: 'northern-blade-vf', language: 'fr', available: true, priority: 0 },
+  ];
+  await page.route('**/rest/v1/**', (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/rank_canonical_manga_sources')) {
+      return route.fulfill({ json: links.map((link) => ({ ...link, mapping_id: link.id, eligible: true, source_score: 50 + link.priority })) });
+    }
+    if (url.pathname.endsWith('/manga_source_mappings')) return route.fulfill({ json: url.searchParams.has('source_manga_id') ? [{ id: 366 }] : links });
+    if (url.pathname.endsWith('/mangas') && url.searchParams.get('id') === 'eq.366') {
+      const single = route.request().headers().accept?.includes('vnd.pgrst.object');
+      return route.fulfill({ json: single ? work : [work] });
+    }
+    return route.fulfill({ json: [] });
+  });
+  await page.route(/\/mangadex-api\/|\/\/api\.mangadex\.org\//, (route) => route.fulfill({ json: { data: [], total: 0 } }));
+  await page.route('**/api/extract/**', (route) => {
+    const path = decodeURIComponent(new URL(route.request().url()).pathname.replace('/api/extract', ''));
+    requested.push(path);
+    if (path === '/detail/mangaread/northern-blade') return route.fulfill({ json: manga('northern-blade', 'Northern Blade', 'northern-blade/chapter-1', 'en') });
+    if (path === '/detail/crunchyscan/northern-blade-vf') return route.fulfill({ json: manga('northern-blade-vf', 'Northern Blade Scan VF', 'northern-blade-vf-6', 'fr') });
+    if (path === '/health') return route.fulfill({ json: { status: 'ok', sources: [] } });
+    return route.fulfill({ json: { results: [] } });
+  });
+  await page.goto('/manga/366');
+  await expect(page.getByText(/^Commencer/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Changer de source' }).click();
+  await expect(page.locator('#manga-source-options a[href*="source=crunchyscan"]')).toBeVisible({ timeout: 15_000 });
+  expect(requested.some((path) => path.startsWith('/search/crunchyscan'))).toBe(false);
+});

@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   preferenceFor,
   resolveAmbientTheme,
+  seasonalTheme,
   type AmbientThemePreference,
 } from '@/domain/seasonalTheme';
+import { phaseAt } from '@/domain/newYear';
+import { everyMinute, useSeasonNow } from '@/lib/seasonClock';
 
 const KEY = 'mw-ambient-motion';
 const EVENT = 'mw-ambient-motion-changed';
@@ -52,7 +55,7 @@ export function useAmbientMotion() {
   return { moving: on && !reduced, reduced, toggle };
 }
 
-/** Seasonal ambient theme (defaults to Christmas automatically from Dec 1 to Jan 6). */
+/** Seasonal ambience: Christmas in December, New Year from December 28, 2026 to January 7, 2027, or what the reader chose. */
 export function useAmbientTheme() {
   const [preference, setPreference] = useState<AmbientThemePreference>(readThemePreference);
 
@@ -72,13 +75,19 @@ export function useAmbientTheme() {
     };
   }, []);
 
-  const theme = resolveAmbientTheme(preference);
+  const now = useSeasonNow(everyMinute);
+  const theme = resolveAmbientTheme(preference, new Date(now));
+  const phase = phaseAt(now);
 
   const toggleTheme = useCallback(() => {
-    const next = preferenceFor(theme === 'christmas' ? 'default' : 'christmas');
+    const today = new Date(now);
+    const season = seasonalTheme(today);
+    const next = preferenceFor(theme === 'default' ? (season === 'default' ? 'christmas' : season) : 'default', today);
     try { window.localStorage.setItem(THEME_KEY, next); } catch { /* applies to this visit only */ }
     window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
-  }, [theme]);
+  }, [theme, now]);
 
-  return { preference, theme, toggleTheme };
+  /** It snows until the page turns on 2027. */
+  const snowing = theme === 'christmas' || (theme === 'new-year' && phase === 'last-panel');
+  return { preference, theme, snowing, phase, toggleTheme };
 }

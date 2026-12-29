@@ -5,7 +5,7 @@ import {
   type DetectedFollowedChapter,
   type FollowedChapterState,
 } from '@/domain/followedChapterUpdates';
-import { getSource, isValidSource } from '@/integrations/sources';
+import { getSource, isActiveSource } from '@/integrations/sources';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useFollows } from '@/hooks/useFollows';
@@ -89,7 +89,7 @@ export function useFollowedChapterUpdates() {
       const observedAt = new Date().toISOString();
       const detectManga = async (manga: Manga) => {
         const candidates = mappings
-          .filter((mapping) => mapping.manga_id === manga.id && isValidSource(mapping.source_id))
+          .filter((mapping) => mapping.manga_id === manga.id && isActiveSource(mapping.source_id))
           .sort((left, right) => languageRank(left.language) - languageRank(right.language) || left.source_id.localeCompare(right.source_id));
         let detected: DetectedFollowedChapter[] = [];
         for (const mapping of candidates) {

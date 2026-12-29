@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { resolveNotificationReaderLocation } from '@/domain/notifications';
-import { getSource, isValidSource } from '@/integrations/sources';
+import { getSource, isActiveSource } from '@/integrations/sources';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -134,7 +134,7 @@ export function useNotifications() {
       sourceId: candidate.source_id,
       sourceMangaId: candidate.source_manga_id,
       language: candidate.language,
-      eligible: candidate.eligible && isValidSource(candidate.source_id),
+      eligible: candidate.eligible && isActiveSource(candidate.source_id),
     }));
     const location = await resolveNotificationReaderLocation({
       canonicalChapterKey: notification.canonicalChapterKey,
