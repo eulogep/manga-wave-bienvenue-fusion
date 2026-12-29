@@ -1,4 +1,4 @@
-import type { MangaSource, SourceChapter, SourceManga, SourceSearchResult } from '@/integrations/sources/types';
+import type { SourceType, MangaSource, SourceChapter, SourceManga, SourceSearchResult } from '@/integrations/sources/types';
 import {
   getSuwayomiDetail,
   getSuwayomiPages,
@@ -19,7 +19,8 @@ export class SuwayomiSource implements MangaSource {
     const results = await searchSuwayomi(query, page);
     return results.map((item) => ({
       id: item.id,
-      source: this.id,
+      // An extension with a name of its own opens under that name.
+      source: (item.sourceId as SourceType | undefined) ?? this.id,
       title: item.title,
       coverUrl: item.coverUrl,
       status: item.status,

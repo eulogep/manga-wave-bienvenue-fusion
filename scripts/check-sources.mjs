@@ -12,12 +12,13 @@ const SITE = process.env.SITE_URL || 'https://manga-wave-bienvenue-fusion.vercel
 export const WORKING = {
   asurascans: 'solo', crunchyscan: 'black clover', mangadex: 'frieren', mangakatana: 'one piece',
   mangapill: 'one piece', mangaread: 'one piece', mangasorigines: 'kagurabachi',
-  comicksource: 'one piece', scantrad: 'black clover',
+  comicksource: 'one piece', scantrad: 'black clover', scanvf: 'one piece', sushiscan: 'one piece',
+  rimuscans: 'solo leveling', animesama: 'solo leveling', lelscanvf: 'solo', manganova: 'akane', furyosquad: 'a-bout',
 };
-/** Down or refusing the site on 26 December 2026: reported, never an alert. Move one up when it is back. */
+/** Down or refusing the site on 29 December 2026: reported, never an alert. Move one up when it is back. */
 export const KNOWN_DOWN = {
   comick: 'one piece', mangafire: 'one piece', originmanga: 'one piece',
-  scanvf: 'one piece', sushiscan: 'one piece',
+  japscan: 'solo leveling', blossomscans: 'solo leveling', phenixscans: 'solo leveling', frmanga: 'solo leveling',
 };
 
 async function getJson(path) {

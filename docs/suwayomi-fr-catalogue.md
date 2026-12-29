@@ -23,7 +23,7 @@ Ajoute dans `.env` (ou dans les variables d’environnement du worker) :
 ```env
 SUWAYOMI_API_URL=http://localhost:4567
 SUWAYOMI_LANGS=fr
-SUWAYOMI_MAX_SOURCES=6
+SUWAYOMI_MAX_SOURCES=25
 # Optionnel si tu actives l’authentification dans Suwayomi :
 # SUWAYOMI_AUTH_TOKEN=...
 # ou :

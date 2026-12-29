@@ -117,13 +117,15 @@ async function resolveViaLiveSearchFallback(
             );
           });
         if (!matched) continue;
+        // A Suwayomi result belongs to the extension that found it.
+        const edition = getSource(matched.source) || adapter;
         const [manga, chapters] = await Promise.all([
-          adapter.getMangaDetails(matched.id),
-          adapter.getChapters(matched.id, { language: preferredLanguage, limit: 500 }),
+          edition.getMangaDetails(matched.id),
+          edition.getChapters(matched.id, { language: preferredLanguage, limit: 500 }),
         ]);
         if (chapters.length > 0) {
           return {
-            source: sourceId,
+            source: edition.id,
             mangaId: matched.id,
             manga,
             chapters,

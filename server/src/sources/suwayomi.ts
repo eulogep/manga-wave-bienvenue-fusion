@@ -9,6 +9,15 @@
  */
 import { extractorCache } from '../lib/extractor-cache.js';
 import type { Chapter, MangaDetail, SearchResult, SourceExtractor } from '../lib/extractor-types.js';
+import { SourceManager } from '../lib/source-manager.js';
+import {
+  SUWAYOMI_EXTENSIONS,
+  decodeKey,
+  encodeKey,
+  namedWork,
+  wordsFromAddress,
+  type SuwayomiExtension,
+} from './suwayomi-extensions.js';
 
 export type SuwayomiConfig = {
   baseUrl: string;
@@ -35,6 +44,7 @@ export type SuwayomiMangaNode = {
   description?: string | null;
   genre?: string[] | null;
   status?: string | null;
+  url?: string | null;
   realUrl?: string | null;
   thumbnailUrl?: string | null;
   source?: {
@@ -50,6 +60,7 @@ export type SuwayomiChapterNode = {
   chapterNumber?: number | string | null;
   uploadDate?: string | number | null;
   scanlator?: string | null;
+  url?: string | null;
   realUrl?: string | null;
   sourceOrder?: number | null;
 };
@@ -84,8 +95,8 @@ export function resolveSuwayomiConfig(
     .filter(Boolean);
   const langs = rawLangs.length > 0 ? Array.from(new Set(rawLangs)) : ['fr'];
 
-  const parsedMax = Number.parseInt(env.SUWAYOMI_MAX_SOURCES || '6', 10);
-  const maxSources = Number.isFinite(parsedMax) ? Math.max(1, Math.min(15, parsedMax)) : 6;
+  const parsedMax = Number.parseInt(env.SUWAYOMI_MAX_SOURCES || '25', 10);
+  const maxSources = Number.isFinite(parsedMax) ? Math.max(1, Math.min(25, parsedMax)) : 25;
 
   return {
     baseUrl: parsed.origin + parsed.pathname.replace(/\/+$/, ''),
@@ -194,7 +205,6 @@ export function filterSuwayomiSourcesByLang(
 
 export function normalizeSuwayomiSearchNodes(
   nodes: ReadonlyArray<SuwayomiMangaNode>,
-  baseUrl: string,
 ): SearchResult[] {
   const seen = new Set<string>();
   const results: SearchResult[] = [];
@@ -205,13 +215,14 @@ export function normalizeSuwayomiSearchNodes(
     seen.add(id);
     results.push({
       id,
+      ...namedWork(node.source?.id || '', node.url),
       title,
       coverUrl: buildSuwayomiThumbnailProxyUrl(id),
       status: normalizeSuwayomiStatus(node.status),
       rating: null,
       genres: Array.isArray(node.genre) ? node.genre.filter(Boolean) : [],
       author: node.author?.trim() || null,
-      url: node.realUrl || `${baseUrl}/manga/${id}`,
+      url: node.realUrl || '',
     });
   }
   return results;
@@ -220,7 +231,6 @@ export function normalizeSuwayomiSearchNodes(
 export function normalizeSuwayomiDetail(
   manga: SuwayomiMangaNode,
   rawChapters: ReadonlyArray<SuwayomiChapterNode>,
-  baseUrl: string,
 ): MangaDetail {
   const id = assertSafeSuwayomiId(manga.id);
   const lang = (manga.source?.lang || 'fr').toLowerCase();
@@ -233,7 +243,7 @@ export function normalizeSuwayomiDetail(
       title: ch.name?.trim() || null,
       date: formatUploadDate(ch.uploadDate),
       language: lang,
-      url: ch.realUrl || `${baseUrl}/manga/${id}/chapter/${ch.id}`,
+      url: ch.realUrl || '',
       _order: Number(ch.sourceOrder ?? idx),
     }))
     .sort((left, right) => {
@@ -261,6 +271,7 @@ export function normalizeSuwayomiDetail(
 async function suwayomiGraphql<T>(
   query: string,
   variables: Record<string, unknown> = {},
+  timeoutMs = 25_000,
 ): Promise<T> {
   const config = resolveSuwayomiConfig();
   if (!config) throw new Error('SUWAYOMI_API_URL non configuré sur le serveur.');
@@ -278,7 +289,7 @@ async function suwayomiGraphql<T>(
     method: 'POST',
     headers,
     body: JSON.stringify({ query, variables }),
-    signal: AbortSignal.timeout(25_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) {
     throw new Error(`Suwayomi GraphQL HTTP ${response.status}`);
@@ -318,6 +329,7 @@ const FETCH_SOURCE_MANGA_MUTATION = `
         author
         genre
         status
+        url
         realUrl
         thumbnailUrl
         source {
@@ -330,25 +342,24 @@ const FETCH_SOURCE_MANGA_MUTATION = `
   }
 `;
 
-const FETCH_MANGA_DETAIL_QUERY = `
-  query MangaWaveMangaDetail($id: Int!) {
-    manga(id: $id) {
-      id
-      title
-      author
-      artist
-      description
-      genre
-      status
-      realUrl
-      thumbnailUrl
-      source {
-        id
-        name
-        lang
-      }
-    }
-  }
+const MANGA_FIELDS = `
+  id title author artist description genre status url realUrl thumbnailUrl
+  source { id name lang }
+`;
+
+const MANGA_QUERY = `query MangaWaveManga($id: Int!) { manga(id: $id) { ${MANGA_FIELDS} } }`;
+
+// A work met in a list has only a title and a cover: its page has to be read for the rest.
+const FETCH_MANGA_MUTATION = `
+  mutation MangaWaveFetchManga($input: FetchMangaInput!) { fetchManga(input: $input) { manga { ${MANGA_FIELDS} } } }
+`;
+
+const FIND_MANGA_QUERY = `
+  query MangaWaveFindManga($condition: MangaConditionInput!) { mangas(condition: $condition, first: 1) { nodes { id } } }
+`;
+
+const FIND_CHAPTER_QUERY = `
+  query MangaWaveFindChapter($condition: ChapterConditionInput!) { chapters(condition: $condition, first: 1) { nodes { id } } }
 `;
 
 const FETCH_CHAPTERS_MUTATION = `
@@ -360,6 +371,7 @@ const FETCH_CHAPTERS_MUTATION = `
         chapterNumber
         uploadDate
         scanlator
+        url
         realUrl
         sourceOrder
       }
@@ -493,7 +505,7 @@ export async function browseSuwayomiSource(
   });
   const payload = {
     hasNextPage: Boolean(data.fetchSourceManga?.hasNextPage),
-    results: normalizeSuwayomiSearchNodes(data.fetchSourceManga?.mangas || [], config.baseUrl),
+    results: normalizeSuwayomiSearchNodes(data.fetchSourceManga?.mangas || []),
   };
   extractorCache.set(cacheKey, payload);
   return { sourceId: safeSourceId, type, page, ...payload };
@@ -576,6 +588,36 @@ export async function fetchSuwayomiBinaryAsset(
   };
 }
 
+/** The slowest extension must not decide how long a search takes. */
+const LIST_TIME_LIMIT_MS = 6_000;
+/** Once a first extension has answered, how long the others still have. */
+const LIST_GRACE_MS = 2_500;
+/** Pauses the extensions that keep failing, then tries them again by itself. */
+const extensionManager = new SourceManager();
+const listsInProgress = new Map<string, Promise<SearchResult[]>>();
+
+/** One list from one extension, shared by every reader asking for it at the same moment. */
+function listFromExtension(extensionId: string, type: 'SEARCH' | 'POPULAR', page: number, query = ''): Promise<SearchResult[]> {
+  const cacheKey = `suwayomi|list|${extensionId}|${type}|${page}|${query.toLowerCase()}`;
+  const cached = extractorCache.get<SearchResult[]>(cacheKey);
+  if (cached) return Promise.resolve(cached);
+  const running = listsInProgress.get(cacheKey);
+  if (running) return running;
+
+  const started = extensionManager.execute(extensionId, 'search', async () => {
+    const data = await suwayomiGraphql<{ fetchSourceManga?: { mangas?: SuwayomiMangaNode[] } }>(
+      FETCH_SOURCE_MANGA_MUTATION,
+      { input: { source: extensionId, type, page: Math.max(1, page), ...(type === 'SEARCH' ? { query } : {}) } },
+      LIST_TIME_LIMIT_MS,
+    );
+    const results = normalizeSuwayomiSearchNodes(data.fetchSourceManga?.mangas || []);
+    extractorCache.set(cacheKey, results);
+    return results;
+  }).finally(() => listsInProgress.delete(cacheKey));
+  listsInProgress.set(cacheKey, started);
+  return started;
+}
+
 async function queryMultipleSources(
   type: 'SEARCH' | 'POPULAR',
   page: number,
@@ -584,32 +626,36 @@ async function queryMultipleSources(
   const config = resolveSuwayomiConfig();
   if (!config) return [];
   const { sources } = await listSuwayomiSources({ limit: config.maxSources });
-  if (sources.length === 0) return [];
-
-  const settled = await Promise.allSettled(
-    sources.map((source) =>
-      suwayomiGraphql<{ fetchSourceManga?: { mangas?: SuwayomiMangaNode[] } }>(
-        FETCH_SOURCE_MANGA_MUTATION,
-        {
-          input: {
-            source: source.id,
-            type,
-            page: Math.max(1, page),
-            ...(type === 'SEARCH' && query ? { query } : {}),
-          },
-        },
-      ),
-    ),
+  const lists: SearchResult[][] = sources.map(() => []);
+  const tasks = sources.map(async (source, index) => {
+    lists[index] = await listFromExtension(source.id, type, page, query);
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const grace = Promise.any(tasks).then(
+    () => new Promise<void>((resolve) => { timer = setTimeout(resolve, LIST_GRACE_MS); }),
+    () => undefined,
   );
+  // A late answer is not lost: it is kept for the next reader who asks the same thing.
+  await Promise.race([Promise.allSettled(tasks), grace]);
+  clearTimeout(timer);
+  return lists.flat();
+}
 
-  const nodes: SuwayomiMangaNode[] = [];
-  for (const outcome of settled) {
-    if (outcome.status === 'fulfilled') {
-      const list = outcome.value.fetchSourceManga?.mangas;
-      if (Array.isArray(list)) nodes.push(...list);
-    }
-  }
-  return normalizeSuwayomiSearchNodes(nodes, config.baseUrl);
+type LoadedManga = { manga: SuwayomiMangaNode; chapters: SuwayomiChapterNode[] };
+
+async function loadManga(mangaId: number): Promise<LoadedManga> {
+  const [manga, chaptersData] = await Promise.all([
+    suwayomiGraphql<{ fetchManga?: { manga?: SuwayomiMangaNode } }>(FETCH_MANGA_MUTATION, { input: { id: mangaId } })
+      .then((data) => data.fetchManga?.manga)
+      // The chapters matter more than the summary: keep what the server already knows.
+      .catch(() => suwayomiGraphql<{ manga?: SuwayomiMangaNode }>(MANGA_QUERY, { id: mangaId }).then((data) => data.manga)),
+    suwayomiGraphql<{ fetchChapters?: { chapters?: SuwayomiChapterNode[] } }>(
+      FETCH_CHAPTERS_MUTATION,
+      { input: { mangaId } },
+    ),
+  ]);
+  if (!manga) throw new Error(`Manga Suwayomi ${mangaId} introuvable.`);
+  return { manga, chapters: chaptersData.fetchChapters?.chapters || [] };
 }
 
 export const suwayomiExtractor: SourceExtractor = {
@@ -621,25 +667,13 @@ export const suwayomiExtractor: SourceExtractor = {
     if (!clean) return [];
     const config = resolveSuwayomiConfig();
     if (!config) return [];
-    const cacheKey = `suwayomi|search|${clean.toLowerCase()}|${page}`;
-    const cached = extractorCache.get<SearchResult[]>(cacheKey);
-    if (cached) return cached;
-
-    const results = await queryMultipleSources('SEARCH', page, clean);
-    extractorCache.set(cacheKey, results);
-    return results;
+    return queryMultipleSources('SEARCH', page, clean);
   },
 
   async getPopular(page = 1): Promise<SearchResult[]> {
     const config = resolveSuwayomiConfig();
     if (!config) return [];
-    const cacheKey = `suwayomi|popular|${page}`;
-    const cached = extractorCache.get<SearchResult[]>(cacheKey);
-    if (cached) return cached;
-
-    const results = await queryMultipleSources('POPULAR', page);
-    extractorCache.set(cacheKey, results);
-    return results;
+    return queryMultipleSources('POPULAR', page);
   },
 
   async getDetail(mangaId: string): Promise<MangaDetail> {
@@ -650,22 +684,8 @@ export const suwayomiExtractor: SourceExtractor = {
     const cached = extractorCache.get<MangaDetail>(cacheKey);
     if (cached) return cached;
 
-    const numericId = Number(safeId);
-    const [detailData, chaptersData] = await Promise.all([
-      suwayomiGraphql<{ manga?: SuwayomiMangaNode }>(FETCH_MANGA_DETAIL_QUERY, { id: numericId }),
-      suwayomiGraphql<{ fetchChapters?: { chapters?: SuwayomiChapterNode[] } }>(
-        FETCH_CHAPTERS_MUTATION,
-        { input: { mangaId: numericId } },
-      ),
-    ]);
-    if (!detailData.manga) {
-      throw new Error(`Manga Suwayomi ${safeId} introuvable.`);
-    }
-    const detail = normalizeSuwayomiDetail(
-      detailData.manga,
-      chaptersData.fetchChapters?.chapters || [],
-      config.baseUrl,
-    );
+    const { manga, chapters } = await loadManga(Number(safeId));
+    const detail = normalizeSuwayomiDetail(manga, chapters);
     extractorCache.set(cacheKey, detail);
     return detail;
   },
@@ -676,3 +696,96 @@ export const suwayomiExtractor: SourceExtractor = {
     return paths.map((_, idx) => buildSuwayomiPageProxyUrl(safeChapterId, idx));
   },
 };
+
+const notFound = (message: string): Error => Object.assign(new Error(message), { status: 404 });
+
+/** The number this server gave to a work, looking the work up on its site if it has none yet. */
+async function localMangaId(extensionId: string, address: string): Promise<number> {
+  const cacheKey = `suwayomi|local-manga|${extensionId}|${address}`;
+  const cached = extractorCache.get<number>(cacheKey);
+  if (cached !== undefined) return cached;
+  const find = async () => (await suwayomiGraphql<{ mangas?: { nodes?: Array<{ id: number }> } }>(
+    FIND_MANGA_QUERY,
+    { condition: { sourceId: extensionId, url: address } },
+  )).mangas?.nodes?.[0]?.id;
+
+  let id = await find();
+  if (id === undefined) {
+    const words = wordsFromAddress(address);
+    if (words) {
+      // Searching is what makes the server record the works it finds.
+      await suwayomiGraphql(FETCH_SOURCE_MANGA_MUTATION, { input: { source: extensionId, type: 'SEARCH', page: 1, query: words } });
+      id = await find();
+    }
+  }
+  if (id === undefined) throw notFound('Cette série n’existe plus sur cette source.');
+  extractorCache.set(cacheKey, id);
+  return id;
+}
+
+async function localChapterId(mangaId: number, address: string): Promise<number> {
+  const find = async () => (await suwayomiGraphql<{ chapters?: { nodes?: Array<{ id: number }> } }>(
+    FIND_CHAPTER_QUERY,
+    { condition: { mangaId, url: address } },
+  )).chapters?.nodes?.[0]?.id;
+
+  let id = await find();
+  if (id === undefined) {
+    await suwayomiGraphql(FETCH_CHAPTERS_MUTATION, { input: { mangaId } });
+    id = await find();
+  }
+  if (id === undefined) throw notFound('Ce chapitre n’existe plus sur cette source.');
+  return id;
+}
+
+function createExtensionExtractor({ id: sourceId, name, extensionId }: SuwayomiExtension): SourceExtractor {
+  const list = async (type: 'SEARCH' | 'POPULAR', page: number, query?: string): Promise<SearchResult[]> => {
+    if (!resolveSuwayomiConfig()) return [];
+    const results = await listFromExtension(extensionId, type, page, query);
+    return results.filter((result) => result.sourceId === sourceId);
+  };
+
+  return {
+    id: sourceId,
+    name,
+
+    async search(query, page = 1) {
+      const clean = query.trim();
+      return clean ? list('SEARCH', page, clean) : [];
+    },
+
+    getPopular: (page = 1) => list('POPULAR', page),
+
+    async getDetail(mangaKey) {
+      const cacheKey = `${sourceId}|detail|${mangaKey}`;
+      const cached = extractorCache.get<MangaDetail>(cacheKey);
+      if (cached) return cached;
+      const { manga, chapters } = await loadManga(await localMangaId(extensionId, decodeKey(mangaKey)));
+      const addresses = new Map(chapters.map((chapter) => [String(chapter.id), chapter.url]));
+      const detail = normalizeSuwayomiDetail(manga, chapters);
+      const stable: MangaDetail = {
+        ...detail,
+        id: mangaKey,
+        chapters: detail.chapters.flatMap((chapter) => {
+          const address = addresses.get(chapter.id);
+          return address ? [{ ...chapter, id: `${mangaKey}.${encodeKey(address)}` }] : [];
+        }),
+      };
+      extractorCache.set(cacheKey, stable);
+      return stable;
+    },
+
+    async getPages(chapterKey) {
+      const [mangaKey, addressKey] = chapterKey.split('.');
+      const address = decodeKey(addressKey || '');
+      const mangaId = await localMangaId(extensionId, decodeKey(mangaKey));
+      const chapterId = String(await localChapterId(mangaId, address));
+      const paths = await resolveSuwayomiChapterAssetPaths(chapterId);
+      return paths.map((_, index) => buildSuwayomiPageProxyUrl(chapterId, index));
+    },
+  };
+}
+
+export const suwayomiExtensionExtractors: Record<string, SourceExtractor> = Object.fromEntries(
+  SUWAYOMI_EXTENSIONS.map((extension) => [extension.id, createExtensionExtractor(extension)]),
+);

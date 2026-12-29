@@ -3,6 +3,7 @@ import {
   type ExtractedManga,
   type ExtractedSearchResult,
 } from '@/integrations/common/extractorClient';
+import { SUWAYOMI_EXTENSION_SITES } from '@/domain/suwayomiExtensions';
 import type { MangaSource, SourceType } from './types';
 
 type ExtractorSourceConfig = {
@@ -83,3 +84,7 @@ export const mangaReadSource = createExtractorSource({
 export const scanVfSource = createExtractorSource({
   id: 'scanvf', name: 'Scan-VF', displayName: 'Scan-VF (FR)', baseUrl: 'https://www.scan-vf.net', lang: 'fr',
 });
+
+export const suwayomiExtensionSources: MangaSource[] = SUWAYOMI_EXTENSION_SITES.map(
+  ({ id, name, baseUrl }) => createExtractorSource({ id, name, displayName: `${name} (FR)`, baseUrl, lang: 'fr' }),
+);

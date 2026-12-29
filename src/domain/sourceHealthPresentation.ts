@@ -1,4 +1,5 @@
 import { isRetiredSource } from './retiredSources.ts';
+import { SUWAYOMI_EXTENSION_SITES } from './suwayomiExtensions.ts';
 
 export type SourceHealthStatus = 'healthy' | 'degraded' | 'blocked' | 'idle';
 
@@ -42,6 +43,7 @@ const SOURCE_META: Record<string, { displayName: string; languageBadge: 'FR' | '
   mangapill: { displayName: 'MangaPill', languageBadge: 'EN' },
   mangakatana: { displayName: 'MangaKatana', languageBadge: 'EN' },
   mangaread: { displayName: 'MangaRead', languageBadge: 'EN' },
+  ...Object.fromEntries(SUWAYOMI_EXTENSION_SITES.map(({ id, name }) => [id, { displayName: name, languageBadge: 'FR' as const }])),
 };
 
 const LANGUAGE_ORDER: Record<'FR' | 'MULTI' | 'EN', number> = {

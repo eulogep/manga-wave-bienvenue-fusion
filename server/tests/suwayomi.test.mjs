@@ -80,7 +80,6 @@ test('normalizeSuwayomiSearchNodes and normalizeSuwayomiDetail build clean proxy
       { id: 10, title: 'Kagurabachi', status: 'ONGOING' },
       { id: 'invalid', title: 'Ignored' },
     ],
-    'http://localhost:4567',
   );
   assert.equal(search.length, 1);
   assert.equal(search[0].coverUrl, '/api/extract/suwayomi/thumbnail/10');
@@ -100,7 +99,6 @@ test('normalizeSuwayomiSearchNodes and normalizeSuwayomiDetail build clean proxy
       { id: 101, name: 'Chapitre 1', chapterNumber: 1, uploadDate: 1700000000, sourceOrder: 1 },
       { id: 102, name: 'Chapitre 12.5', chapterNumber: -1, uploadDate: 1700003600000, sourceOrder: 2 },
     ],
-    'http://localhost:4567',
   );
   assert.equal(detail.status, 'completed');
   assert.equal(detail.chapters.length, 2);

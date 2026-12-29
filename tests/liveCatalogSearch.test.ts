@@ -5,6 +5,8 @@ import {
   LIVE_FR_SOURCES,
   mergeLiveSearchResults,
 } from '../src/domain/liveCatalogSearch.ts';
+import { SUWAYOMI_EXTENSION_SITES } from '../src/domain/suwayomiExtensions.ts';
+import { SUWAYOMI_EXTENSIONS } from '../server/src/sources/suwayomi-extensions.ts';
 
 const read = (relativePath: string) => fs.readFileSync(new URL(`../${relativePath}`, import.meta.url), 'utf8');
 
@@ -43,4 +45,18 @@ test('suwayomi is wired across server, frontend sources, memberImages, and Searc
   assert.match(read('src/integrations/common/memberImages.ts'), /\/api\/extract\/suwayomi\//);
   assert.match(read('src/pages/Search.tsx'), /live-search-trigger/);
   assert.match(read('src/pages/Search.tsx'), /mergeLiveSearchResults/);
+});
+
+test('each named extension has the same id and name on the site and on the server', () => {
+  const pairs = (list: ReadonlyArray<{ id: string; name: string }>) => list.map(({ id, name }) => `${id}:${name}`);
+  assert.deepEqual(pairs(SUWAYOMI_EXTENSION_SITES), pairs(SUWAYOMI_EXTENSIONS));
+});
+
+test('an extension result counts as French and is shown before the generic Suwayomi entry', () => {
+  const [group] = mergeLiveSearchResults([
+    { id: '9', source: 'suwayomi', title: 'Kagurabachi', coverUrl: null },
+    { id: 'abc', source: 'rimuscans', title: 'Kagurabachi', coverUrl: null },
+  ]);
+  assert.equal(group.primarySource, 'rimuscans');
+  assert.equal(group.isFrenchPrimary, true);
 });
