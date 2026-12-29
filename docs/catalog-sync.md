@@ -227,7 +227,7 @@ datées, pas un statut de disponibilité actuel.
 
 AsuraScans change l'adresse d'une couverture quand il remplace l'image, et la synchronisation ne lit que sa première page. Après chaque
 passage réussi, `source-sync` redemande donc l'adresse actuelle de cinq séries, à tour de rôle : le catalogue entier est revu en
-quelques heures. L'ancienne adresse n'est pas testée, car Cloudflare en garde une copie dans certaines régions.
+seize passages. L'ancienne adresse n'est pas testée, car Cloudflare en garde une copie dans certaines régions.
 Logique et tests : `supabase/functions/_shared/cover-refresh.ts`, `tests/coverRefresh.test.ts`.
 
 ## Source retirée : OriginManga
@@ -241,3 +241,23 @@ supabase functions deploy source-sync --project-ref ilmsomiaqthhfyvgqnsp
 ```
 
 Au premier passage, sa tâche OriginManga est archivée. Pour revenir en arrière, redéployer la version précédente du fichier.
+
+## Une seule tâche par source
+
+Entre le 8 et le 14 septembre 2026, des délais dépassés de la base ont laissé des tâches en double (19 MangaDex, 5 AsuraScans) et fait
+disparaître CrunchyScan : la fin d'un passage se faisait en deux appels, et l'échec de l'un passait inaperçu.
+
+- `finish_source_sync` retire la tâche et crée la suivante dans une même transaction, seulement si la source n'en a pas d'autre.
+  Les doublons se résorbent donc d'eux-mêmes ; aucune purge n'est nécessaire.
+- `ensure_source_sync_jobs` recrée à chaque passage la tâche des sources de `ALWAYS_QUEUED` qui n'en ont plus.
+- ComicK (liste vide) et Sushi-Scan (refus 403) n'y figurent pas : les y ajouter quand elles répondront de nouveau.
+
+Ordre de mise en ligne : la migration `20261229090000_source_sync_single_job.sql`, **puis** la fonction `source-sync`. Dans l'ordre
+inverse, les tâches ne pourraient plus se terminer. Retour arrière : redéployer la fonction précédente ; la migration peut rester.
+
+**Ne pas utiliser `supabase db push`** pour cette migration : au 29 décembre 2026, dix migrations plus anciennes ne sont pas
+enregistrées en production, alors que la plupart y sont déjà appliquées. La commande les rejouerait. Appliquer ce seul fichier :
+
+```bash
+supabase db query --linked --file supabase/migrations/20261229090000_source_sync_single_job.sql
+```
