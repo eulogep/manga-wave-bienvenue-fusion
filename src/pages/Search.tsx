@@ -1,8 +1,10 @@
 import { type FormEvent, type MouseEvent, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, History, LayoutGrid, Link2, List, Search as SearchIcon, Sparkles, X } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, Globe2, History, LayoutGrid, Link2, List, LoaderCircle, Search as SearchIcon, Sparkles, X } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import MemberImage from '@/components/MemberImage';
 import { CatalogueHero, CatalogueDiscovery, MoodRail } from '@/components/CatalogueDiscovery';
 import EditorialMangaCard from '@/components/EditorialMangaCard';
 import { AddOnTheFlyDialog } from '@/components/AddOnTheFlyDialog';
@@ -20,6 +22,8 @@ import { isWorkHiddenByPreferences } from '@/domain/userPreferences';
 import { rankWorksByMood } from '@/domain/moodSearch';
 import { buildGenreFacets, buildTopMicroGenreFacets, buildTypeFacets } from '@/domain/catalogueFacets';
 import { genreLabel } from '@/domain/genres';
+import { LIVE_ALL_SOURCES, LIVE_FR_SOURCES, mergeLiveSearchResults } from '@/domain/liveCatalogSearch';
+import { getSource, searchAllSources } from '@/integrations/sources';
 
 const control = 'min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-[#101e2c] px-3 py-2 text-base text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300';
 const statusLabels: Record<string, string> = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
@@ -57,6 +61,30 @@ const Search = () => {
   const discoveries = useMemo(() => selectFeaturedWorks(catalog.data || [], trending.confidence.confident ? trending.items.map(item => item.work.id) : []), [catalog.data, trending.items, trending.confidence.confident]);
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [showAllGenreChips, setShowAllGenreChips] = useState(false);
+  const [liveEnabled, setLiveEnabled] = useState(false);
+  const [liveScope, setLiveScope] = useState<'fr' | 'all'>('fr');
+  const trimmedLiveQuery = state.q.trim();
+  useEffect(() => {
+    setLiveEnabled(false);
+  }, [trimmedLiveQuery]);
+  const liveQuery = useQuery({
+    queryKey: ['live-multi-source-search', trimmedLiveQuery, liveScope],
+    enabled: liveEnabled && trimmedLiveQuery.length >= 2,
+    staleTime: 5 * 60_000,
+    queryFn: () => searchAllSources(
+      trimmedLiveQuery,
+      1,
+      liveScope === 'fr' ? [...LIVE_FR_SOURCES] : [...LIVE_ALL_SOURCES],
+    ),
+  });
+  const liveResults = useMemo(
+    () => (liveQuery.data ? mergeLiveSearchResults(liveQuery.data, catalog.data || []) : []),
+    [liveQuery.data, catalog.data],
+  );
+  const triggerLiveSearch = (scope: 'fr' | 'all' = 'fr') => {
+    setLiveScope(scope);
+    setLiveEnabled(true);
+  };
   const genreCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const work of filteredCatalog) for (const genre of work.genre || []) counts.set(genre, (counts.get(genre) || 0) + 1);
@@ -188,10 +216,30 @@ const Search = () => {
                   </div>
                 </div>
               </div>
+              {trimmedLiveQuery.length >= 2 && !liveEnabled && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[var(--mw-border)] bg-[var(--mw-surface)] px-4 py-2.5 text-xs">
+                  <span className="text-[var(--mw-text-secondary)]">
+                    Tu ne trouves pas la bonne édition ? Interroge en direct les sources FR et extensions connectées.
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="live-search-trigger"
+                    onClick={() => triggerLiveSearch('fr')}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-sm bg-[var(--mw-accent-coral)] px-3 py-1.5 font-bold text-[#131216] transition-opacity hover:opacity-90"
+                  >
+                    <Globe2 size={14} aria-hidden="true" /> Recherche en direct (FR)
+                  </button>
+                </div>
+              )}
               {!active && <div className="catalogue-browse-hint"><p>Saisissez un titre, un auteur ou un genre pour affiner cette sélection.</p><button onClick={browseAll}>Explorer tout le catalogue <ArrowRight size={14} /></button></div>}
               {catalog.isPending ? <div className="catalogue-grid catalogue-skeleton" aria-label="Chargement des œuvres">{Array.from({ length: 6 }, (_, i) => <div key={i} />)}</div>
                 : catalog.isError ? <div role="alert" className="catalogue-empty"><p>La recherche est indisponible pour le moment.</p><button className={control} onClick={() => void catalog.refetch()}>Réessayer</button></div>
-                : results.length === 0 ? <div className="catalogue-empty"><h3>Aucune œuvre ne correspond à ces critères.</h3><p>Essayez un autre titre ou retirez un filtre.</p><div>
+                : results.length === 0 ? <div className="catalogue-empty"><h3>Aucune œuvre ne correspond à ces critères.</h3><p>Essayez un autre titre, retirez un filtre ou lancez la recherche en direct sur les sources FR.</p><div>
+                  {trimmedLiveQuery.length >= 2 && (
+                    <button type="button" data-testid="live-search-empty-trigger" onClick={() => triggerLiveSearch('all')} className="catalogue-primary">
+                      <Globe2 size={16} aria-hidden="true" /> Rechercher en direct (FR + EN)
+                    </button>
+                  )}
                   <button onClick={() => { setDraft(''); change({ q: '', type: '', status: '', genre: '', browse: true }); }}>Réinitialiser la recherche</button>
                   <Link to="/random">Surprise-moi <ArrowRight size={16} /></Link></div></div>
                 : <div className={`catalogue-grid ${view === 'list' ? 'catalogue-list' : ''}`}>
@@ -203,6 +251,105 @@ const Search = () => {
                 <button disabled={page >= pages} onClick={() => change({ page: page + 1 })}>Suivant</button>
               </nav>}
             </section>
+            {liveEnabled && trimmedLiveQuery.length >= 2 && (
+              <section
+                aria-labelledby="live-results-heading"
+                data-testid="live-search-section"
+                className="mt-10 rounded-sm border border-[var(--mw-border)] bg-[var(--mw-surface)] p-5"
+              >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--mw-accent-blue)]">
+                      <Globe2 size={14} aria-hidden="true" /> Catalogue étendu en direct
+                    </p>
+                    <h2 id="live-results-heading" className="font-editorial text-xl text-white">
+                      Résultats multi-sources pour « {trimmedLiveQuery} »
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-1 rounded-sm border border-[var(--mw-border)] bg-[#131216] p-1 text-xs">
+                    <button
+                      type="button"
+                      aria-pressed={liveScope === 'fr'}
+                      onClick={() => triggerLiveSearch('fr')}
+                      className={`rounded-sm px-3 py-1.5 font-bold ${liveScope === 'fr' ? 'bg-[var(--mw-accent-coral)] text-[#131216]' : 'text-white/70 hover:text-white'}`}
+                    >
+                      FR uniquement
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={liveScope === 'all'}
+                      onClick={() => triggerLiveSearch('all')}
+                      className={`rounded-sm px-3 py-1.5 font-bold ${liveScope === 'all' ? 'bg-[var(--mw-accent-coral)] text-[#131216]' : 'text-white/70 hover:text-white'}`}
+                    >
+                      FR + EN
+                    </button>
+                  </div>
+                </div>
+                {liveQuery.isFetching ? (
+                  <p className="flex items-center gap-2 py-8 text-sm text-[var(--mw-text-secondary)]">
+                    <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
+                    Interrogation en parallèle des sources {liveScope === 'fr' ? 'françaises' : 'FR + EN'}…
+                  </p>
+                ) : liveQuery.isError ? (
+                  <p className="py-6 text-sm text-amber-200">
+                    La recherche en direct est momentanément indisponible. Réessaie dans quelques secondes.
+                  </p>
+                ) : liveResults.length === 0 ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-[var(--mw-text-secondary)]">
+                    <span>Aucun résultat trouvé en direct {liveScope === 'fr' ? 'en français' : 'sur les sources connectées'}.</span>
+                    {liveScope === 'fr' && (
+                      <button type="button" onClick={() => triggerLiveSearch('all')} className="font-bold text-[var(--mw-accent-coral)] underline">
+                        Élargir aussi aux sources EN
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {liveResults.slice(0, 24).map((group) => (
+                      <li key={group.key} className="flex gap-3 rounded-sm border border-[var(--mw-border)] bg-[#131216] p-3">
+                        <Link
+                          to={`/manga/${encodeURIComponent(group.primaryMangaId)}?source=${encodeURIComponent(group.primarySource)}`}
+                          className="h-24 w-16 shrink-0 overflow-hidden rounded-sm bg-[#1d1b21]"
+                        >
+                          {group.coverUrl ? (
+                            <MemberImage src={group.coverUrl} alt={group.title} className="h-full w-full object-cover" />
+                          ) : null}
+                        </Link>
+                        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                          <div>
+                            <Link
+                              to={`/manga/${encodeURIComponent(group.primaryMangaId)}?source=${encodeURIComponent(group.primarySource)}`}
+                              className="line-clamp-2 text-sm font-bold text-white hover:text-[var(--mw-accent-coral)]"
+                            >
+                              {group.title}
+                            </Link>
+                            <p className="mt-0.5 truncate text-xs text-[var(--mw-text-secondary)]">
+                              {group.author || (group.isFrenchPrimary ? 'Source FR' : 'Source EN')}
+                              {group.canonicalId ? ' · Déjà au catalogue' : ''}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {group.sources.slice(0, 4).map((offer) => (
+                              <Link
+                                key={`${offer.source}:${offer.mangaId}`}
+                                to={`/manga/${encodeURIComponent(offer.mangaId)}?source=${encodeURIComponent(offer.source)}`}
+                                className={`rounded-sm border px-1.5 py-0.5 text-[11px] font-bold transition-colors ${
+                                  offer.isFrench
+                                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:border-emerald-300'
+                                    : 'border-white/15 bg-white/5 text-white/70 hover:border-white/40'
+                                }`}
+                              >
+                                {getSource(offer.source)?.name || offer.source}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
           </div>
         </div>
       </div>

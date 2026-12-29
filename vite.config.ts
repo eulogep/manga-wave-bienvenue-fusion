@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => {
   },
   server: {
     host: '::',
-    port: 8080,
+    port: Number(process.env.PORT || 5173),
     proxy: {
       // Scraper backend (Node.js + Playwright)
       '/api/extract': {

@@ -16,6 +16,12 @@ import {
 import { extractors, getExtractor } from './sources/index.js';
 import { getComickApiHealth, listComickApiSources } from './sources/comick-source-api.js';
 import { fetchStripstreamBinaryAsset } from './sources/stripstream-librarian.js';
+import {
+  browseSuwayomiSource,
+  fetchSuwayomiBinaryAsset,
+  fetchSuwayomiIconAsset,
+  listSuwayomiSources,
+} from './sources/suwayomi.js';
 
 const app = express();
 const PORT = process.env.PORT || process.argv[2] || 3001;
@@ -108,6 +114,64 @@ app.get('/api/extract/stripstream/page/:bookId/:pageNumber', async (req, res) =>
   try {
     const pageNum = Number.parseInt(req.params.pageNumber, 10) || 1;
     const asset = await fetchStripstreamBinaryAsset('page', req.params.bookId, pageNum);
+    res.setHeader('Content-Type', asset.contentType);
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    return res.status(asset.status).send(asset.buffer);
+  } catch (err: unknown) {
+    return res.status(502).json({ error: errorMessage(err) });
+  }
+});
+
+// ─── Suwayomi-Server (Mihon / Tachidesk FR extensions) proxies ───────
+app.get('/api/extract/suwayomi/sources', async (req, res) => {
+  try {
+    const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const data = await listSuwayomiSources({ refresh, limit: 25 });
+    return res.json(data);
+  } catch (err: unknown) {
+    return res.status(502).json({ error: errorMessage(err) });
+  }
+});
+
+app.get('/api/extract/suwayomi/icon/:sourceId', async (req, res) => {
+  try {
+    const asset = await fetchSuwayomiIconAsset(req.params.sourceId);
+    res.setHeader('Content-Type', asset.contentType);
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    return res.status(asset.status).send(asset.buffer);
+  } catch (err: unknown) {
+    return res.status(502).json({ error: errorMessage(err) });
+  }
+});
+
+app.get('/api/extract/suwayomi/source/:sourceId/browse', async (req, res) => {
+  try {
+    const rawType = String(req.query.type || 'popular').toLowerCase();
+    const type = rawType === 'latest' || rawType === 'search' ? rawType : 'popular';
+    const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);
+    const query = String(req.query.q || '').trim();
+    const data = await browseSuwayomiSource(req.params.sourceId, { type, page, query });
+    return res.json(data);
+  } catch (err: unknown) {
+    return res.status(502).json({ error: errorMessage(err) });
+  }
+});
+
+app.get('/api/extract/suwayomi/thumbnail/:mangaId', async (req, res) => {
+  try {
+    const asset = await fetchSuwayomiBinaryAsset('thumbnail', req.params.mangaId);
+    res.setHeader('Content-Type', asset.contentType);
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    return res.status(asset.status).send(asset.buffer);
+  } catch (err: unknown) {
+    return res.status(502).json({ error: errorMessage(err) });
+  }
+});
+
+app.get('/api/extract/suwayomi/page/:chapterId/:pageIndex', async (req, res) => {
+  try {
+    const pageIndex = Number.parseInt(req.params.pageIndex, 10) || 0;
+    const asset = await fetchSuwayomiBinaryAsset('page', req.params.chapterId, pageIndex);
     res.setHeader('Content-Type', asset.contentType);
     res.setHeader('Cache-Control', 'private, max-age=86400');
     return res.status(asset.status).send(asset.buffer);

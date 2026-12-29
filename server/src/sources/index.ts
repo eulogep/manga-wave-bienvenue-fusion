@@ -14,12 +14,14 @@ import { mangasoriginesExtractor } from './mangasorigines-extractor.js';
 import { scantradExtractor } from './scantrad-extractor.js';
 import { comickSourceApiExtractor } from './comick-source-api.js';
 import { stripstreamLibrarianExtractor } from './stripstream-librarian.js';
+import { suwayomiExtractor } from './suwayomi.js';
 
 export const extractors: Record<string, SourceExtractor> = {
   mangadex: mangaDexExtractor,
   comick: comickExtractor,
   comicksource: comickSourceApiExtractor,
   stripstream: stripstreamLibrarianExtractor,
+  suwayomi: suwayomiExtractor,
   originmanga: originMangaExtractor,
   crunchyscan: crunchyScanExtractor,
   mangafire: mangaFireExtractor,

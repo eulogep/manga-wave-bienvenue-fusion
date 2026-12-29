@@ -1,8 +1,7 @@
 # ─── Manga Wave Dedicated Playwright Extractor Worker ───────────────────────
 FROM node:22-bookworm-slim AS base
 
-ENV NODE_ENV=production \
-    PORT=3001 \
+ENV PORT=3001 \
     PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium \
     SCANTRAD_USER_DATA_DIR=/data/playwright/scantrad \
     SCANTRAD_HEADLESS=true
@@ -37,7 +36,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --include=dev
 
 COPY tsconfig.json ./
 COPY src ./src
@@ -47,6 +46,8 @@ RUN npm run build \
     && npm prune --omit=dev \
     && mkdir -p /data/playwright/scantrad \
     && chown -R node:node /app /data/playwright
+
+ENV NODE_ENV=production
 
 USER node
 

@@ -1,5 +1,11 @@
 import { getExtractor, extractors } from '../server/src/sources/index.js';
 import { fetchStripstreamBinaryAsset } from '../server/src/sources/stripstream-librarian.js';
+import {
+  browseSuwayomiSource,
+  fetchSuwayomiBinaryAsset,
+  fetchSuwayomiIconAsset,
+  listSuwayomiSources,
+} from '../server/src/sources/suwayomi.js';
 import { allowedImageUrl, resolveImageReferer } from '../server/src/lib/image-allowlist.js';
 import { checkMemberAccess, type MemberAccess } from '../server/src/lib/member-access.js';
 import { resourceIdFromSegments } from '../server/src/lib/resource-id.js';
@@ -151,6 +157,62 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       }
     }
     return response.status(400).json({ error: 'Route Stripstream invalide.' });
+  }
+
+  if (action === 'suwayomi') {
+    const kind = parts[1];
+    if (kind === 'sources') {
+      try {
+        const refresh = stringParam(request.query.refresh) === '1' || stringParam(request.query.refresh) === 'true';
+        const data = await listSuwayomiSources({ refresh, limit: 25 });
+        return response.status(200).json(data);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Suwayomi-Server injoignable.',
+        });
+      }
+    }
+    if (kind === 'icon' && parts[2]) {
+      try {
+        const asset = await fetchSuwayomiIconAsset(parts[2]);
+        response.setHeader('Content-Type', asset.contentType);
+        response.setHeader('Cache-Control', 'private, max-age=86400');
+        return response.status(asset.status).send(asset.buffer);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Icône Suwayomi indisponible.',
+        });
+      }
+    }
+    if (kind === 'source' && parts[2] && parts[3] === 'browse') {
+      try {
+        const rawType = stringParam(request.query.type || 'popular').toLowerCase();
+        const type = rawType === 'latest' || rawType === 'search' ? rawType : 'popular';
+        const page = Math.max(1, Number.parseInt(stringParam(request.query.page) || '1', 10) || 1);
+        const query = stringParam(request.query.q).trim();
+        const data = await browseSuwayomiSource(parts[2], { type, page, query });
+        return response.status(200).json(data);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Catalogue Suwayomi indisponible.',
+        });
+      }
+    }
+    const resourceId = parts[2] || '';
+    if ((kind === 'thumbnail' || kind === 'page') && resourceId) {
+      try {
+        const pageIndex = kind === 'page' ? Number.parseInt(parts[3] || '0', 10) || 0 : 0;
+        const asset = await fetchSuwayomiBinaryAsset(kind, resourceId, pageIndex);
+        response.setHeader('Content-Type', asset.contentType);
+        response.setHeader('Cache-Control', 'private, max-age=3600');
+        return response.status(asset.status).send(asset.buffer);
+      } catch (error: unknown) {
+        return response.status(502).json({
+          error: error instanceof Error ? error.message : 'Suwayomi-Server injoignable.',
+        });
+      }
+    }
+    return response.status(400).json({ error: 'Route Suwayomi invalide.' });
   }
 
   if (action === 'image-proxy') {

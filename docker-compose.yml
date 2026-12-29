@@ -22,6 +22,12 @@ services:
       COMICK_SOURCE_API_DEFAULT_SOURCE: "${COMICK_SOURCE_API_DEFAULT_SOURCE:-all}"
       STRIPSTREAM_API_URL: "${STRIPSTREAM_API_URL:-}"
       STRIPSTREAM_API_TOKEN: "${STRIPSTREAM_API_TOKEN:-}"
+      SUWAYOMI_API_URL: "${SUWAYOMI_API_URL:-}"
+      SUWAYOMI_AUTH_TOKEN: "${SUWAYOMI_AUTH_TOKEN:-}"
+      SUWAYOMI_USERNAME: "${SUWAYOMI_USERNAME:-}"
+      SUWAYOMI_PASSWORD: "${SUWAYOMI_PASSWORD:-}"
+      SUWAYOMI_LANGS: "${SUWAYOMI_LANGS:-fr}"
+      SUWAYOMI_MAX_SOURCES: "${SUWAYOMI_MAX_SOURCES:-6}"
       SCANTRAD_COOKIES_JSON: "${SCANTRAD_COOKIES_JSON:-}"
       SCANTRAD_COOKIES_PATH: "${SCANTRAD_COOKIES_PATH:-}"
       SCANTRAD_PROXY_SERVER: "${SCANTRAD_PROXY_SERVER:-}"
@@ -34,5 +40,20 @@ services:
         limits:
           memory: 1536M
 
+  # Optional self-hosted Suwayomi-Server (Mihon/Tachidesk extensions bridge)
+  # Start with: docker compose --profile suwayomi up -d
+  suwayomi:
+    image: ghcr.io/suwayomi/tachidesk:stable
+    container_name: manga-wave-suwayomi
+    profiles: ["suwayomi"]
+    restart: unless-stopped
+    ports:
+      - "${SUWAYOMI_PORT:-4567}:4567"
+    environment:
+      TZ: "Europe/Paris"
+    volumes:
+      - suwayomi_data:/home/suwayomi/.local/share/Tachidesk
+
 volumes:
   scantrad_profile:
+  suwayomi_data:

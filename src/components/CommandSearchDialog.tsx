@@ -22,6 +22,7 @@ import {
   Gamepad2,
   Lightbulb,
   User,
+  Blocks,
 } from 'lucide-react';
 import {
   Dialog,
@@ -476,6 +477,16 @@ export const CommandSearchDialog: React.FC = () => {
                   >
                     <Gamepad2 className="h-4 w-4 text-[var(--mw-accent-coral)] shrink-0" />
                     <span className="text-sm font-medium">Jouer — Défis du jour</span>
+                  </CommandItem>
+
+                  <CommandItem
+                    value="nav-sources"
+                    onSelect={() => handleSelect(() => navigate('/sources'))}
+                    className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-white/90 data-[selected=true]:bg-white/[0.08]"
+                    data-testid="command-nav-sources"
+                  >
+                    <Blocks className="h-4 w-4 text-emerald-300 shrink-0" />
+                    <span className="text-sm font-medium">Mes extensions FR (Suwayomi)</span>
                   </CommandItem>
 
                   <CommandItem
