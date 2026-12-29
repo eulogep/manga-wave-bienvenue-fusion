@@ -8,24 +8,53 @@ import {
 export type SuwayomiSearchResult = ExtractedSearchResult;
 export type SuwayomiDetail = ExtractedManga & { chapters: ExtractedChapter[] };
 
+export type SuwayomiInstalledSource = {
+  id: string;
+  name: string;
+  lang: string;
+  isNsfw?: boolean;
+  supportsLatest?: boolean;
+  iconUrl?: string | null;
+  iconProxyUrl?: string | null;
+};
+
 export type SuwayomiSourcesStatus = {
   configured: boolean;
   langs: string[];
-  sources: Array<{
-    id: string;
-    name: string;
-    lang: string;
-    isNsfw?: boolean;
-    supportsLatest?: boolean;
-  }>;
+  sources: SuwayomiInstalledSource[];
 };
 
-export async function getSuwayomiSourcesStatus(): Promise<SuwayomiSourcesStatus> {
+export type SuwayomiBrowseResponse = {
+  sourceId: string;
+  type: 'popular' | 'latest' | 'search';
+  page: number;
+  hasNextPage: boolean;
+  results: ExtractedSearchResult[];
+};
+
+export async function getSuwayomiSourcesStatus(refresh = false): Promise<SuwayomiSourcesStatus> {
   try {
-    return await extractorFetch<SuwayomiSourcesStatus>('/suwayomi/sources');
+    return await extractorFetch<SuwayomiSourcesStatus>(
+      `/suwayomi/sources${refresh ? '?refresh=1' : ''}`,
+    );
   } catch {
     return { configured: false, langs: [], sources: [] };
   }
+}
+
+export async function browseSuwayomiSource(
+  sourceId: string,
+  options: { type?: 'popular' | 'latest' | 'search'; page?: number; query?: string } = {},
+): Promise<SuwayomiBrowseResponse> {
+  const params = new URLSearchParams();
+  params.set('type', options.type || 'popular');
+  params.set('page', String(Math.max(1, options.page || 1)));
+  if (options.query?.trim()) {
+    params.set('q', options.query.trim());
+  }
+  return extractorFetch<SuwayomiBrowseResponse>(
+    `/suwayomi/source/${encodeURIComponent(sourceId)}/browse?${params}`,
+  );
 }
 
 export async function searchSuwayomi(query: string, page = 1): Promise<SuwayomiSearchResult[]> {

@@ -9,6 +9,7 @@ import Footer from '@/components/Footer';
 import HomeCatalogSections from '@/components/HomeCatalogSections';
 import HomeCollectionsSection from '@/components/HomeCollectionsSection';
 import ReleaseCalendarSection from '@/components/ReleaseCalendarSection';
+import SuwayomiSourcesSection from '@/components/SuwayomiSourcesSection';
 import { useAuth } from '@/hooks/useAuth';
 
 // Below the hero: loaded apart so the first screen stays as light as before.
@@ -31,6 +32,7 @@ const Index = () => {
             <ContinueReadingSection />
             <HeroSection />
             <ReleaseCalendarSection />
+            <SuwayomiSourcesSection />
             <Universe />
             <HomeCatalogSections mode="personalized" />
             <HomeCollectionsSection />
@@ -40,6 +42,7 @@ const Index = () => {
             <ContinueReadingSection hideWhenEmpty />
             <HeroSection />
             <ReleaseCalendarSection />
+            <SuwayomiSourcesSection />
             <Universe />
             <OriginMangaSection />
             <HomeCatalogSections mode="anonymous" />

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Activity, RefreshCw } from 'lucide-react';
 import {
   Dialog,
@@ -9,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { getExtractorHealth } from '@/integrations/common/extractorClient';
+import { getSuwayomiSourcesStatus } from '@/integrations/suwayomi/client';
 import {
   presentSourceHealthList,
   type SourceHealthStatus,
@@ -44,6 +46,13 @@ export function SourceHealthDialog({ open, onOpenChange }: Props) {
     enabled: open,
     staleTime: 15_000,
     retry: 1,
+  });
+
+  const suwayomiStatus = useQuery({
+    queryKey: ['suwayomi', 'sources'],
+    queryFn: () => getSuwayomiSourcesStatus(false),
+    enabled: open,
+    staleTime: 60_000,
   });
 
   const sources = presentSourceHealthList(data || []);
@@ -111,6 +120,20 @@ export function SourceHealthDialog({ open, onOpenChange }: Props) {
                     <p className="mt-1 truncate text-[11px] text-amber-300/80" title={source.lastError}>
                       {source.lastError}
                     </p>
+                  )}
+                  {source.sourceId === 'suwayomi' && (suwayomiStatus.data?.sources || []).length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {(suwayomiStatus.data?.sources || []).map((ext) => (
+                        <Link
+                          key={ext.id}
+                          to={`/sources?ext=${encodeURIComponent(ext.id)}`}
+                          onClick={() => onOpenChange(false)}
+                          className="rounded border border-emerald-400/30 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-200 hover:border-emerald-300"
+                        >
+                          {ext.name}
+                        </Link>
+                      ))}
+                    </div>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-0.5">

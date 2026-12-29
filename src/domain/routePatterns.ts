@@ -18,6 +18,7 @@ export const ROUTE_PATTERNS = [
   '/espace',
   '/jouer',
   '/idees',
+  '/sources',
   '/kiosque',
   '/mur',
   '/library',

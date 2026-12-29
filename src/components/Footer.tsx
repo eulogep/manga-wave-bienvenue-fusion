@@ -11,6 +11,7 @@ const columns = [
     links: [
       { label: 'Le Kiosque', to: '/kiosque' },
       { label: 'Catalogue', to: '/search' },
+      { label: 'Extensions FR', to: '/sources' },
       { label: 'Collections', to: '/collections' },
       { label: 'Jouer', to: '/jouer' },
       { label: 'Nouveautés', to: '/search?sort=latest' },

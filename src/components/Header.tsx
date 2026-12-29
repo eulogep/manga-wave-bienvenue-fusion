@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy, Newspaper, Images, Medal, ChevronDown, Gamepad2, Lightbulb } from 'lucide-react';
+import { Search, Menu, User, BookMarked, BarChart3, LogOut, X, Compass, Dices, Home, Layers, Library, Sparkles, TrendingUp, Activity, Ticket, CalendarDays, Users, SlidersHorizontal, Trophy, Newspaper, Images, Medal, ChevronDown, Gamepad2, Lightbulb, Blocks } from 'lucide-react';
 import { BrandMark, BrandName } from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -31,6 +31,7 @@ const exploreLinks = [
   { label: 'Pour toi', to: '/pour-toi', icon: Sparkles },
   { label: 'Calendrier', to: '/calendar', icon: CalendarDays },
   { label: 'Collections', to: '/collections', icon: Layers },
+  { label: 'Extensions FR', to: '/sources', icon: Blocks },
   { label: 'Boîte à idées', to: '/idees', icon: Lightbulb },
   { label: 'Tendances', to: '/trending', icon: TrendingUp },
   { label: 'Classement', to: '/ranking', icon: Medal },

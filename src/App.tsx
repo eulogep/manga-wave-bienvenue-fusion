@@ -31,6 +31,7 @@ const Quests = lazy(() => import("./pages/Quests"));
 const Espace = lazy(() => import("./pages/Espace"));
 const Jouer = lazy(() => import("./pages/Jouer"));
 const Idees = lazy(() => import("./pages/Idees"));
+const Sources = lazy(() => import("./pages/Sources"));
 const Kiosque = lazy(() => import("./pages/Kiosque"));
 const Mur = lazy(() => import("./pages/Mur"));
 const Reader = lazy(() => import("./pages/Reader"));
@@ -98,6 +99,7 @@ const App = () => (
                 <Route path="/espace" element={<Espace />} />
                 <Route path="/jouer" element={<Jouer />} />
                 <Route path="/idees" element={<Idees />} />
+                <Route path="/sources" element={<Sources />} />
                 <Route path="/kiosque" element={<Kiosque />} />
                 <Route path="/mur" element={<Mur />} />
                 <Route path="/library" element={<Library />} />

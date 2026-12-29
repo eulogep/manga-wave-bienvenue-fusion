@@ -23,6 +23,8 @@ export type SuwayomiSourceNode = {
   lang: string;
   isNsfw?: boolean;
   supportsLatest?: boolean;
+  iconUrl?: string | null;
+  iconProxyUrl?: string | null;
 };
 
 export type SuwayomiMangaNode = {
@@ -53,6 +55,7 @@ export type SuwayomiChapterNode = {
 };
 
 const NUMERIC_ID_PATTERN = /^\d{1,12}$/;
+const SOURCE_ID_PATTERN = /^\d{1,24}$/;
 
 export function resolveSuwayomiConfig(
   env: Record<string, string | undefined> = process.env,
@@ -98,6 +101,21 @@ export function assertSafeSuwayomiId(value: string | number): string {
     throw new Error('Identifiant Suwayomi invalide.');
   }
   return clean;
+}
+
+export function assertSafeSuwayomiSourceId(value: string | number): string {
+  const clean = decodeURIComponent(String(value)).trim();
+  if (!SOURCE_ID_PATTERN.test(clean)) {
+    throw new Error('Identifiant de source Suwayomi invalide.');
+  }
+  return clean;
+}
+
+export function buildSuwayomiIconProxyUrl(sourceId: string | null | undefined): string | null {
+  if (!sourceId) return null;
+  const clean = String(sourceId).trim();
+  if (!SOURCE_ID_PATTERN.test(clean)) return null;
+  return `/api/extract/suwayomi/icon/${clean}`;
 }
 
 export function buildSuwayomiThumbnailProxyUrl(mangaId: number | string | null | undefined): string | null {
@@ -158,7 +176,7 @@ export function filterSuwayomiSourcesByLang(
   maxSources = 6,
 ): SuwayomiSourceNode[] {
   const langOrder = new Map(allowedLangs.map((lang, idx) => [lang.toLowerCase(), idx]));
-  const limit = Math.max(1, Math.min(15, Math.floor(maxSources)));
+  const limit = Math.max(1, Math.min(50, Math.floor(maxSources)));
   return sources
     .filter((source) => {
       if (!source || !source.id || !source.name) return false;
@@ -284,6 +302,7 @@ const SOURCES_QUERY = `
         lang
         isNsfw
         supportsLatest
+        iconUrl
       }
     }
   }
@@ -356,7 +375,10 @@ const FETCH_CHAPTER_PAGES_MUTATION = `
   }
 `;
 
-export async function listSuwayomiSources(): Promise<{
+export async function listSuwayomiSources(options?: {
+  refresh?: boolean;
+  limit?: number;
+}): Promise<{
   configured: boolean;
   langs: string[];
   sources: SuwayomiSourceNode[];
@@ -365,20 +387,116 @@ export async function listSuwayomiSources(): Promise<{
   if (!config) {
     return { configured: false, langs: [], sources: [] };
   }
-  const cacheKey = `suwayomi|sources|${config.langs.join(',')}|${config.maxSources}`;
-  const cached = extractorCache.get<SuwayomiSourceNode[]>(cacheKey);
-  if (cached) {
-    return { configured: true, langs: config.langs, sources: cached };
+  const effectiveLimit = options?.limit ?? 25;
+  const cacheKey = `suwayomi|sources|${config.langs.join(',')}|${effectiveLimit}`;
+  if (!options?.refresh) {
+    const cached = extractorCache.get<SuwayomiSourceNode[]>(cacheKey);
+    if (cached) {
+      return { configured: true, langs: config.langs, sources: cached };
+    }
   }
 
   const data = await suwayomiGraphql<{ sources?: { nodes?: SuwayomiSourceNode[] } }>(SOURCES_QUERY);
   const filtered = filterSuwayomiSourcesByLang(
     data.sources?.nodes || [],
     config.langs,
-    config.maxSources,
-  );
+    effectiveLimit,
+  ).map((source) => ({
+    ...source,
+    iconProxyUrl: source.iconUrl ? buildSuwayomiIconProxyUrl(source.id) : null,
+  }));
   extractorCache.set(cacheKey, filtered);
   return { configured: true, langs: config.langs, sources: filtered };
+}
+
+export async function fetchSuwayomiIconAsset(
+  sourceId: string,
+): Promise<{ contentType: string; buffer: Buffer; status: number }> {
+  const config = resolveSuwayomiConfig();
+  if (!config) {
+    return {
+      contentType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ error: 'SUWAYOMI_API_URL non configuré.' })),
+      status: 503,
+    };
+  }
+  const safeSourceId = assertSafeSuwayomiSourceId(sourceId);
+  const { sources } = await listSuwayomiSources({ limit: 50 });
+  const target = sources.find((entry) => entry.id === safeSourceId);
+  if (!target?.iconUrl) {
+    return {
+      contentType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ error: 'Icône de source introuvable.' })),
+      status: 404,
+    };
+  }
+  const safePath = assertSafeSuwayomiAssetPath(target.iconUrl);
+  const headers: Record<string, string> = {
+    Accept: 'image/png,image/webp,image/*,*/*;q=0.8',
+    'User-Agent': 'MangaWave/4.9 (+https://github.com/eulogep/manga-wave-bienvenue-fusion)',
+  };
+  if (config.authHeader) {
+    headers.Authorization = config.authHeader;
+  }
+  const response = await fetch(`${config.baseUrl}${safePath}`, {
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    return {
+      contentType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ error: `Suwayomi icon HTTP ${response.status}` })),
+      status: response.status,
+    };
+  }
+  return {
+    contentType: response.headers.get('content-type') || 'image/png',
+    buffer: Buffer.from(await response.arrayBuffer()),
+    status: 200,
+  };
+}
+
+export async function browseSuwayomiSource(
+  sourceId: string,
+  options: { type?: 'popular' | 'latest' | 'search'; page?: number; query?: string } = {},
+): Promise<{
+  sourceId: string;
+  type: 'popular' | 'latest' | 'search';
+  page: number;
+  hasNextPage: boolean;
+  results: SearchResult[];
+}> {
+  const config = resolveSuwayomiConfig();
+  if (!config) {
+    throw new Error('SUWAYOMI_API_URL non configuré sur le serveur.');
+  }
+  const safeSourceId = assertSafeSuwayomiSourceId(sourceId);
+  const type = options.type === 'latest' || options.type === 'search' ? options.type : 'popular';
+  const page = Math.max(1, Math.floor(options.page || 1));
+  const query = (options.query || '').trim();
+  const cacheKey = `suwayomi|browse|${safeSourceId}|${type}|${page}|${query.toLowerCase()}`;
+  const cached = extractorCache.get<{ hasNextPage: boolean; results: SearchResult[] }>(cacheKey);
+  if (cached) {
+    return { sourceId: safeSourceId, type, page, ...cached };
+  }
+
+  const gqlType = type === 'latest' ? 'LATEST' : type === 'search' ? 'SEARCH' : 'POPULAR';
+  const data = await suwayomiGraphql<{
+    fetchSourceManga?: { hasNextPage?: boolean; mangas?: SuwayomiMangaNode[] };
+  }>(FETCH_SOURCE_MANGA_MUTATION, {
+    input: {
+      source: safeSourceId,
+      type: gqlType,
+      page,
+      ...(type === 'search' && query ? { query } : {}),
+    },
+  });
+  const payload = {
+    hasNextPage: Boolean(data.fetchSourceManga?.hasNextPage),
+    results: normalizeSuwayomiSearchNodes(data.fetchSourceManga?.mangas || [], config.baseUrl),
+  };
+  extractorCache.set(cacheKey, payload);
+  return { sourceId: safeSourceId, type, page, ...payload };
 }
 
 async function resolveSuwayomiChapterAssetPaths(chapterId: string): Promise<string[]> {
@@ -465,7 +583,7 @@ async function queryMultipleSources(
 ): Promise<SearchResult[]> {
   const config = resolveSuwayomiConfig();
   if (!config) return [];
-  const { sources } = await listSuwayomiSources();
+  const { sources } = await listSuwayomiSources({ limit: config.maxSources });
   if (sources.length === 0) return [];
 
   const settled = await Promise.allSettled(

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   assertSafeSuwayomiAssetPath,
   assertSafeSuwayomiId,
+  assertSafeSuwayomiSourceId,
+  buildSuwayomiIconProxyUrl,
   buildSuwayomiPageProxyUrl,
   buildSuwayomiThumbnailProxyUrl,
   filterSuwayomiSourcesByLang,
@@ -40,6 +42,13 @@ test('resolveSuwayomiConfig parses Bearer/Basic auth, langs, and rejects invalid
 test('Suwayomi ID and proxy helpers reject traversal and non-numeric values', () => {
   assert.equal(assertSafeSuwayomiId('42'), '42');
   assert.throws(() => assertSafeSuwayomiId('../etc'));
+  assert.equal(assertSafeSuwayomiSourceId('4803238581797687746'), '4803238581797687746');
+  assert.throws(() => assertSafeSuwayomiSourceId('abc/../1'));
+  assert.equal(
+    buildSuwayomiIconProxyUrl('4803238581797687746'),
+    '/api/extract/suwayomi/icon/4803238581797687746',
+  );
+  assert.equal(buildSuwayomiIconProxyUrl('bad'), null);
   assert.equal(buildSuwayomiThumbnailProxyUrl(42), '/api/extract/suwayomi/thumbnail/42');
   assert.equal(buildSuwayomiThumbnailProxyUrl('bad'), null);
   assert.equal(buildSuwayomiPageProxyUrl(77, 3), '/api/extract/suwayomi/page/77/3');
