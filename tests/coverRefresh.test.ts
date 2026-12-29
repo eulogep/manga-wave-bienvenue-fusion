@@ -29,8 +29,7 @@ test('a source that fails on one series does not stop the others', async () => {
 
 test('successive runs go through the whole catalogue', () => {
   const rows = Array.from({ length: 76 }, (_, index) => index);
-  const start = Date.parse('2026-12-28T10:07:00Z');
-  const seen = new Set(Array.from({ length: 16 }, (_, run) => batchAt(rows, start + run * 15 * 60_000)).flat());
+  const seen = new Set(Array.from({ length: 16 }, (_, run) => batchAt(rows, 15_000 + run)).flat());
   assert.equal(seen.size, 76);
-  assert.deepEqual(batchAt([], start), []);
+  assert.deepEqual(batchAt([], 3), []);
 });

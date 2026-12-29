@@ -10,12 +10,11 @@ type Found = { id: string; coverUrl: string | null };
 type Access = { search: (title: string) => Promise<Found[]>; loads: (url: string) => Promise<boolean> };
 
 const BATCH = 5;
-const PERIOD = 15 * 60_000;
 
-/** One slice per sync, chosen by the clock: the whole list is seen in turn, with nothing to remember. */
-export function batchAt<T>(rows: readonly T[], now: number, size = BATCH, period = PERIOD): T[] {
+/** One slice per sync: `turn` goes up by one each time, so the whole list is seen in turn. */
+export function batchAt<T>(rows: readonly T[], turn: number, size = BATCH): T[] {
   if (rows.length === 0) return [];
-  const start = (Math.floor(now / period) % Math.ceil(rows.length / size)) * size;
+  const start = (turn % Math.ceil(rows.length / size)) * size;
   return rows.slice(start, start + size);
 }
 

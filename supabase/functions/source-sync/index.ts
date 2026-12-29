@@ -4,6 +4,9 @@ import { batchAt, type CoverRow, findNewCovers } from "../_shared/cover-refresh.
 
 const APP_URL = "https://manga-wave-bienvenue-fusion.vercel.app";
 const SOURCE_IDS = new Set(["mangadex", "comick", "crunchyscan", "mangafire", "asurascans", "mangapill", "sushiscan", "mangakatana"]);
+// Put back in the queue if their job is ever lost. Not ComicK (empty list) nor Sushi-Scan (403) as of
+// December 2026: they would take up runs for nothing. Add them here once they answer again.
+const ALWAYS_QUEUED = ["mangadex", "crunchyscan", "mangafire", "asurascans", "mangapill", "mangakatana"];
 
 type QueueMessage = {
   msg_id: number;
@@ -84,6 +87,13 @@ async function refreshSourceHealth(supabase: ReturnType<typeof createClient>): P
   }
 }
 
+/** Removes the job and queues the next one, together: see 20261229090000_source_sync_single_job.sql. */
+async function finishJob(supabase: ReturnType<typeof createClient>, messageId: number, delaySeconds: number, archive: boolean): Promise<void> {
+  const { error } = await supabase.rpc("finish_source_sync", { message_id: messageId, delay_seconds: delaySeconds, archive_message: archive });
+  // Nothing was changed: the job becomes visible again and is run once more.
+  if (error) console.error(`Tâche ${messageId} non terminée :`, errorMessage(error));
+}
+
 /** Saves the new address of the covers AsuraScans has renamed, a few series per run. */
 async function refreshAsuraCovers(supabase: ReturnType<typeof createClient>): Promise<void> {
   try {
@@ -104,7 +114,12 @@ async function refreshAsuraCovers(supabase: ReturnType<typeof createClient>): Pr
       cover: (entry.mangas as unknown as { cover_image: string }).cover_image,
     }));
 
-    const changed = await findNewCovers(batchAt(rows, Date.now()), {
+    // Runs are counted rather than timed: at some rhythms a clock would always skip the same series.
+    const { count, error: countError } = await supabase.from("source_sync_runs")
+      .select("id", { count: "exact", head: true }).eq("source_id", "asurascans").eq("status", "succeeded");
+    if (countError || count === null) throw countError ?? new Error("Nombre de passages inconnu");
+
+    const changed = await findNewCovers(batchAt(rows, count), {
       // Through our image proxy: AsuraScans challenges unknown clients.
       loads: async (url) => {
         const response = await fetch(`${APP_URL}/api/extract/image-proxy?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(20_000) });
@@ -179,11 +194,7 @@ async function processMessage(
       items_synced: Number(synced || 0),
       finished_at: new Date().toISOString(),
     }).eq("id", run.id);
-    await supabase.rpc("complete_source_sync", { message_id: queued.msg_id, archive_message: false });
-    await supabase.rpc("enqueue_source_sync", {
-      job: { type: "SYNC_SOURCE", source },
-      delay_seconds: 15 * 60,
-    });
+    await finishJob(supabase, queued.msg_id, 15 * 60, false);
     await refreshSourceHealth(supabase);
     if (source === "asurascans") await refreshAsuraCovers(supabase);
     return { source, status: "succeeded", items: Number(synced || 0) };
@@ -195,13 +206,7 @@ async function processMessage(
       finished_at: new Date().toISOString(),
     }).eq("id", run.id);
 
-    if (queued.read_ct >= 3) {
-      await supabase.rpc("complete_source_sync", { message_id: queued.msg_id, archive_message: true });
-      await supabase.rpc("enqueue_source_sync", {
-        job: { type: "SYNC_SOURCE", source },
-        delay_seconds: 30 * 60,
-      });
-    }
+    if (queued.read_ct >= 3) await finishJob(supabase, queued.msg_id, 30 * 60, true);
     await refreshSourceHealth(supabase);
     return { source, status: "failed", items: 0, error: message };
   }
@@ -222,6 +227,9 @@ Deno.serve(async (request) => {
 
   const body = await request.json().catch(() => ({})) as { batchSize?: number };
   const batchSize = Math.min(Math.max(Number(body.batchSize) || 2, 1), 3);
+  const { error: ensureError } = await supabase.rpc("ensure_source_sync_jobs", { sources: ALWAYS_QUEUED });
+  if (ensureError) console.error("Tâches manquantes non recréées :", errorMessage(ensureError));
+
   const { data, error } = await supabase.rpc("dequeue_source_sync", {
     batch_size: batchSize,
     visibility_seconds: 150,
