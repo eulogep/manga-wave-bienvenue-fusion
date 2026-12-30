@@ -7,7 +7,7 @@ import { asuraScansSource } from './asurascans';
 import { mangaPillSource } from './mangapill';
 import { sushiScanSource } from './sushiscan';
 import { mangaKatanaSource } from './mangakatana';
-import { mangaReadSource, scanVfSource } from './extractorSource';
+import { mangaReadSource, scanVfSource, suwayomiExtensionSources } from './extractorSource';
 import { mangasOriginesSource } from '../mangasorigines/source';
 import { scantradSource } from '../scantrad/source';
 import { comickSourceApiSource } from '../comicksource/source';
@@ -50,6 +50,7 @@ export const sources: Record<string, MangaSource> = {
   scanvf: scanVfSource,
   mangasorigines: mangasOriginesSource,
   scantrad: scantradSource,
+  ...Object.fromEntries(suwayomiExtensionSources.map((source) => [source.id, source])),
 };
 
 export const sourceList: MangaSource[] = [
@@ -69,6 +70,7 @@ export const sourceList: MangaSource[] = [
   scanVfSource,
   mangasOriginesSource,
   scantradSource,
+  ...suwayomiExtensionSources,
 ].filter((source) => !isRetiredSource(source.id));
 
 export function getSource(sourceId: SourceType | string): MangaSource | undefined {
@@ -93,5 +95,11 @@ export async function searchAllSources(
     activeSources.map((source) => source.search(query, page)),
   );
 
-  return results.flatMap((res) => (res.status === 'fulfilled' ? res.value : []));
+  // Suwayomi answers for its extensions too: the same edition can come back twice.
+  const editions = new Map<string, SourceSearchResult>();
+  for (const item of results.flatMap((res) => (res.status === 'fulfilled' ? res.value : []))) {
+    const key = `${item.source}:${item.id}`;
+    if (!editions.has(key)) editions.set(key, item);
+  }
+  return [...editions.values()];
 }

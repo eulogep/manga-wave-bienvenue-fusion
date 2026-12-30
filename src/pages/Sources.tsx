@@ -265,7 +265,7 @@ const Sources = () => {
                         {(browseQuery.data?.results || []).map((item) => (
                           <Link
                             key={item.id}
-                            to={`/manga/${encodeURIComponent(item.id)}?source=suwayomi`}
+                            to={`/manga/${encodeURIComponent(item.id)}?source=${encodeURIComponent(item.sourceId || 'suwayomi')}`}
                             data-testid="suwayomi-manga-card"
                             className="group overflow-hidden rounded-sm border border-[var(--mw-border)] bg-[#131216] transition-colors hover:border-[var(--mw-accent-coral)]"
                           >

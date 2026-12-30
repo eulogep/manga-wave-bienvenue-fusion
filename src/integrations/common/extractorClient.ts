@@ -9,6 +9,8 @@ export type ExtractedSearchResult = {
   genres: string[];
   author: string | null;
   url: string;
+  /** Set when the result opens on another source than the one asked. */
+  sourceId?: string;
 };
 
 export type ExtractedChapter = {

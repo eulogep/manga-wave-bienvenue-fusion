@@ -13,6 +13,8 @@ export interface SearchResult {
   genres: string[];
   author: string | null;
   url: string;
+  /** Set when the result opens on another source than the one asked: `id` then belongs to it. */
+  sourceId?: string;
 }
 
 export interface Chapter {

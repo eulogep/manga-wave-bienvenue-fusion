@@ -1,4 +1,7 @@
+import type { SuwayomiExtensionId } from '../../domain/suwayomiExtensions.ts';
+
 export type SourceType =
+  | SuwayomiExtensionId
   | 'mangadex'
   | 'originmanga'
   | 'crunchyscan'

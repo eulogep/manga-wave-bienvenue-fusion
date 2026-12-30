@@ -1,4 +1,5 @@
 import { normalizeMangaTitle } from './canonicalManga.ts';
+import { SUWAYOMI_EXTENSION_IDS } from './suwayomiExtensions.ts';
 import type { SourceSearchResult, SourceType } from '../integrations/sources/types.ts';
 
 export const LIVE_FR_SOURCES: readonly SourceType[] = [
@@ -21,7 +22,10 @@ export const LIVE_ALL_SOURCES: readonly SourceType[] = [
   'comicksource',
 ];
 
-const FRENCH_SOURCE_SET = new Set<SourceType>(LIVE_FR_SOURCES);
+/** The extensions answer through 'suwayomi': they are ranked here but not asked a second time. */
+const DISPLAY_ORDER: readonly SourceType[] = ['mangasorigines', ...SUWAYOMI_EXTENSION_IDS, ...LIVE_ALL_SOURCES];
+
+const FRENCH_SOURCE_SET = new Set<SourceType>([...LIVE_FR_SOURCES, ...SUWAYOMI_EXTENSION_IDS]);
 
 export type LiveSourceOffer = {
   source: SourceType;
@@ -122,7 +126,7 @@ export function mergeLiveSearchResults(
   const ranked = Array.from(groups.values()).map((group): GroupedLiveResult => {
     const sourceList = Array.from(group.offers.values()).sort((left, right) => {
       if (left.isFrench !== right.isFrench) return left.isFrench ? -1 : 1;
-      return LIVE_ALL_SOURCES.indexOf(left.source) - LIVE_ALL_SOURCES.indexOf(right.source);
+      return DISPLAY_ORDER.indexOf(left.source) - DISPLAY_ORDER.indexOf(right.source);
     });
     const primary = sourceList[0];
     return {

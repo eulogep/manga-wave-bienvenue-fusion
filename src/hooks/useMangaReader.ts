@@ -171,7 +171,7 @@ export function useChapterSourceAlternatives(
         // Source switching is allowed only for a strong manga identity. A weak
         // contains/first-result match can silently cross into another work.
         for (const title of manga ? [] : searchTitles) {
-          manga = (await candidate.search(title, 1)).find((item) => acceptedTitles.has(sourceTitleKey(item.title)));
+          manga = (await candidate.search(title, 1)).find((item) => item.source === candidate.id && acceptedTitles.has(sourceTitleKey(item.title)));
           if (manga) break;
         }
         if (!manga) return null;

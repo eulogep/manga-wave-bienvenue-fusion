@@ -95,7 +95,7 @@ const SuwayomiSourcesSection = () => {
             {(previewQuery.data?.results || []).slice(0, 6).map((item) => (
               <Link
                 key={item.id}
-                to={`/manga/${encodeURIComponent(item.id)}?source=suwayomi`}
+                to={`/manga/${encodeURIComponent(item.id)}?source=${encodeURIComponent(item.sourceId || 'suwayomi')}`}
                 className="group overflow-hidden rounded-sm border border-[var(--mw-border)] bg-[var(--mw-surface)] transition-colors hover:border-[var(--mw-accent-coral)]"
               >
                 <div className="aspect-[2/3] w-full overflow-hidden bg-[#131216]">
