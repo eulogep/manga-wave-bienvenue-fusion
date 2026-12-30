@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
+import { releaseForeignProfileLock } from './profile-lock.js';
 import {
   buildChromeUserAgent,
   parseScantradCookies,
@@ -177,6 +178,9 @@ async function launchScantradContext(): Promise<BrowserContext> {
   } else {
     const executable = await getExecutableAndArgs();
     const userAgent = await resolveScantradUserAgent(executable.executablePath, config.userAgent);
+    if (await releaseForeignProfileLock(config.userDataDir)) {
+      console.log('[BrowserPool] Removed the Scantrad profile lock of a previous container');
+    }
     context = await chromium.launchPersistentContext(config.userDataDir, {
       headless: config.headless,
       ...executable,
